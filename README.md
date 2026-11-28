@@ -13,6 +13,9 @@
   <img src="https://img.shields.io/github/downloads/ZTHDang9535/GlanceCaps/total?style=flat-square&color=brightgreen" alt="Downloads" />
 </p>
 
+## NOW AVAILABLE ON ORION STORE!
+[![Get it here!](https://raw.githubusercontent.com/RookieEnough/Orion-Store/refs/heads/main/assets/orion-badge.png)](https://rookieenough.github.io/Orion-Data/app/?id=glancecaps)
+
 ## What it's for
 
 GlanceCaps puts useful information on your screen, seemingly integrate with the android system for a native OS experience, so you don't have to open any app to check them.
