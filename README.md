@@ -34,6 +34,8 @@ It's built for Xiaomi phones on HyperOS 3.3 and above, using Xiaomi Own HyperIsl
 | Weather | Current conditions, temperature and weather alerts of your city from public weather sources |
 | Calls | Turn every calling app into a Mi Dialer styled island, with 90% accuracy compared to the original Mi Dialer looks|
 | Pinned Island | Add a permanent island like on iOS, with customization freely for amazing homescreen setups (u should post some in my discord, links below this repo)|
+| RAM | Display how much RAM usage your device are using|
+| Music Lyrics | Display lyrics when music playback is found, uses alot of good sources so very low chance you get inaccuraccies|
 
 ## Screenshots
 
