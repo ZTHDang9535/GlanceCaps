@@ -68,8 +68,8 @@ It's built for Xiaomi phones on HyperOS 3.3 and above, using Xiaomi Own HyperIsl
 
 | Android OS | Tested/Support |
 |---|---|
-| HyperOS 3.3+ | Recommended for full native experience |
-| ColorOS 16 | Officially Tested |
+| HyperOS 3.3+ | SUPPORTED (Recommended for full native experience) |
+| ColorOS 16 | SUPPORTED (Officially Tested) |
 | OneUI 8 | NOT SUPPORTED |
 | PixelUI 16 | NOT SUPPORTED |
 
