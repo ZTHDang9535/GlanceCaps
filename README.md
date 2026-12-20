@@ -93,10 +93,9 @@ It's built for Xiaomi phones on **HyperOS 3.3 and above**, using Xiaomi's HyperI
 | Android OS | Status |
 |---|---|
 | HyperOS 3.3+ | Supported. Recommended for the full native experience |
-| ColorOS 16 | Supported via Android Live Updates. Officially tested |
-| OneUI 8 | Not supported natively (use Custom Island instead)|
-| PixelUI 16 | Not supported natively (use Custom Island instead)|
-| XOS, HiOS, OriginOS, Android 15 and below | Not supported natively (use Custom Island instead)|
+| ColorOS 16 | Supported. Officially tested |
+| OneUI 8 | Not supported |
+| PixelUI 16 | Not supported |
 
 ## Settings notes
 
