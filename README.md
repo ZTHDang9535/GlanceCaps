@@ -94,8 +94,9 @@ It's built for Xiaomi phones on **HyperOS 3.3 and above**, using Xiaomi's HyperI
 |---|---|
 | HyperOS 3.3+ | Supported. Recommended for the full native experience |
 | ColorOS 16 | Supported. Officially tested |
-| OneUI 8 | Not supported |
-| PixelUI 16 | Not supported |
+| OneUI 8 | Not supported natively (use Custom Island instead) |
+| PixelUI 16 | Not supported natively (use Custom Island instead) |
+| XOS, HiOS, OriginOS, Android 15 and below | Not supported natively (use Custom Island instead) |
 
 ## Settings notes
 
@@ -118,6 +119,7 @@ Keys are saved on your device and only sent to the service they belong to. Nothi
 - **Matchday coverage** varies by league and source. API-Football is the most complete.
 - **Weather alerts** use global feeds, so some local warnings may not show up.
 - **Location for privacy dots:** Android doesn't let apps see which app is using location, so only the camera and microphone are supported.
+- **Custom Island:** Accessibility service is extremely limited, some bugs encountered may not be fixable or some will display semi-broken
 
 ## Credits
 
@@ -139,10 +141,9 @@ Keys are saved on your device and only sent to the service they belong to. Nothi
 - [API-Football](https://www.api-football.com), [TheSportsDB](https://www.thesportsdb.com), [ESPN](https://www.espn.com) and [SofaScore](https://www.sofascore.com) endpoints for match data
 
 **Reference**
-- [HyperIsland-ToolKit](https://github.com/D4vidDf/HyperIsland-ToolKit) by D4vidDf, Apache 2.0. Huge thanks for the groundwork.
-- [HyperBridge](https://github.com/D4vidDf/HyperBridge) by D4vidDf, for the approach to hiding islands from the notification shade.
+- [HyperIsland-ToolKit](https://github.com/D4vidDf/HyperIsland-ToolKit) by D4vidDf, Apache 2.0. Huge thanks for the groundwork. He's a legend!
 
-**Special thanks** to everyone who tested early builds and reported what broke. You found the bugs I couldn't see from here.
+**Special thanks** to everyone who tested early builds and reported what broke.
 
 ## Contributors
 
