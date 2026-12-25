@@ -5,7 +5,11 @@ plugins {
 
 android {
     namespace = "com.robit.id"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     val autoVersionCode = providers.gradleProperty("robitVersionCode").orNull?.toIntOrNull() ?: 4
     val autoVersionName = providers.gradleProperty("robitVersionName").orNull ?: "1.0.4"
