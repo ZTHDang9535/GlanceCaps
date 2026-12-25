@@ -103,13 +103,11 @@ private fun IslandModeRow(prefs: ModulePrefs, onChanged: () -> Unit) {
         MenuOption("auto", "Auto"),
         MenuOption("hyper", "Xiaomi Super Island", canIsland, "Only on Xiaomi phones"),
         MenuOption("live", if (canLive) "Live Update" else "Standard notification"),
-        MenuOption("tepi", "Tepi Overlay (Custom)"),
-        MenuOption("hybrid", "Hybrid (System + Tepi)")
+        MenuOption("tepi", "Tepi Island")
     )
-    val label = if (locked && mode != "tepi" && mode != "hybrid") "Standard notification" else options.firstOrNull { it.key == mode }?.label ?: "Auto"
+    val label = if (locked && mode != "tepi") "Standard notification" else options.firstOrNull { it.key == mode }?.label ?: "Auto"
     val detail = when {
         mode == "tepi" -> "Custom Tepi-style overlay capsule only"
-        mode == "hybrid" -> "System island plus Tepi-style overlay capsule"
         locked -> "Android 15 and older use standard notifications"
         mode == "hyper" -> "Xiaomi Super Island only"
         mode == "live" -> if (canLive) "Status-bar chip on Android 16 and later" else "Requires Android 16; a standard notification is used instead"
@@ -136,6 +134,7 @@ private fun IslandModeRow(prefs: ModulePrefs, onChanged: () -> Unit) {
                     onSelect = { key ->
                         mode = key
                         prefs.islandMode = key
+                        prefs.tepiEnabled = (key == "tepi")
                         open = false
                         Haptics.tick(view)
                         onChanged()
@@ -287,7 +286,13 @@ private fun AppearancePage(prefs: ModulePrefs, onBack: () -> Unit) {
             ChoiceRow(
                 title = "Language",
                 subtitle = null,
-                options = listOf(Lang.SYSTEM to "System default", Lang.EN to "English", Lang.VI to "Tiếng Việt", Lang.ES to "Español (Latinoamérica)"),
+                options = listOf(
+                    Lang.SYSTEM to "System default",
+                    Lang.ID to "Bahasa Indonesia",
+                    Lang.EN to "English",
+                    Lang.VI to "Tiếng Việt",
+                    Lang.ES to "Español (Latinoamérica)"
+                ),
                 selected = Lang.setting
             ) { key ->
                 Lang.setting = key
@@ -645,8 +650,7 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
         else -> "Follow system"
     }
     val islandLabel = when {
-        prefs.islandMode == "tepi" -> "Tepi Overlay"
-        prefs.islandMode == "hybrid" -> "Hybrid"
+        prefs.islandMode == "tepi" -> "Tepi Island"
         !xiaomi && !LiveUpdates.supported() -> "Notification"
         prefs.islandMode == "hyper" -> "Super Island"
         prefs.islandMode == "live" -> "Live Update"
@@ -727,7 +731,7 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                         if (matches("appearance", "tampilan", "tema", "dark", "light", "bahasa")) {
                             CategoryRow(R.drawable.ic_tune, Color(0xFF3482FF), "Appearance", themeLabel) { sub = "appearance" }
                         }
-                        if (matches("island", "hyper", "live", "mode", "hybrid")) {
+                        if (matches("island", "hyper", "live", "mode", "tepi")) {
                             CategoryRow(R.drawable.ic_bolt, Color(0xFFFF9500), "Island style", islandLabel) { sub = "island" }
                         }
                         if (matches("tepi", "kapsul", "kaca", "liquid", "frost", "solid", "lirik", "rak", "shelf", "otp", "desktop", "terjemah")) {

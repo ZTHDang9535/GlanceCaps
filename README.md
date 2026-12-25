@@ -101,7 +101,8 @@ Penomoran versi **ROBIT** dinaikkan otomatis oleh GitHub Actions mulai dari comm
 
 | Versi | Tanggal | Commit | Ringkasan |
 |---|---|---|---|
-| **`v1.0.4`** *(terbaru)* | 2026-12-25 | *latest* | Rilis otomatis `.apk` langsung ke GitHub Releases (bukan `.zip`), penomoran versi & timeline otomatis mulai `v1.0.1` |
+| **`v1.0.5`** *(terbaru)* | 2026-12-25 | *latest* | Bahasa Indonesia penuh (`Id.kt`), tambah **Tepi Island** di pilihan island, hapus **Hybrid**, dan hapus verifikasi kode `IREADTHETERMS` |
+| `v1.0.4` | 2026-12-25 | `9b734e1` | Rilis otomatis `.apk` langsung ke GitHub Releases (bukan `.zip`), penomoran versi & timeline otomatis mulai `v1.0.1` |
 | `v1.0.3` | 2026-12-25 | `23c6e4a` | Perbaikan CI HTTP 429 Maven Central dengan Google mirror & retry otomatis |
 | `v1.0.2` | 2026-12-25 | `e9718ce` | Fitur lengkap Tepi v2.6.1 (kaca Liquid/Frosted, lirik layar kunci, Rak, OTP, desktop opsional, Periksa ROBIT, tur 6 halaman, varian Lite & Full), updater in-app & build Release |
 | `v1.0.1` | 2026-12-25 | `a1231fc` | Rebrand penuh ke **ROBIT** (`com.robit.id`), logo baru, keystore baru, dan integrasi awal Tepi-style overlay engine |
@@ -150,7 +151,6 @@ Seluruh API key hanya disimpan secara lokal di perangkat dan hanya dikirim ke la
   - **Varian Terjemahan:** varian **`lite`** (ringan, universal, delegasi `ACTION_TRANSLATE`) dan varian **`full`** (`arm64-v8a`, terjemahan *on-device* dengan **ML Kit Translate**).
   - **Diagnostik & UX:** menu **Periksa ROBIT** (laporan alasan island tersembunyi, *Restricted Settings*, baterai, & salin laporan), pengaturan **berkelompok dengan kolom pencarian & ringkasan status**, serta **tur interaktif 6 halaman** untuk latihan gestur langsung.
   - **Hook Asisten ROBIT:** `RobitAssistantHook` untuk menampilkan animasi & respons asisten langsung di kapsul.
-- **Hybrid Mode:** menjalankan keduanya secara bersamaan sesuai kebutuhan.
 
 ## Sumber Asli & Kredit
 

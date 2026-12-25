@@ -240,7 +240,7 @@ class ModulePrefs(ctx: Context) {
     var tepiTourDone: Boolean by bool("tepiTourDone", false)
     var tepiBankPaused: Boolean by bool("tepiBankPaused", false)
 
-    fun tepiActive(): Boolean = tepiEnabled || islandMode == "tepi" || islandMode == "hybrid"
+    fun tepiActive(): Boolean = tepiEnabled || islandMode == "tepi"
 
     fun resetTepiCalibration() {
         tepiOffsetX = 0f

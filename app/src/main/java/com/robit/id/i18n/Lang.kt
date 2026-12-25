@@ -9,6 +9,7 @@ import java.util.Locale
 object Lang {
     const val SYSTEM = "system"
     const val EN = "en"
+    const val ID = "id"
     const val VI = "vi"
     const val ES = "es"
 
@@ -16,9 +17,9 @@ object Lang {
 
     val code: String
         get() = when (setting) {
-            VI, ES -> setting
-            EN -> EN
+            ID, VI, ES, EN -> setting
             else -> when (Locale.getDefault().language) {
+                "id", "in" -> ID // Android Java locale returns "in" for Indonesian
                 "vi" -> VI
                 "es" -> ES
                 else -> EN
@@ -26,11 +27,13 @@ object Lang {
         }
 
     val isVi: Boolean get() = code == VI
+    val isId: Boolean get() = code == ID
 
     val translating: Boolean get() = code != EN
 
     val locale: Locale
         get() = when (code) {
+            ID -> Locale("id", "ID")
             VI -> Locale("vi", "VN")
             ES -> Locale("es", "419")
             else -> Locale.getDefault()
@@ -42,6 +45,7 @@ object Lang {
 }
 
 fun tr(text: String): String = when (Lang.code) {
+    Lang.ID -> Id.translate(text)
     Lang.VI -> Vi.translate(text)
     Lang.ES -> Es.translate(text)
     else -> text

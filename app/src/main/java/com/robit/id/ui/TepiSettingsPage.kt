@@ -389,8 +389,7 @@ fun TepiSettingsPage(
         MenuOption("auto", "Auto (System Island)"),
         MenuOption("hyper", "Xiaomi Super Island"),
         MenuOption("live", "Android 16 Live Update"),
-        MenuOption("tepi", "Tepi Overlay Saja"),
-        MenuOption("hybrid", "Hybrid (Sistem + Tepi)"),
+        MenuOption("tepi", "Tepi Island"),
     )
     val modeLabel = modeOptions.firstOrNull { it.key == islandMode }?.label ?: "Auto"
 
@@ -435,7 +434,8 @@ fun TepiSettingsPage(
                         selected = islandMode,
                         onSelect = { key ->
                             islandMode = key; prefs.islandMode = key
-                            if (key == "tepi" || key == "hybrid") { tepiEnabled = true; prefs.tepiEnabled = true }
+                            val isTepi = key == "tepi"
+                            tepiEnabled = isTepi; prefs.tepiEnabled = isTepi
                             modeMenuOpen = false; Haptics.tick(view); pushConfig()
                         }
                     )

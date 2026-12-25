@@ -355,19 +355,15 @@ fun SetupFlow(mode: SetupMode, prefs: ModulePrefs, versionName: String, onFinish
         scope.launch { pagerState.animateScrollToPage(target.coerceIn(0, steps.lastIndex), animationSpec = tween(520, easing = FastOutSlowInEasing)) }
     }
     var accepted by remember { mutableStateOf(prefs.termsAccepted) }
-    var showCode by remember { mutableStateOf(false) }
-    var typed by remember { mutableStateOf("") }
-    var wrong by remember { mutableStateOf(false) }
-    val expected = remember { termsCodeOf(prefs) }
     val termsIndex = steps.indexOf(Step.TERMS)
     val needsTerms = termsIndex >= 0 && !accepted
     val next: () -> Unit = {
         Haptics.tick(view)
         when {
             current == Step.TERMS && !accepted -> {
-                typed = ""
-                wrong = false
-                showCode = true
+                prefs.termsAccepted = true
+                accepted = true
+                go(page + 1)
             }
             last -> onFinish()
             else -> go(page + 1)
@@ -379,27 +375,6 @@ fun SetupFlow(mode: SetupMode, prefs: ModulePrefs, versionName: String, onFinish
     }
 
     BackHandler(enabled = page > 0 || !needsTerms) { if (page > 0) go(page - 1) else onFinish() }
-
-    if (showCode) {
-        RobitDialog(
-            title = "Enter the code",
-            message = "",
-            cancelText = "Cancel",
-            confirmText = "Verify",
-            onCancel = { showCode = false },
-            onConfirm = {
-                if (typed.trim().equals(expected, ignoreCase = true)) {
-                    prefs.termsAccepted = true
-                    accepted = true
-                    showCode = false
-                    go(page + 1)
-                } else {
-                    wrong = true
-                }
-            },
-            body = { CodeBody(typed, wrong) { value -> typed = value; wrong = false } }
-        )
-    }
 
     Box(Modifier.fillMaxSize()) {
         Aurora(look) { pulse.value }
@@ -901,7 +876,13 @@ private fun LanguageRow(index: Int, key: String, label: String, prefs: ModulePre
 @Composable
 private fun LanguageList(prefs: ModulePrefs) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(Lang.SYSTEM to "System default", Lang.EN to "English", Lang.VI to "Tiếng Việt", Lang.ES to "Español (Latinoamérica)").forEachIndexed { index, (key, label) ->
+        listOf(
+            Lang.SYSTEM to "System default",
+            Lang.ID to "Bahasa Indonesia",
+            Lang.EN to "English",
+            Lang.VI to "Tiếng Việt",
+            Lang.ES to "Español (Latinoamérica)"
+        ).forEachIndexed { index, (key, label) ->
             LanguageRow(index, key, label, prefs)
         }
     }
@@ -1364,6 +1345,7 @@ private fun IslandHero(prefs: ModulePrefs, xiaomi: Boolean) {
         Haptics.tick(view)
         mode = key
         prefs.islandMode = key
+        prefs.tepiEnabled = (key == "tepi")
     }
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -1372,14 +1354,21 @@ private fun IslandHero(prefs: ModulePrefs, xiaomi: Boolean) {
         SetupOption("Auto", "The best option for your phone", mode == "auto") { pick("auto") }
         SetupOption("Xiaomi Super Island", "Xiaomi HyperOS only", mode == "hyper") { pick("hyper") }
         SetupOption("Live Update", "Android 16 and newer", mode == "live") { pick("live") }
+        SetupOption("Tepi Island", "Custom Tepi-style overlay capsule", mode == "tepi") { pick("tepi") }
         SetupAction(
-            title = if (xiaomi) "Island permission" else "Live Update permission",
+            title = if (mode == "tepi") "Overlay permission" else if (xiaomi) "Island permission" else "Live Update permission",
             status = "Check it in the notification settings",
             done = false,
             action = "Open",
             icon = R.drawable.ic_bolt,
             tile = Orange
-        ) { IslandSupport.openNotificationSettings(ctx) }
+        ) {
+            if (mode == "tepi") {
+                com.robit.id.overlay.tepi.TepiAccessibilityService.openOverlaySettings(ctx)
+            } else {
+                IslandSupport.openNotificationSettings(ctx)
+            }
+        }
     }
 }
 
@@ -1517,11 +1506,6 @@ private fun AppearanceHero(prefs: ModulePrefs) {
     }
 }
 
-private fun termsCodeOf(prefs: ModulePrefs): String {
-    if (prefs.termsCode.isEmpty()) prefs.termsCode = "IREADTHETERMS_" + (1000..9999).random()
-    return prefs.termsCode
-}
-
 private val termsSections = listOf(
     "Hi there" to "ROBIT is a free, open source Android app built as a fork of GlanceCaps (ZTHDang9535/GlanceCaps). It is provided as is, without warranty.",
     "What it can access" to "To show islands, ROBIT reads your battery, steps, Wi-Fi and Bluetooth state and, if you allow it, their names and your location. All of that stays on your phone.",
@@ -1535,7 +1519,6 @@ private val termsSections = listOf(
 @Composable
 private fun TermsPage(offset: Float, a: Float, prefs: ModulePrefs) {
     val look = LocalLook.current
-    val code = remember { termsCodeOf(prefs) }
     val t = rememberInfiniteTransition(label = "terms")
     val bob by t.animateFloat(
         -4f, 4f,
@@ -1576,37 +1559,6 @@ private fun TermsPage(offset: Float, a: Float, prefs: ModulePrefs) {
                 Text(body, fontSize = 14.sp, lineHeight = 20.sp, color = look.sub)
                 Spacer(Modifier.height(8.dp))
             }
-            Text("Almost done! To continue, type this code:", fontSize = 15.sp, fontWeight = FontWeight.Medium, color = look.text)
-            Spacer(Modifier.height(4.dp))
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Blue.copy(alpha = 0.14f))
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                Text(code, fontFamily = FontFamily.Monospace, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Blue)
-            }
-        }
-    }
-}
-
-@Composable
-private fun CodeBody(value: String, wrong: Boolean, onChange: (String) -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth()) {
-        Text("Type the code from the end of the terms to continue.", fontSize = 15.sp, color = cs.onSurfaceVariant)
-        Spacer(Modifier.height(14.dp))
-        OutlinedTextField(
-            value = value,
-            onValueChange = onChange,
-            singleLine = true,
-            isError = wrong,
-            placeholder = { Text("IREADTHETERMS_0000") },
-            modifier = Modifier.fillMaxWidth()
-        )
-        if (wrong) {
-            Spacer(Modifier.height(8.dp))
-            Text("That code isn't right, check the end of the terms.", fontSize = 13.sp, color = cs.error)
         }
     }
 }

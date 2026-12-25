@@ -58,7 +58,7 @@ private val tourSlides = listOf(
         "1 / 6",
         "Selamat Datang di ROBIT Island",
         "ROBIT menggabungkan Xiaomi Super Island / Live Update bawaan sistem dengan kapsul Dynamic Island bergaya Tepi yang mulus di sekitar kamera depan.",
-        listOf("Pilih mode Sistem, Tepi Overlay, atau Hybrid", "Animasi spring 60–120Hz tanpa menguras baterai (0 FPS saat diam)", "Mendukung HP, tablet, dan layar lipat (portrait & landscape)")
+        listOf("Pilih mode Sistem atau Tepi Island", "Animasi spring 60–120Hz tanpa menguras baterai (0 FPS saat diam)", "Mendukung HP, tablet, dan layar lipat (portrait & landscape)")
     ),
     TourSlide(
         "2 / 6",
