@@ -83,15 +83,28 @@ Aplikasi ini dioptimalkan untuk perangkat Xiaomi dengan **HyperOS 3.3 ke atas** 
   <img src="docs/screenshots/island-weather-expanded.png" width="420" alt="Pulau cuaca diperluas" />
 </p>
 
-## Cara Instalasi
+## Cara Instalasi & Pembaruan
 
-1. Unduh file APK terbaru dari halaman [Releases](https://github.com/nurzenzayn-bot/ROBIT/releases) atau hasil build GitHub Actions.
+1. Klik tombol **Download Release** di atas (atau buka halaman [Releases Terbaru](https://github.com/nurzenzayn-bot/ROBIT/releases/latest)) untuk mengunduh file **`.apk` langsung (bukan `.zip`)**:
+   - **`ROBIT-v*-lite-release.apk`** — Varian ringan & universal.
+   - **`ROBIT-v*-full-release.apk`** — Varian lengkap (`arm64-v8a` + terjemahan *on-device* ML Kit).
 2. Instal APK (aktifkan izin instalasi dari sumber tidak dikenal jika diminta).
-3. Buka **ROBIT** dan masuk ke **Settings → Status** untuk melihat izin yang masih perlu diaktifkan.
+3. Buka **ROBIT** dan masuk ke **Settings → Periksa ROBIT** / **Status** untuk melihat izin yang perlu diaktifkan.
 4. Di perangkat Xiaomi, aktifkan izin notifikasi/pulau dan nyalakan **Autostart** agar HyperOS tidak menghentikan layanan di latar belakang.
-5. Aktifkan modul yang diinginkan dari tab **Modules**. Beberapa modul memerlukan izin tambahan seperti pengenalan aktivitas untuk langkah atau lokasi untuk cuaca.
+5. **Update di Dalam Aplikasi:** setiap ada rilis baru di GitHub, **ROBIT** akan memunculkan notifikasi dan pembaruan dapat diunduh serta dipasang langsung lewat **Settings → Pembaruan** tanpa membuka browser.
 
 > Karena ROBIT menggunakan `applicationId` `com.robit.id`, aplikasi ini dapat terinstal secara terpisah dari aplikasi sumber aslinya.
+
+## Timeline Versi Otomatis
+
+Penomoran versi **ROBIT** dinaikkan otomatis oleh GitHub Actions mulai dari commit pertama **`v1.0.1`** setiap kali ada perubahan di branch `main`. Riwayat lengkap terbaru selalu dibuat otomatis pada setiap halaman [Releases](https://github.com/nurzenzayn-bot/ROBIT/releases).
+
+| Versi | Tanggal | Commit | Ringkasan |
+|---|---|---|---|
+| **`v1.0.4`** *(terbaru)* | 2026-12-25 | *latest* | Rilis otomatis `.apk` langsung ke GitHub Releases (bukan `.zip`), penomoran versi & timeline otomatis mulai `v1.0.1` |
+| `v1.0.3` | 2026-12-25 | `23c6e4a` | Perbaikan CI HTTP 429 Maven Central dengan Google mirror & retry otomatis |
+| `v1.0.2` | 2026-12-25 | `e9718ce` | Fitur lengkap Tepi v2.6.1 (kaca Liquid/Frosted, lirik layar kunci, Rak, OTP, desktop opsional, Periksa ROBIT, tur 6 halaman, varian Lite & Full), updater in-app & build Release |
+| `v1.0.1` | 2026-12-25 | `a1231fc` | Rebrand penuh ke **ROBIT** (`com.robit.id`), logo baru, keystore baru, dan integrasi awal Tepi-style overlay engine |
 
 ## Dukungan Sistem Operasi
 

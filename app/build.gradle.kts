@@ -8,12 +8,15 @@ android {
     namespace = "com.robit.id"
     compileSdk = 35
 
+    val autoVersionCode = providers.gradleProperty("robitVersionCode").orNull?.toIntOrNull() ?: 4
+    val autoVersionName = providers.gradleProperty("robitVersionName").orNull ?: "1.0.4"
+
     defaultConfig {
         applicationId = "com.robit.id"
         minSdk = 29
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = autoVersionCode
+        versionName = autoVersionName
     }
 
     signingConfigs {
