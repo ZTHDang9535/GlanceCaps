@@ -403,12 +403,13 @@ object RobitNotifications {
 
     fun stepsSignature(steps: Int, p: ModulePrefs): String = stepsJson(steps, p, false) + "|" + p.islandMode
 
-    enum class ConnKind { WIFI, BLUETOOTH, AIRPLANE }
+    enum class ConnKind { WIFI, BLUETOOTH, AIRPLANE, HOTSPOT }
 
     fun connLabel(kind: ConnKind): String = when (kind) {
         ConnKind.WIFI -> "Wi-Fi"
         ConnKind.BLUETOOTH -> "Bluetooth"
         ConnKind.AIRPLANE -> "Airplane mode"
+        ConnKind.HOTSPOT -> "Hotspot"
     }
 
     fun connName(kind: ConnKind, on: Boolean, detail: String?): String? =
@@ -418,6 +419,7 @@ object RobitNotifications {
         ConnKind.WIFI -> if (!on) "Wi-Fi off" else if (named) "Wi-Fi connected" else "Wi-Fi on"
         ConnKind.BLUETOOTH -> if (!on) "Bluetooth off" else if (named) "Bluetooth connected" else "Bluetooth on"
         ConnKind.AIRPLANE -> if (on) "Airplane mode on" else "Airplane mode off"
+        ConnKind.HOTSPOT -> if (on) "Hotspot on" else "Hotspot off"
     }
 
     fun connText(kind: ConnKind, on: Boolean, detail: String?): String =
@@ -425,6 +427,7 @@ object RobitNotifications {
 
     fun connAccent(kind: ConnKind, on: Boolean): String = when {
         !on -> "#9AA0A6"
+        kind == ConnKind.HOTSPOT -> "#F59E0B"
         else -> "#3D8BFF"
     }
 
@@ -432,12 +435,14 @@ object RobitNotifications {
         ConnKind.WIFI -> if (on) IslandIcons.Kind.WIFI_ON else IslandIcons.Kind.WIFI_OFF
         ConnKind.BLUETOOTH -> if (on) IslandIcons.Kind.BT_ON else IslandIcons.Kind.BT_OFF
         ConnKind.AIRPLANE -> if (on) IslandIcons.Kind.AIR_ON else IslandIcons.Kind.AIR_OFF
+        ConnKind.HOTSPOT -> if (on) IslandIcons.Kind.WIFI_ON else IslandIcons.Kind.WIFI_OFF
     }
 
     private fun connRes(kind: ConnKind, on: Boolean): Int = when (kind) {
         ConnKind.WIFI -> if (on) R.drawable.ic_wifi_on else R.drawable.ic_wifi_off
         ConnKind.BLUETOOTH -> if (on) R.drawable.ic_bluetooth_on else R.drawable.ic_bluetooth_off
         ConnKind.AIRPLANE -> if (on) R.drawable.ic_airplane_on else R.drawable.ic_airplane_off
+        ConnKind.HOTSPOT -> if (on) R.drawable.ic_wifi_on else R.drawable.ic_wifi_off
     }
 
     fun connBitmap(ctx: Context, kind: ConnKind, on: Boolean): Bitmap {

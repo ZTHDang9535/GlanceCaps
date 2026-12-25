@@ -39,6 +39,9 @@ class ConnectivityMonitor(context: Context) {
     private var lastWifi: Boolean? = null
     private var lastBluetooth: Boolean? = null
     private var lastAirplane: Boolean? = null
+    private var lastHotspot: Boolean? = null
+    private var hotspotBaseBytes: Long = -1L
+    private var lastHotspotDetail: String? = null
     private var airplaneChangedAt = 0L
     private var lastSsid: String? = null
     private var capSsid: String? = null
@@ -70,12 +73,35 @@ class ConnectivityMonitor(context: Context) {
         }
     }
 
+    private val hotspotTask = object : Runnable {
+        override fun run() {
+            try {
+                val p = ModulePrefs(ctx)
+                if (!running || lastHotspot != true) return
+                if (p.connHotspot) {
+                    val clients = readHotspotClients()
+                    val mbText = formatBytes(readHotspotUsedBytes())
+                    val detail = "$clients org • $mbText"
+                    if (detail != lastHotspotDetail) {
+                        lastHotspotDetail = detail
+                        postPersistentHotspot(detail, p)
+                    }
+                }
+                handler.postDelayed(this, HOTSPOT_POLL_MS)
+            } catch (e: Throwable) {
+                CrashLog.append(ctx, "connectivity.hotspot.poll", e)
+            }
+        }
+    }
+
     fun start() {
         if (running) return
         try {
             lastWifi = readWifi()
             lastBluetooth = readBluetooth()
             lastAirplane = readAirplane()
+            lastHotspot = readHotspot()
+            lastHotspotDetail = null
             lastSsid = null
             capSsid = null
             val filter = IntentFilter().apply {
@@ -86,10 +112,15 @@ class ConnectivityMonitor(context: Context) {
                 addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
                 addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION)
                 addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+                addAction(ACTION_WIFI_AP_STATE_CHANGED)
             }
             ContextCompat.registerReceiver(ctx, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
             registerNetwork()
             running = true
+            if (lastHotspot == true) {
+                hotspotBaseBytes = readMobileOrTotalBytes()
+                handler.post(hotspotTask)
+            }
         } catch (e: Throwable) {
             CrashLog.append(ctx, "connectivity.start", e)
             try { ctx.unregisterReceiver(receiver) } catch (t: Throwable) { }
@@ -111,6 +142,8 @@ class ConnectivityMonitor(context: Context) {
         handler.removeCallbacksAndMessages(null)
         pendingBt.clear()
         cancelTask = null
+        lastHotspotDetail = null
+        hotspotBaseBytes = -1L
         try { ctx.getSystemService(NotificationManager::class.java).cancel(RobitNotifications.ID_CONN) } catch (e: Throwable) { }
     }
 
@@ -180,6 +213,26 @@ class ConnectivityMonitor(context: Context) {
                 handler.removeCallbacks(ssidTask)
                 if (p.connAirplane) post(ConnKind.AIRPLANE, on, null, p)
                 if (!on && p.connWifi) scheduleSsid(AIRPLANE_QUIET_MS + 500)
+            }
+            ACTION_WIFI_AP_STATE_CHANGED -> {
+                val state = intent.getIntExtra("wifi_state", -1)
+                val on = when (state) {
+                    13 -> true // WIFI_AP_STATE_ENABLED
+                    11 -> false // WIFI_AP_STATE_DISABLED
+                    else -> return
+                }
+                if (lastHotspot == on) return
+                lastHotspot = on
+                handler.removeCallbacks(hotspotTask)
+                if (on) {
+                    hotspotBaseBytes = readMobileOrTotalBytes()
+                    lastHotspotDetail = null
+                    if (p.connHotspot) handler.post(hotspotTask)
+                } else {
+                    hotspotBaseBytes = -1L
+                    lastHotspotDetail = null
+                    if (p.connHotspot) post(ConnKind.HOTSPOT, false, null, p)
+                }
             }
         }
     }
@@ -384,6 +437,73 @@ class ConnectivityMonitor(context: Context) {
         Settings.Global.getInt(ctx.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1
     } catch (e: Throwable) { false }
 
+    private fun readHotspot(): Boolean = try {
+        val wm = ctx.getSystemService(WifiManager::class.java) ?: return false
+        val m = wm.javaClass.getMethod("isWifiApEnabled")
+        (m.invoke(wm) as? Boolean) == true
+    } catch (_: Throwable) { false }
+
+    private fun readHotspotClients(): Int {
+        // Best-effort non-root count from /proc/net/arp, falling back to `ip neigh`
+        try {
+            val f = java.io.File("/proc/net/arp")
+            if (f.canRead()) {
+                val count = f.readLines().drop(1).count { line ->
+                    val parts = line.trim().split(Regex("\\s+"))
+                    if (parts.size < 6) return@count false
+                    val flags = parts[2]
+                    val mac = parts[3]
+                    val iface = parts[5].lowercase()
+                    flags == "0x2" && mac != "00:00:00:00:00:00" &&
+                        (iface.startsWith("ap") || iface.startsWith("swlan") || iface.startsWith("softap") || iface.startsWith("wlan"))
+                }
+                if (count > 0) return count
+            }
+        } catch (_: Throwable) { }
+        return try {
+            val p = Runtime.getRuntime().exec(arrayOf("ip", "neigh"))
+            val out = p.inputStream.bufferedReader().readLines()
+            p.waitFor()
+            out.count { line ->
+                val l = line.lowercase()
+                (l.contains("reachable") || l.contains("stale") || l.contains("delay") || l.contains("probe")) &&
+                    (l.contains("dev ap") || l.contains("dev swlan") || l.contains("dev softap") || l.contains("dev wlan"))
+            }
+        } catch (_: Throwable) { 0 }
+    }
+
+    private fun readMobileOrTotalBytes(): Long {
+        val mTx = android.net.TrafficStats.getMobileTxBytes()
+        val mRx = android.net.TrafficStats.getMobileRxBytes()
+        if (mTx >= 0L && mRx >= 0L) return mTx + mRx
+        val tTx = android.net.TrafficStats.getTotalTxBytes()
+        val tRx = android.net.TrafficStats.getTotalRxBytes()
+        return if (tTx >= 0L && tRx >= 0L) tTx + tRx else 0L
+    }
+
+    private fun readHotspotUsedBytes(): Long {
+        if (hotspotBaseBytes < 0L) return 0L
+        return (readMobileOrTotalBytes() - hotspotBaseBytes).coerceAtLeast(0L)
+    }
+
+    private fun formatBytes(bytes: Long): String {
+        val mb = bytes / (1024.0 * 1024.0)
+        return if (mb >= 1024.0) {
+            String.format(java.util.Locale.US, "%.2f GB", mb / 1024.0)
+        } else {
+            String.format(java.util.Locale.US, "%.1f MB", mb)
+        }
+    }
+
+    private fun postPersistentHotspot(detail: String, p: ModulePrefs) {
+        if (p.islandMode != "tepi") {
+            IslandPoster.post(ctx, RobitNotifications.ID_CONN, RobitNotifications.connectivity(ctx, ConnKind.HOTSPOT, true, detail, p))
+        }
+        cancelTask?.let { handler.removeCallbacks(it) }
+        cancelTask = null
+        activeUntil = SystemClock.elapsedRealtime() + HOTSPOT_POLL_MS + 2000L
+    }
+
     private fun hasLocationPermission() =
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
@@ -405,6 +525,8 @@ class ConnectivityMonitor(context: Context) {
     }
 
     companion object {
+        private const val ACTION_WIFI_AP_STATE_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED"
+        private const val HOTSPOT_POLL_MS = 4000L
         private const val AIRPLANE_QUIET_MS = 6000L
 
         @Volatile

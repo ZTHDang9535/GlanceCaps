@@ -323,7 +323,8 @@ fun ModulesScreen(
     val connLine = if (!connOn) "Off" else listOfNotNull(
         "Wi-Fi".takeIf { prefs.connWifi },
         "Bluetooth".takeIf { prefs.connBluetooth },
-        "Airplane".takeIf { prefs.connAirplane }
+        "Airplane".takeIf { prefs.connAirplane },
+        "Hotspot".takeIf { prefs.connHotspot }
     ).joinToString("  -  ").ifEmpty { "No events selected" }
 
     ScreenFrame(title = "Modules", subtitle = "Enhanced HyperIsland & live info modules.", spacing = 14.dp) {

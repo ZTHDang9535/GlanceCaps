@@ -197,6 +197,7 @@ class ModulePrefs(ctx: Context) {
     var connWifi: Boolean by bool("connWifi", true)
     var connBluetooth: Boolean by bool("connBluetooth", true)
     var connAirplane: Boolean by bool("connAirplane", true)
+    var connHotspot: Boolean by bool("connHotspot", true)
     var connShowNames: Boolean by bool("connShowNames", true)
     var connSeconds: Int by int("connSeconds", 4)
 

@@ -450,6 +450,7 @@ fun ConnectivityPreview(prefs: ModulePrefs, rev: Int) {
     if (prefs.connWifi) rows.add(Triple(ConnKind.WIFI, true, if (prefs.connShowNames) "Home Wi-Fi" else null))
     if (prefs.connBluetooth) rows.add(Triple(ConnKind.BLUETOOTH, true, if (prefs.connShowNames) "Headphones" else null))
     if (prefs.connAirplane) rows.add(Triple(ConnKind.AIRPLANE, true, null))
+    if (prefs.connHotspot) rows.add(Triple(ConnKind.HOTSPOT, true, "2 orang • 14.2 MB"))
     rows.forEach { (kind, on, detail) ->
         val bmp = remember(rev, kind) { RobitNotifications.connBitmap(ctx, kind, on) }
         val accent = Color(hex(RobitNotifications.connAccent(kind, on)))

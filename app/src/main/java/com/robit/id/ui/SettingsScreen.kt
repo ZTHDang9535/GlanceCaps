@@ -198,9 +198,23 @@ private fun CategoryRow(@DrawableRes icon: Int, tile: Color, title: String, valu
             Icon(painterResource(icon), contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.width(16.dp))
-        Text(title, fontSize = 17.sp, color = cs.onSurface, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            fontSize = 17.sp,
+            color = cs.onSurface,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
         if (value != null) {
-            Text(value, fontSize = 15.sp, color = cs.onSurfaceVariant)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                value,
+                fontSize = 14.sp,
+                color = cs.onSurfaceVariant,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
             Spacer(Modifier.width(6.dp))
         }
         Icon(
@@ -721,12 +735,6 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                         if (matches("island", "hyper", "live", "mode", "tepi")) {
                             CategoryRow(R.drawable.ic_bolt, Color(0xFFFF9500), "Island style", islandLabel) { sub = "island" }
                         }
-                        if (matches("tepi", "kapsul", "kaca", "liquid", "frost", "solid", "lirik", "rak", "shelf", "otp", "desktop", "terjemah")) {
-                            CategoryRow(
-                                R.drawable.ic_pin, Color(0xFF06B6D4), "Tepi Island (Asli v2.6.1)",
-                                tepiSummary
-                            ) { openTepi(io.github.odlaver.tepi.MainActivity::class.java) }
-                        }
                         if (matches("customize", "ikon", "kustom")) {
                             CategoryRow(R.drawable.ic_wallpaper, Color(0xFFAF52DE), "Customization", "Ikon & gaya") { sub = "customize" }
                         }
@@ -744,7 +752,7 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                         if (matches("tur", "tour", "gestur", "latihan", "onboarding")) {
                             CategoryRow(
                                 R.drawable.ic_rocket, Color(0xFF6366F1), "Tur 6 Halaman & Gestur",
-                                "Latihan langsung di Tepi Island"
+                                "Mulai"
                             ) { openTepi(io.github.odlaver.tepi.Tour::class.java) }
                         }
                         if (matches("setup", "panduan", "guide")) {

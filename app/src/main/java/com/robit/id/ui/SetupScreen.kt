@@ -290,7 +290,7 @@ private fun titleOf(step: Step, version: String): String = when (step) {
     Step.RUN -> "Keep it running"
     Step.PERMS -> "Optional permissions"
     Step.DONE -> "Setup complete"
-    Step.NEW_LANG -> "Now speaks Vietnamese"
+    Step.NEW_LANG -> "Now speaks Bahasa Indonesia"
     Step.NEW_CHINA -> "China ROM support"
     Step.NEW_WEATHER -> "Smarter weather timing"
     Step.NEW_DONE -> if (version.isEmpty()) "You're up to date" else "Updated to $version"

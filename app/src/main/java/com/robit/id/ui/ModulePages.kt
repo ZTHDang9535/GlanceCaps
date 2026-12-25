@@ -339,6 +339,14 @@ fun ConnectivityPage(
             ToggleRow("Bluetooth", null, { prefs.connBluetooth }, { prefs.connBluetooth = it }, bump)
             RowDivider()
             ToggleRow("Airplane mode", null, { prefs.connAirplane }, { prefs.connAirplane = it }, bump)
+            RowDivider()
+            ToggleRow(
+                "Hotspot",
+                "Hotspot users & data usage (MB)",
+                { prefs.connHotspot },
+                { prefs.connHotspot = it },
+                bump
+            )
         }
 
         GroupLabel("Names")
