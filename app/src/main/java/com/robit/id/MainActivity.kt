@@ -263,7 +263,7 @@ fun App() {
         tab = i
     }
     val glass = isGlass()
-    val backdrop = rememberLayerBackdrop()
+    val backdrop = if (glass) rememberLayerBackdrop() else null
     CompositionLocalProvider(LocalMiuixBackdrop provides backdrop) {
     Box(Modifier.fillMaxSize()) {
     Scaffold(
@@ -273,7 +273,7 @@ fun App() {
         val screenModifier = Modifier
             .padding(pad)
             .let {
-                if (glass) it.layerBackdrop(backdrop)
+                if (backdrop != null) it.layerBackdrop(backdrop)
                 else it
             }
         val renderScreen: @Composable (Int) -> Unit = { key ->

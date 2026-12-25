@@ -77,7 +77,7 @@ object UiState {
     }
 }
 
-fun isGlass(): Boolean = UiState.uiStyle == "glass"
+fun isGlass(): Boolean = UiState.uiStyle == "glass" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 fun isMiuix(): Boolean = UiState.uiStyle == "miuix" || UiState.uiStyle == "glass"
 
 @Composable
