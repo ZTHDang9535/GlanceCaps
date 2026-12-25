@@ -82,12 +82,7 @@ fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> 
     val miuix = isMiuix()
     val dark = appDark()
     if (glass) {
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .miuixGlassSurface(shape = RoundedCornerShape(MiuixGlassDefaults.CardRadius), dark = dark),
-            content = content
-        )
+        RealGlassCard(modifier = modifier, cornerRadius = MiuixGlassDefaults.CardRadius, content = content)
     } else {
         Surface(
             modifier = modifier.fillMaxWidth(),
@@ -170,7 +165,14 @@ fun RowItem(
 @Composable
 fun HSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val view = LocalView.current
-    Switch(checked = checked, onCheckedChange = { Haptics.toggle(view, it); onChange(it) }, colors = glanceSwitchColors())
+    if (isMiuix()) {
+        top.yukonga.miuix.kmp.basic.Switch(
+            checked = checked,
+            onCheckedChange = { Haptics.toggle(view, it); onChange(it) }
+        )
+    } else {
+        Switch(checked = checked, onCheckedChange = { Haptics.toggle(view, it); onChange(it) }, colors = glanceSwitchColors())
+    }
 }
 
 @Composable

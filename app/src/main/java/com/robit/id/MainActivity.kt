@@ -63,6 +63,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import com.robit.id.ui.LocalMiuixBackdrop
+import com.robit.id.ui.isGlass
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import androidx.core.content.ContextCompat
 import com.robit.id.battery.BatteryReader
 import com.robit.id.battery.ChargeEstimator
@@ -258,12 +262,20 @@ fun App() {
         if (i == 0 && tab == 0) page = 0
         tab = i
     }
+    val glass = isGlass()
+    val backdrop = rememberLayerBackdrop()
+    CompositionLocalProvider(LocalMiuixBackdrop provides backdrop) {
     Box(Modifier.fillMaxSize()) {
     Scaffold(
-        bottomBar = { AppTabBar(selected = tab, onSelect = onTab) }
+        bottomBar = { if (!glass) AppTabBar(selected = tab, onSelect = onTab) }
     ) { pad ->
         val screenKey = if (tab == 0) page else 10 + tab
-        val screenModifier = Modifier.padding(pad)
+        val screenModifier = Modifier
+            .padding(pad)
+            .let {
+                if (glass) it.layerBackdrop(backdrop)
+                else it
+            }
         val renderScreen: @Composable (Int) -> Unit = { key ->
             when (key) {
                 0 -> ModulesScreen(
@@ -339,6 +351,11 @@ fun App() {
             Crossfade(targetState = screenKey, modifier = screenModifier, label = "screen") { key -> renderScreen(key) }
         }
     }
+    if (glass) {
+        Box(modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)) {
+            AppTabBar(selected = tab, onSelect = onTab)
+        }
+    }
     val setupMode = SetupState.mode
     var lastSetupMode by remember { mutableStateOf(setupMode ?: SetupMode.FULL) }
     LaunchedEffect(setupMode) { if (setupMode != null) lastSetupMode = setupMode }
@@ -411,5 +428,6 @@ fun App() {
         )
     }
     DialogLayer()
+    }
     }
 }

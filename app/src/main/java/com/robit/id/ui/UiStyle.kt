@@ -59,6 +59,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,7 +86,7 @@ fun glanceSwitchColors(): SwitchColors = if (isMiuix()) {
     SwitchDefaults.colors(
         checkedThumbColor = Color.White,
         checkedTrackColor = if (isGlass()) MiuixGlassDefaults.HyperBlue else Color(0xFF3482FF),
-        checkedBorderColor = if (isGlass()) MiuixGlassDefaults.HyperBlueSoft.copy(alpha = 0.7f) else Color(0xFF3482FF),
+        checkedBorderColor = if (isGlass()) MiuixGlassDefaults.HyperBlue.copy(alpha = 0.7f) else Color(0xFF3482FF),
         uncheckedThumbColor = Color.White,
         uncheckedTrackColor = if (dark) Color(0xFF3A3A3C).copy(alpha = if (isGlass()) 0.7f else 1f) else Color(0xFFDCDCE0),
         uncheckedBorderColor = Color.Transparent,
@@ -102,7 +104,33 @@ fun AppTabBar(selected: Int, onSelect: (Int) -> Unit) {
         TabItem(R.drawable.ic_tune, "Settings"),
         TabItem(R.drawable.ic_person, "About"),
     )
-    if (isMiuix()) {
+    val backdrop = LocalMiuixBackdrop.current
+    if (isGlass() && backdrop != null) {
+        val view = LocalView.current
+        val navItems = items.map { item ->
+            top.yukonga.miuix.kmp.glass.GlassNavigationItem(
+                icon = ImageVector.vectorResource(item.icon),
+                label = com.robit.id.i18n.tr(item.label),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            top.yukonga.miuix.kmp.glass.GlassNavigationBar(
+                items = navItems,
+                selectedIndex = selected,
+                onSelect = { idx ->
+                    Haptics.tick(view)
+                    onSelect(idx)
+                },
+                backdrop = backdrop,
+            )
+        }
+    } else if (isMiuix()) {
         MiuixTabBar(items, selected, onSelect)
     } else {
         MaterialTabBar(items, selected, onSelect)
@@ -112,28 +140,22 @@ fun AppTabBar(selected: Int, onSelect: (Int) -> Unit) {
 @Composable
 private fun MiuixTabBar(items: List<TabItem>, selected: Int, onSelect: (Int) -> Unit) {
     val dark = appDark()
-    val glass = isGlass()
     val view = LocalView.current
     val pillBg = if (dark) Color(0xFF1C1C1E).copy(alpha = 0.94f) else Color.White.copy(alpha = 0.94f)
     val pillBorder = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
-    val activeTint = if (glass) MiuixGlassDefaults.HyperBlue else Color(0xFF3482FF)
-    val activeBg = activeTint.copy(alpha = if (dark) (if (glass) 0.28f else 0.22f) else (if (glass) 0.16f else 0.12f))
+    val activeTint = Color(0xFF3482FF)
+    val activeBg = activeTint.copy(alpha = if (dark) 0.22f else 0.12f)
     val idleTint = if (dark) Color(0xFF8E8E93) else Color(0xFF6E6E73)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (glass) Color.Transparent else if (dark) Color.Black else Color(0xFFF7F7F7))
+            .background(if (dark) Color.Black else Color(0xFFF7F7F7))
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        val barModifier = if (glass) {
-            Modifier
-                .fillMaxWidth()
-                .miuixGlassSurface(shape = RoundedCornerShape(MiuixGlassDefaults.PillRadius), dark = dark, elevated = true)
-                .padding(5.dp)
-        } else {
-            Modifier
+        Row(
+            modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
                     elevation = 14.dp,
@@ -144,10 +166,7 @@ private fun MiuixTabBar(items: List<TabItem>, selected: Int, onSelect: (Int) -> 
                 .clip(RoundedCornerShape(32.dp))
                 .background(pillBg)
                 .border(0.75.dp, pillBorder, RoundedCornerShape(32.dp))
-                .padding(5.dp)
-        }
-        Row(
-            modifier = barModifier,
+                .padding(5.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

@@ -77,7 +77,7 @@ jobs:
         run: |
           chmod +x gradlew
           for base in https://services.gradle.org/distributions https://mirrors.cloud.tencent.com/gradle https://repo.huaweicloud.com/gradle; do
-            sed -i "s#^distributionUrl=.*#distributionUrl=${base}/gradle-8.9-bin.zip#" gradle/wrapper/gradle-wrapper.properties
+            sed -i "s#^distributionUrl=.*#distributionUrl=${base}/gradle-9.9.4-bin.zip#" gradle/wrapper/gradle-wrapper.properties
             for i in 1 2; do
               ./gradlew --version --no-daemon && exit 0
               sleep 10
@@ -85,8 +85,10 @@ jobs:
           done
           exit 1
 
-      - name: Accept Android SDK licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Accept Android SDK licenses & install SDK 37
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null || true
 
       - name: Build signed Lite & Full Release APKs
         run: |
