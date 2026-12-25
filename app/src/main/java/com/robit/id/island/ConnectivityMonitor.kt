@@ -393,30 +393,6 @@ class ConnectivityMonitor(context: Context) {
 
     private fun post(kind: ConnKind, on: Boolean, detail: String?, p: ModulePrefs) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        if (p.tepiActive() && p.tepiShowSystemEvents) {
-            val label = when (kind) {
-                ConnKind.WIFI -> "Wi-Fi"
-                ConnKind.BLUETOOTH -> "Bluetooth"
-                ConnKind.AIRPLANE -> "Pesawat"
-            }
-            val stateTxt = if (on) "ON" else "OFF"
-            val accent = when {
-                !on -> 0xFF94A3B8.toInt()
-                kind == ConnKind.WIFI -> 0xFF38BDF8.toInt()
-                kind == ConnKind.BLUETOOTH -> 0xFF6366F1.toInt()
-                else -> 0xFFF59E0B.toInt()
-            }
-            com.robit.id.overlay.tepi.TepiStateHub.postSystemEvent(
-                com.robit.id.overlay.tepi.TepiSystemEvent(
-                    id = "conn_${kind.name}",
-                    label = label,
-                    value = stateTxt,
-                    detail = detail.orEmpty(),
-                    accentHex = accent,
-                    transient = true,
-                )
-            )
-        }
         if (p.islandMode != "tepi") {
             IslandPoster.post(ctx, RobitNotifications.ID_CONN, RobitNotifications.connectivity(ctx, kind, on, detail, p))
         }

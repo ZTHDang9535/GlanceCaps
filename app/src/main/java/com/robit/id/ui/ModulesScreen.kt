@@ -171,73 +171,7 @@ private fun EmbeddedTepiPanel() {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // Hero card representing the real embedded Tepi Island app (2-in-1)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(26.dp))
-                .background(
-                    Brush.linearGradient(listOf(Color(0xFF0F172A), Color(0xFF1E1B4B)))
-                )
-                .border(1.dp, Brush.linearGradient(listOf(Color(0xFF22D3EE), Color(0xFFA855F7))), RoundedCornerShape(26.dp))
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Tepi Island (Asli v2.6.1)", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Aplikasi Tepi untuk Android asli tertanam langsung di dalam ROBIT (2-in-1).",
-                        color = Color(0xFFCBD5E1),
-                        fontSize = 12.5.sp
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(if (tepiOn) Color(0xFF22C55E).copy(0.2f) else Color.White.copy(0.12f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        if (tepiOn) "AKTIF" else "MATI",
-                        color = if (tepiOn) Color(0xFF4ADE80) else Color(0xFFCBD5E1),
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF06B6D4)),
-                shape = RoundedCornerShape(16.dp),
-                onClick = { openTepi(TepiMainActivity::class.java) }
-            ) {
-                Text("Buka Aplikasi Tepi Island", color = Color.Black, fontWeight = FontWeight.Bold)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(14.dp),
-                    onClick = { openTepi(TepiCheck::class.java) }
-                ) { Text("Periksa Tepi", color = Color.White, fontSize = 12.sp) }
-                OutlinedButton(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(14.dp),
-                    onClick = { openTepi(TepiTour::class.java) }
-                ) { Text("Tur 6 Hal.", color = Color.White, fontSize = 12.sp) }
-            }
-        }
-
-        GroupLabel("Sakelar & Status Tepi")
+        GroupLabel("Tepi Island")
         Group {
             RowItem(
                 icon = R.drawable.ic_pin,
@@ -252,6 +186,30 @@ private fun EmbeddedTepiPanel() {
                 }
             }
             RowDivider()
+            RowItem(
+                icon = R.drawable.ic_tune,
+                title = "Pengaturan Lengkap Tepi",
+                subtitle = "Tampilan kaca, lirik layar kunci, Rak, agenda, ibadah & lainnya",
+                onClick = { openTepi(TepiMainActivity::class.java) }
+            )
+            RowDivider()
+            RowItem(
+                icon = R.drawable.ic_help,
+                title = "Periksa Tepi",
+                subtitle = "Diagnostik izin & alasan jika island tersembunyi",
+                onClick = { openTepi(TepiCheck::class.java) }
+            )
+            RowDivider()
+            RowItem(
+                icon = R.drawable.ic_rocket,
+                title = "Tur 6 Halaman & Gestur",
+                subtitle = "Latihan gestur langsung pada Tepi Island",
+                onClick = { openTepi(TepiTour::class.java) }
+            )
+        }
+
+        GroupLabel("Status Izin Tepi")
+        Group {
             RowItem(
                 icon = if (overlayOk) R.drawable.ic_check_circle else R.drawable.ic_error,
                 title = "Tampil di atas aplikasi lain",
@@ -387,8 +345,13 @@ fun ModulesScreen(
                 2 -> {
                     prefs.islandMode = "tepi"
                     prefs.tepiEnabled = false
-                    com.robit.id.overlay.tepi.TepiController.detach()
                     onChanged()
+                    try {
+                        ctx.startActivity(
+                            Intent(ctx, TepiMainActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    } catch (_: Throwable) { }
                 }
             }
         }

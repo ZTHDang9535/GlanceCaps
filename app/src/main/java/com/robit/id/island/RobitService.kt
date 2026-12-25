@@ -374,48 +374,6 @@ class RobitService : Service() {
             }
         }
 
-        guard("tepi") {
-            com.robit.id.overlay.tepi.TepiController.sync(this)
-            if (p.tepiActive() && p.tepiShowSystemEvents) {
-                when {
-                    p.chargingEnabled && s.charging -> {
-                        val wattsTxt = if (s.watts > 0.1f) "${com.robit.id.battery.formatWatts(s.watts)} • ${s.level}%" else "${s.level}%"
-                        val detail = listOfNotNull(
-                            eta?.let { "~${it} mnt penuh" },
-                            if (p.tempEnabled) String.format(java.util.Locale.US, "%.1f°C", s.tempC) else null
-                        ).joinToString(" • ")
-                        com.robit.id.overlay.tepi.TepiStateHub.postSystemEvent(
-                            com.robit.id.overlay.tepi.TepiSystemEvent(
-                                id = "charging",
-                                label = "Charging",
-                                value = wattsTxt,
-                                detail = detail,
-                                accentHex = 0xFF22C55E.toInt(),
-                                progress = s.level,
-                            )
-                        )
-                    }
-                    p.weatherEnabled && WeatherTracker.current != null -> {
-                        val w = WeatherTracker.current!!
-                        val temp = if (p.tempUseF) "${Math.round(w.temp * 9 / 5 + 32)}°F" else "${Math.round(w.temp)}°C"
-                        com.robit.id.overlay.tepi.TepiStateHub.postSystemEvent(
-                            com.robit.id.overlay.tepi.TepiSystemEvent(
-                                id = "weather",
-                                label = p.weatherCity.ifBlank { "Cuaca" },
-                                value = temp,
-                                detail = "Kelembapan ${w.humidity}% • Angin ${Math.round(w.wind)} km/j",
-                                accentHex = 0xFF38BDF8.toInt(),
-                            )
-                        )
-                    }
-                    else -> {
-                        com.robit.id.overlay.tepi.TepiStateHub.clearSystemEvent("charging")
-                        com.robit.id.overlay.tepi.TepiStateHub.clearSystemEvent("weather")
-                    }
-                }
-            }
-        }
-
         resuming = false
 
         guard("recover") { if (p.xmsfPending) ShizukuWorkaround.recover(this) }
@@ -433,7 +391,6 @@ class RobitService : Service() {
         scope.cancel()
         try { stepSensor.stop() } catch (e: Throwable) { }
         try { connMonitor.stop() } catch (e: Throwable) { }
-        try { com.robit.id.overlay.tepi.TepiController.detach() } catch (e: Throwable) { }
         try {
             val nm = getSystemService(NotificationManager::class.java)
             nm.cancel(RobitNotifications.ID_CHARGING)
@@ -454,9 +411,8 @@ class RobitService : Service() {
         fun sync(ctx: Context) {
             try {
                 val p = ModulePrefs(ctx)
-                com.robit.id.overlay.tepi.TepiController.sync(ctx)
                 val intent = Intent(ctx, RobitService::class.java)
-                if (p.chargingEnabled || p.tempEnabled || p.stepsEnabled || p.connEnabled || p.matchEnabled || p.weatherEnabled || p.pinnedEnabled || p.tepiActive()) {
+                if (p.chargingEnabled || p.tempEnabled || p.stepsEnabled || p.connEnabled || p.matchEnabled || p.weatherEnabled || p.pinnedEnabled) {
                     ContextCompat.startForegroundService(ctx, intent)
                 } else {
                     ctx.stopService(intent)

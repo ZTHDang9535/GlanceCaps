@@ -102,19 +102,6 @@
                 android:value="Live battery charging, temperature, step and connectivity status shown in the HyperOS island" />
         </service>
 
-        <service
-            android:name=".overlay.tepi.TepiAccessibilityService"
-            android:exported="true"
-            android:label="ROBIT Island Overlay (Tepi)"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/tepi_accessibility" />
-        </service>
-
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

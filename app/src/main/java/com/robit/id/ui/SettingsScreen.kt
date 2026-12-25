@@ -661,18 +661,14 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
     val q = query.trim().lowercase()
     fun matches(vararg terms: String): Boolean = q.isEmpty() || terms.any { it.lowercase().contains(q) }
 
-    val tepiSummary = if (prefs.tepiActive()) {
-        val mat = when (prefs.tepiMaterial) {
-            "liquid" -> "Liquid Glass"
-            "frost" -> "Frosted Glass"
-            else -> "Solid Black"
-        }
-        "Aktif • $mat"
-    } else "Nonaktif"
-
-    val diagSummary = if (statusOk && (!prefs.tepiActive() || com.robit.id.overlay.tepi.TepiController.isRunning())) {
-        "Semua normal"
-    } else "Periksa izin & status"
+    val tepiPrefs = remember { io.github.odlaver.tepi.Prefs(ctx) }
+    val tepiSummary = if (tepiPrefs.enabled) "Aktif" else "Nonaktif"
+    val diagSummary = if (statusOk) "Semua normal" else "Periksa izin & status"
+    val openTepi: (Class<*>) -> Unit = { cls ->
+        try {
+            ctx.startActivity(android.content.Intent(ctx, cls).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Throwable) { }
+    }
 
     AnimatedContent(
         targetState = sub,
@@ -687,15 +683,6 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
             "status" -> StatusPage(checks) { sub = "" }
             "appearance" -> AppearancePage(prefs) { sub = "" }
             "island" -> IslandPage(prefs, onModeChanged) { sub = "" }
-            "tepi" -> TepiSettingsPage(
-                prefs = prefs,
-                onChanged = onModeChanged,
-                onOpenDiagnostics = { sub = "tepi_check" },
-                onOpenTour = { sub = "tepi_tour" },
-                onBack = { sub = "" }
-            )
-            "tepi_check" -> TepiDiagnosticsPage(prefs) { sub = "" }
-            "tepi_tour" -> TepiTourScreen(prefs) { sub = "" }
             "updates" -> UpdatesPage(prefs, onModeChanged) { sub = "" }
             "customize" -> CustomizePage(checks, prefs, onIconChanged) { sub = "" }
             "dev" -> DevScreen(prefs, onDisable = { devOn = false; sub = "" }) { sub = "" }
@@ -719,9 +706,9 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                         }
                         if (matches("periksa", "diagnostik", "tepi", "robit", "restricted", "baterai")) {
                             CategoryRow(
-                                R.drawable.ic_help, Color(0xFF0EA5E9), "Periksa ROBIT",
+                                R.drawable.ic_help, Color(0xFF0EA5E9), "Periksa Tepi & ROBIT",
                                 diagSummary
-                            ) { sub = "tepi_check" }
+                            ) { openTepi(io.github.odlaver.tepi.Check::class.java) }
                         }
                     }
                 }
@@ -736,9 +723,9 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                         }
                         if (matches("tepi", "kapsul", "kaca", "liquid", "frost", "solid", "lirik", "rak", "shelf", "otp", "desktop", "terjemah")) {
                             CategoryRow(
-                                R.drawable.ic_pin, Color(0xFF06B6D4), "ROBIT Island Style (Tepi)",
+                                R.drawable.ic_pin, Color(0xFF06B6D4), "Tepi Island (Asli v2.6.1)",
                                 tepiSummary
-                            ) { sub = "tepi" }
+                            ) { openTepi(io.github.odlaver.tepi.MainActivity::class.java) }
                         }
                         if (matches("customize", "ikon", "kustom")) {
                             CategoryRow(R.drawable.ic_wallpaper, Color(0xFFAF52DE), "Customization", "Ikon & gaya") { sub = "customize" }
@@ -757,8 +744,8 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                         if (matches("tur", "tour", "gestur", "latihan", "onboarding")) {
                             CategoryRow(
                                 R.drawable.ic_rocket, Color(0xFF6366F1), "Tur 6 Halaman & Gestur",
-                                if (prefs.tepiTourDone) "Selesai" else "Belum dicoba"
-                            ) { sub = "tepi_tour" }
+                                "Latihan langsung di Tepi Island"
+                            ) { openTepi(io.github.odlaver.tepi.Tour::class.java) }
                         }
                         if (matches("setup", "panduan", "guide")) {
                             CategoryRow(R.drawable.ic_grid_view, Color(0xFF5856D6), "Setup guide", "Konfigurasi awal") {

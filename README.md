@@ -101,7 +101,8 @@ Penomoran versi **ROBIT** dinaikkan otomatis oleh GitHub Actions mulai dari comm
 
 | Versi | Tanggal | Commit | Ringkasan |
 |---|---|---|---|
-| **`v1.0.6`** *(terbaru)* | 2026-12-25 | *latest* | Tanam aplikasi asli **Tepi untuk Android v2.6.1** sebagai modul Gradle `:tepi` (2-in-1 di dalam ROBIT) + bar overlay mengambang 3 tombol di halaman Modul (**Xiaomi HyperIsland**, **Android Island**, **Tepi Island**) |
+| **`v1.0.7`** *(terbaru)* | 2026-12-25 | *latest* | Hapus engine Tepi lama & tombol perantara; tekan tab **Tepi Island** langsung membuka aplikasi/pengaturan Tepi asli |
+| `v1.0.6` | 2026-12-25 | `699b504` | Tanam aplikasi asli **Tepi untuk Android v2.6.1** sebagai modul Gradle `:tepi` (2-in-1 di dalam ROBIT) + bar overlay mengambang 3 tombol di halaman Modul (**Xiaomi HyperIsland**, **Android Island**, **Tepi Island**) |
 | `v1.0.5` | 2026-12-25 | `6b3f100` | Bahasa Indonesia penuh (`Id.kt`), tambah **Tepi Island** di pilihan island, hapus **Hybrid**, dan hapus verifikasi kode `IREADTHETERMS` |
 | `v1.0.4` | 2026-12-25 | `9b734e1` | Rilis otomatis `.apk` langsung ke GitHub Releases (bukan `.zip`), penomoran versi & timeline otomatis mulai `v1.0.1` |
 | `v1.0.3` | 2026-12-25 | `23c6e4a` | Perbaikan CI HTTP 429 Maven Central dengan Google mirror & retry otomatis |

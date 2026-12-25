@@ -1364,7 +1364,14 @@ private fun IslandHero(prefs: ModulePrefs, xiaomi: Boolean) {
             tile = Orange
         ) {
             if (mode == "tepi") {
-                com.robit.id.overlay.tepi.TepiAccessibilityService.openOverlaySettings(ctx)
+                try {
+                    ctx.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            android.net.Uri.parse("package:${ctx.packageName}")
+                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                } catch (_: Throwable) { }
             } else {
                 IslandSupport.openNotificationSettings(ctx)
             }
