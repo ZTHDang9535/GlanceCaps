@@ -75,17 +75,18 @@ object UiState {
     }
 }
 
-fun isMiuix(): Boolean = UiState.uiStyle == "miuix"
+fun isGlass(): Boolean = UiState.uiStyle == "glass"
+fun isMiuix(): Boolean = UiState.uiStyle == "miuix" || UiState.uiStyle == "glass"
 
 @Composable
 fun glanceSwitchColors(): SwitchColors = if (isMiuix()) {
     val dark = appDark()
     SwitchDefaults.colors(
         checkedThumbColor = Color.White,
-        checkedTrackColor = Color(0xFF3482FF),
-        checkedBorderColor = Color(0xFF3482FF),
+        checkedTrackColor = if (isGlass()) MiuixGlassDefaults.HyperBlue else Color(0xFF3482FF),
+        checkedBorderColor = if (isGlass()) MiuixGlassDefaults.HyperBlueSoft.copy(alpha = 0.7f) else Color(0xFF3482FF),
         uncheckedThumbColor = Color.White,
-        uncheckedTrackColor = if (dark) Color(0xFF3A3A3C) else Color(0xFFDCDCE0),
+        uncheckedTrackColor = if (dark) Color(0xFF3A3A3C).copy(alpha = if (isGlass()) 0.7f else 1f) else Color(0xFFDCDCE0),
         uncheckedBorderColor = Color.Transparent,
     )
 } else {
@@ -111,22 +112,28 @@ fun AppTabBar(selected: Int, onSelect: (Int) -> Unit) {
 @Composable
 private fun MiuixTabBar(items: List<TabItem>, selected: Int, onSelect: (Int) -> Unit) {
     val dark = appDark()
+    val glass = isGlass()
     val view = LocalView.current
     val pillBg = if (dark) Color(0xFF1C1C1E).copy(alpha = 0.94f) else Color.White.copy(alpha = 0.94f)
     val pillBorder = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
-    val activeBg = Color(0xFF3482FF).copy(alpha = if (dark) 0.22f else 0.12f)
-    val activeTint = Color(0xFF3482FF)
+    val activeTint = if (glass) MiuixGlassDefaults.HyperBlue else Color(0xFF3482FF)
+    val activeBg = activeTint.copy(alpha = if (dark) (if (glass) 0.28f else 0.22f) else (if (glass) 0.16f else 0.12f))
     val idleTint = if (dark) Color(0xFF8E8E93) else Color(0xFF6E6E73)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (dark) Color.Black else Color(0xFFF7F7F7))
+            .background(if (glass) Color.Transparent else if (dark) Color.Black else Color(0xFFF7F7F7))
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier
+        val barModifier = if (glass) {
+            Modifier
+                .fillMaxWidth()
+                .miuixGlassSurface(shape = RoundedCornerShape(MiuixGlassDefaults.PillRadius), dark = dark, elevated = true)
+                .padding(5.dp)
+        } else {
+            Modifier
                 .fillMaxWidth()
                 .shadow(
                     elevation = 14.dp,
@@ -137,7 +144,10 @@ private fun MiuixTabBar(items: List<TabItem>, selected: Int, onSelect: (Int) -> 
                 .clip(RoundedCornerShape(32.dp))
                 .background(pillBg)
                 .border(0.75.dp, pillBorder, RoundedCornerShape(32.dp))
-                .padding(5.dp),
+                .padding(5.dp)
+        }
+        Row(
+            modifier = barModifier,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

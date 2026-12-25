@@ -318,7 +318,8 @@ private fun AppearancePage(prefs: ModulePrefs, onBack: () -> Unit) {
                 subtitle = null,
                 options = listOf(
                     "m3" to "Material 3",
-                    "miuix" to "Miuix / HyperOS 3.3"
+                    "miuix" to "Miuix / HyperOS 3.3",
+                    "glass" to "Miuix Glass (HyperOS 4)"
                 ),
                 selected = prefs.uiStyle
             ) { style ->
@@ -675,7 +676,11 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
         "light" -> "Light"
         "dark" -> "Dark"
         else -> "Follow system"
-    } + if (isMiuix()) " • HyperOS 3.3" else " • M3"
+    } + when {
+        isGlass() -> " • HyperOS 4 Glass"
+        isMiuix() -> " • HyperOS 3.3"
+        else -> " • M3"
+    }
     val islandLabel = when {
         prefs.islandMode == "tepi" -> "Tepi Island"
         !xiaomi && !LiveUpdates.supported() -> "Notification"

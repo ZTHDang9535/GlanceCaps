@@ -202,6 +202,13 @@ class ModulePrefs(ctx: Context) {
     var connShowNames: Boolean by bool("connShowNames", true)
     var connSeconds: Int by int("connSeconds", 4)
 
+    // v1.3.0-equivalent sub-modules & modules
+    var lockIslandEnabled: Boolean by bool("lockIslandEnabled", false)
+    var privacyEnabled: Boolean by bool("privacyEnabled", false)
+    var downloadsEnabled: Boolean by bool("downloadsEnabled", false)
+    var mirrorEnabled: Boolean by bool("mirrorEnabled", false)
+    var mirrorIconOnly: Boolean by bool("mirrorIconOnly", false)
+
     // Tepi-style custom overlay capsule preferences
     var tepiEnabled: Boolean by bool("tepiEnabled", false)
     var tepiOffsetX: Float by float("tepiOffsetX", 0f)

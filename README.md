@@ -39,13 +39,14 @@ Aktifkan izin notifikasi/pulau (dan **Autostart** di Xiaomi) serta izin overlay/
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
-| **`v1.0.9`** *(terbaru)* | 2026-12-25 | Tambah opsi **Gaya antarmuka** di Pengaturan → Tampilan: **Material 3** atau **Miuix / HyperOS 3.3** |
+| **`v1.0.10`** *(terbaru)* | 2026-12-25 | Tambah **Miuix Glass (HyperOS 4)**, modul setara GlanceCaps v1.3.0 (**Lock screen island**, **Privacy indicators**, **Downloads**, **Mirror notifications**), dan **Setup guide** khusus ROBIT |
 
 <details>
-<summary>Lihat versi sebelumnya (v1.0.1 – v1.0.8)</summary>
+<summary>Lihat versi sebelumnya (v1.0.1 – v1.0.9)</summary>
 
 | Versi | Tanggal | Commit | Ringkasan |
 |---|---|---|---|
+| `v1.0.9` | 2026-12-25 | `a9727a8` | Tambah opsi **Gaya antarmuka** di Pengaturan → Tampilan: **Material 3** atau **Miuix / HyperOS 3.3** |
 | `v1.0.8` | 2026-12-25 | `cadc497` | Hapus baris **Tepi Island** duplikat di Pengaturan, perbaiki teks vertikal **Tur 6 Halaman**, perbaiki judul bahasa, & tambah fitur **Hotspot** (jumlah pengguna & MB) |
 | `v1.0.7` | 2026-12-25 | `3b85032` | Hapus engine Tepi lama & tombol perantara; tab **Tepi Island** langsung membuka aplikasi Tepi asli |
 | `v1.0.6` | 2026-12-25 | `699b504` | Tanam **Tepi untuk Android v2.6.1** sebagai modul `:tepi` (2-in-1) & bar overlay mengambang 3 tombol |

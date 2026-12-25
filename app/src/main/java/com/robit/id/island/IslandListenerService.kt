@@ -1,5 +1,7 @@
 package com.robit.id.island
 
+import android.app.Notification
+import android.app.NotificationManager
 import android.media.session.PlaybackState
 import android.media.session.MediaSessionManager
 import android.media.session.MediaController
@@ -14,6 +16,7 @@ import com.robit.id.data.ModulePrefs
 class IslandListenerService : NotificationListenerService() {
     private var sessionListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
     private val callbacks = HashMap<MediaController, MediaController.Callback>()
+    private var lastDownloadKey: String? = null
 
     private fun watchMedia() {
         try {
@@ -83,12 +86,20 @@ class IslandListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val changed = IslandWatcher.posted(sbn, packageName)
         handleCall(sbn)
+        handleDownload(sbn)
+        handleMirror(sbn)
         if (changed) PinnedController.refreshSoon(this, 0L)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         val changed = IslandWatcher.removed(sbn)
         CallTracker.end(this, sbn.key)
+        if (sbn.key == lastDownloadKey) {
+            lastDownloadKey = null
+            try {
+                getSystemService(NotificationManager::class.java)?.cancel(RobitNotifications.ID_DOWNLOAD)
+            } catch (_: Throwable) { }
+        }
         if (changed) PinnedController.refreshSoon(this, 500L)
     }
 
@@ -96,7 +107,75 @@ class IslandListenerService : NotificationListenerService() {
         unwatchMedia()
         IslandWatcher.clear()
         CallTracker.end(this)
+        lastDownloadKey = null
         PinnedController.refreshSoon(this, 0L)
+    }
+
+    private fun handleDownload(sbn: StatusBarNotification) {
+        try {
+            if (sbn.packageName == packageName) return
+            val p = ModulePrefs(this)
+            if (!p.downloadsEnabled || p.islandMode == "tepi") return
+            val n = sbn.notification ?: return
+            val extras = n.extras ?: return
+            val max = extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
+            val cur = extras.getInt(Notification.EXTRA_PROGRESS, 0)
+            val indet = extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)
+            val pkg = sbn.packageName.lowercase()
+            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+            val looksDownload = n.category == Notification.CATEGORY_PROGRESS ||
+                pkg.contains("download") || pkg.contains("vending") ||
+                title.contains("download", true) || title.contains("unduh", true)
+            if (!looksDownload || (max <= 0 && !indet)) return
+            val pct = if (max > 0) ((cur * 100L) / max).toInt().coerceIn(0, 100) else -1
+            val subtitle = if (pct >= 0) "$pct%" else "Mengunduh..."
+            lastDownloadKey = sbn.key
+            RobitNotifications.ensureChannels(this)
+            IslandPoster.post(
+                this,
+                RobitNotifications.ID_DOWNLOAD,
+                RobitNotifications.simpleIsland(
+                    this,
+                    title.ifBlank { "Unduhan" },
+                    subtitle,
+                    "#38BDF8",
+                    if (pct >= 0) pct else null,
+                    n.contentIntent
+                )
+            )
+        } catch (e: Throwable) {
+            CrashLog.append(this, "listener.download", e)
+        }
+    }
+
+    private fun handleMirror(sbn: StatusBarNotification) {
+        try {
+            if (sbn.packageName == packageName) return
+            val p = ModulePrefs(this)
+            if (!p.mirrorEnabled || p.islandMode == "tepi") return
+            val n = sbn.notification ?: return
+            if (sbn.isOngoing || (n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+            val isChat = n.category == Notification.CATEGORY_MESSAGE ||
+                sbn.packageName in CHAT_PACKAGES
+            if (!isChat) return
+            val extras = n.extras ?: return
+            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+            val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+            if (title.isBlank() && text.isBlank()) return
+            val appName = try {
+                packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
+            } catch (_: Throwable) { sbn.packageName }
+            val bodyTitle = if (p.mirrorIconOnly) appName else title.ifBlank { appName }
+            val bodySub = if (p.mirrorIconOnly) "Pesan baru" else text.ifBlank { appName }
+            RobitNotifications.ensureChannels(this)
+            IslandPoster.post(
+                this,
+                RobitNotifications.ID_MIRROR,
+                RobitNotifications.simpleIsland(this, bodyTitle, bodySub, "#22C55E", null, n.contentIntent)
+            )
+        } catch (e: Throwable) {
+            CrashLog.append(this, "listener.mirror", e)
+        }
     }
 
     private fun handleCall(sbn: StatusBarNotification) {
@@ -109,5 +188,18 @@ class IslandListenerService : NotificationListenerService() {
         } catch (e: Throwable) {
             CrashLog.append(this, "call.listener", e)
         }
+    }
+
+    companion object {
+        private val CHAT_PACKAGES = setOf(
+            "com.whatsapp",
+            "com.whatsapp.w4b",
+            "org.telegram.messenger",
+            "com.instagram.android",
+            "com.facebook.orca",
+            "com.discord",
+            "jp.naver.line.android",
+            "com.google.android.apps.messaging",
+        )
     }
 }

@@ -297,21 +297,21 @@ private fun titleOf(step: Step, version: String): String = when (step) {
 }
 
 private fun subtitleOf(step: Step, xiaomi: Boolean): String = when (step) {
-    Step.WELCOME -> "Enhanced HyperIsland & live info modules."
+    Step.WELCOME -> "2-in-1 HyperIsland, Android Island & Tepi Island asli dalam satu aplikasi."
     Step.LANGUAGE -> ""
-    Step.APPEARANCE -> "Pick light, dark, or let your phone decide."
+    Step.APPEARANCE -> "Pilih tema terang/gelap dan gaya Material 3, HyperOS 3.3, atau HyperOS 4 Glass."
     Step.TERMS -> ""
     Step.CHARGING -> "Watts, percentage and time left in the island, with battery temperature alongside."
     Step.STEPS -> "Follow your daily goal as the orange walker icon moves toward the flag (or any color u choose idk man)."
-    Step.CONN -> "A quick island pop when Wi-Fi, Bluetooth or airplane mode changes."
+    Step.CONN -> "Notifikasi cepat Wi-Fi, Bluetooth, mode Pesawat, dan Hotspot (jumlah pengguna & pemakaian MB)."
     Step.MATCH -> "Follow a match from the V.League to the World Cup right from the island."
     Step.WEATHER -> "Choose when it shows, and get warned about storms, floods and earthquakes near you."
     Step.NOTIF -> "Islands are notifications, so ROBIT needs this permission."
-    Step.ISLAND -> "Auto uses Super Island on Xiaomi phones and Live Update everywhere else."
+    Step.ISLAND -> "Pilih Xiaomi HyperIsland, Android Island (Live Update), atau Tepi Island asli (v2.6.1)."
     Step.RUN -> if (xiaomi) "Allow autostart so HyperOS doesn't stop ROBIT in the background."
     else "Allow unrestricted background use so Android doesn't stop ROBIT."
-    Step.PERMS -> "Steps need activity recognition. Wi-Fi and Bluetooth names need location and nearby devices."
-    Step.DONE -> "Change anything later from the Modules and Settings tabs."
+    Step.PERMS -> "Langkah perlu izin aktivitas. Wi-Fi/Bluetooth perlu lokasi. Tepi Island perlu overlay & aksesibilitas."
+    Step.DONE -> "Termasuk Downloads, Mirror notifikasi, Privacy indicators, dan Lock screen island di tab Modul."
     Step.NEW_LANG -> "ROBIT follows your phone's language, or you can pick one below."
     Step.NEW_CHINA -> "A Shizuku workaround can bring Super Island to HyperOS China ROMs. Find it in Settings, Island style."
     Step.NEW_WEATHER -> "Show the weather between two times, when it changes, or every few hours."
@@ -1484,6 +1484,7 @@ private fun AppearanceHero(prefs: ModulePrefs) {
     val look = LocalLook.current
     val view = LocalView.current
     var mode by remember { mutableStateOf(prefs.themeMode) }
+    var uiStyle by remember { mutableStateOf(prefs.uiStyle) }
     val darkNow = appDark()
     val set: (String) -> Unit = { value ->
         Haptics.tick(view)
@@ -1491,7 +1492,13 @@ private fun AppearanceHero(prefs: ModulePrefs) {
         prefs.themeMode = value
         UiState.load(prefs)
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    val setStyle: (String) -> Unit = { value ->
+        Haptics.tick(view)
+        uiStyle = value
+        prefs.uiStyle = value
+        UiState.load(prefs)
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             ThemeTile(false, !darkNow, "Light mode", Modifier.weight(1f)) { set("light") }
             ThemeTile(true, darkNow, "Dark mode", Modifier.weight(1f)) { set("dark") }
@@ -1499,17 +1506,20 @@ private fun AppearanceHero(prefs: ModulePrefs) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(look.card)
+                .let { if (isGlass()) it.miuixGlassSurface(RoundedCornerShape(24.dp), darkNow) else it.clip(RoundedCornerShape(24.dp)).background(look.card) }
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("Follow system", fontSize = 17.sp, color = look.text, modifier = Modifier.weight(1f))
             Switch(
                 checked = mode == "system",
-                onCheckedChange = { on -> set(if (on) "system" else if (darkNow) "dark" else "light") }
+                onCheckedChange = { on -> set(if (on) "system" else if (darkNow) "dark" else "light") },
+                colors = glanceSwitchColors()
             )
         }
+        SetupOption("Miuix Glass (HyperOS 4)", "Kaca buram berlapis dengan highlight tepi", uiStyle == "glass") { setStyle("glass") }
+        SetupOption("Miuix / HyperOS 3.3", "Kartu tegas 20dp & tab bar kapsul", uiStyle == "miuix") { setStyle("miuix") }
+        SetupOption("Material 3", "Warna dinamis Material You standar", uiStyle == "m3") { setStyle("m3") }
     }
 }
 

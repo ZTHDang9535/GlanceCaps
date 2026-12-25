@@ -47,6 +47,10 @@ object RobitNotifications {
     const val ID_UPDATE = 1008
     const val ID_PINNED = 1009
     const val ID_CALL = 1010
+    const val ID_MIRROR = 1011
+    const val ID_PRIVACY = 1012
+    const val ID_LOCK = 1013
+    const val ID_DOWNLOAD = 1014
 
     private const val PIC_BOLT = "miui.focus.pic_bolt"
     private const val PIC_THERMO = "miui.focus.pic_thermo"
@@ -1158,6 +1162,67 @@ object RobitNotifications {
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
             .build()
         n.extras.putString("miui.focus.param", alertJson(a, expand))
+        return n
+    }
+
+    fun simpleIsland(
+        ctx: Context,
+        title: String,
+        subtitle: String,
+        accentHex: String = "#3482FF",
+        progress: Int? = null,
+        contentIntent: android.app.PendingIntent? = null,
+    ): Notification {
+        ensureChannels(ctx)
+        val p = ModulePrefs(ctx)
+        val accent = try { Color.parseColor(accentHex) } catch (_: Throwable) { Color.parseColor("#3482FF") }
+        val target = contentIntent ?: openApp(ctx)
+        if (!useHyper(p)) {
+            return LiveUpdates.build(
+                ctx, target, R.drawable.ic_bolt,
+                title = title,
+                text = subtitle,
+                shortText = title,
+                progress = progress,
+                accent = accent,
+                subText = "ROBIT"
+            )
+        }
+        val bmp = IslandIcons.glyph(ctx, IslandIcons.Kind.WIFI_ON, IslandIcons.lighten(accent, 0.3f), accent)
+        val pics = Bundle().apply {
+            putParcelable(PIC_CONN, Icon.createWithBitmap(bmp))
+            putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
+        }
+        val left = JSONObject().put("type", 1)
+            .put("picInfo", pic(PIC_CONN))
+            .put("textInfo", JSONObject().put("title", title))
+        val big = JSONObject().put("imageTextInfoLeft", left)
+            .put("imageTextInfoRight", JSONObject().put("type", 2).put("textInfo", JSONObject().put("title", subtitle)))
+        val island = JSONObject()
+            .put("islandProperty", 1)
+            .put("islandPriority", 2)
+            .put("islandOrder", true)
+            .put("highlightColor", accentHex)
+            .put("bigIslandArea", big)
+            .put("smallIslandArea", smallIsland(PIC_CONN, null))
+        val progObj = progress?.let {
+            JSONObject().put("progress", it.coerceIn(0, 100)).put("color", accentHex)
+        }
+        val v2 = paramV2(
+            business = "robit_sub", ticker = title, tickerPic = PIC_CONN, aodTitle = title,
+            island = island,
+            base = baseInfo(title, subtitle, null, accentHex),
+            cardIcon = PIC_CONN,
+            progress = progObj,
+            expand = false
+        )
+        val n = baseBuilder(ctx, R.drawable.ic_bolt, title, subtitle)
+            .setContentIntent(target)
+            .setLargeIcon(Icon.createWithBitmap(bmp))
+            .apply { if (progress != null) setProgress(100, progress.coerceIn(0, 100), false) }
+            .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
+            .build()
+        n.extras.putString("miui.focus.param", localize(JSONObject().put("param_v2", v2).toString()))
         return n
     }
 }

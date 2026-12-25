@@ -80,14 +80,21 @@ private fun IslandEngineFloatingBar(
         Triple(2, "Tepi\nIsland", R.drawable.ic_pin),
     )
 
-    Surface(
-        modifier = Modifier
+    val glass = isGlass()
+    val barMod = if (glass) {
+        Modifier
+            .fillMaxWidth()
+            .miuixGlassSurface(shape = RoundedCornerShape(28.dp), dark = appDark(), elevated = true)
+    } else {
+        Modifier
             .fillMaxWidth()
             .shadow(10.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(0.28f), spotColor = Color.Black.copy(0.32f))
-            .border(1.dp, cs.outlineVariant.copy(alpha = 0.45f), RoundedCornerShape(28.dp)),
-        shape = RoundedCornerShape(28.dp),
-        color = cs.surfaceContainerHigh.copy(alpha = 0.96f),
-    ) {
+            .clip(RoundedCornerShape(28.dp))
+            .background(cs.surfaceContainerHigh.copy(alpha = 0.96f))
+            .border(1.dp, cs.outlineVariant.copy(alpha = 0.45f), RoundedCornerShape(28.dp))
+    }
+
+    Box(modifier = barMod) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -304,6 +311,11 @@ fun ModulesScreen(
     var matchOn by remember { mutableStateOf(prefs.matchEnabled) }
     var weatherOn by remember { mutableStateOf(prefs.weatherEnabled) }
     var pinnedOn by remember { mutableStateOf(prefs.pinnedEnabled) }
+    var lockIslandOn by remember { mutableStateOf(prefs.lockIslandEnabled) }
+    var privacyOn by remember { mutableStateOf(prefs.privacyEnabled) }
+    var downloadsOn by remember { mutableStateOf(prefs.downloadsEnabled) }
+    var mirrorOn by remember { mutableStateOf(prefs.mirrorEnabled) }
+    var mirrorIconOnly by remember { mutableStateOf(prefs.mirrorIconOnly) }
 
     val chargingLine = when {
         !chargingOn -> "Off"
@@ -540,6 +552,79 @@ fun ModulesScreen(
                                     callOn = it
                                     prefs.callEnabled = it
                                     if (!it) CallTracker.end(ctx)
+                                    onChanged()
+                                }
+                            }
+                        }
+                    }
+
+                    GroupLabel("Sub-modules")
+                    Group {
+                        RowItem(
+                            icon = R.drawable.ic_lock,
+                            title = "Lock screen island",
+                            subtitle = if (lockIslandOn) "Indikator kunci/buka layar aktif" else "Off",
+                        ) {
+                            HSwitch(lockIslandOn) {
+                                lockIslandOn = it
+                                prefs.lockIslandEnabled = it
+                                onChanged()
+                            }
+                        }
+                        RowDivider()
+                        RowItem(
+                            icon = R.drawable.ic_check_circle,
+                            title = "Privacy indicators",
+                            subtitle = if (privacyOn) "Titik hijau kamera & kuning mikrofon" else "Off",
+                        ) {
+                            HSwitch(privacyOn) {
+                                privacyOn = it
+                                prefs.privacyEnabled = it
+                                onChanged()
+                            }
+                        }
+                    }
+
+                    GroupLabel("Downloads & Mirror")
+                    Group {
+                        RowItem(
+                            icon = R.drawable.ic_download,
+                            title = "Downloads",
+                            subtitle = if (downloadsOn) "Tampilkan progres unduhan di island" else "Off",
+                        ) {
+                            HSwitch(downloadsOn) {
+                                downloadsOn = it
+                                prefs.downloadsEnabled = it
+                                onChanged()
+                            }
+                        }
+                        RowDivider()
+                        RowItem(
+                            icon = R.drawable.ic_bolt,
+                            title = "Mirror notifications",
+                            subtitle = when {
+                                !mirrorOn -> "Off"
+                                !CallAccess.granted(ctx) -> "Needs notification access"
+                                mirrorIconOnly -> "Mode ikon saja"
+                                else -> "Cerminkan pesan chat ke island"
+                            },
+                        ) {
+                            HSwitch(mirrorOn) {
+                                mirrorOn = it
+                                prefs.mirrorEnabled = it
+                                onChanged()
+                            }
+                        }
+                        if (mirrorOn) {
+                            RowDivider()
+                            RowItem(
+                                icon = null,
+                                title = "Icon-only mode",
+                                subtitle = "Sembunyikan isi pesan di island",
+                            ) {
+                                HSwitch(mirrorIconOnly) {
+                                    mirrorIconOnly = it
+                                    prefs.mirrorIconOnly = it
                                     onChanged()
                                 }
                             }

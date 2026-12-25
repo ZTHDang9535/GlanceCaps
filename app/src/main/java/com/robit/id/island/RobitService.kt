@@ -391,6 +391,7 @@ class RobitService : Service() {
         scope.cancel()
         try { stepSensor.stop() } catch (e: Throwable) { }
         try { connMonitor.stop() } catch (e: Throwable) { }
+        try { privacyMonitor?.stop() } catch (e: Throwable) { }
         try {
             val nm = getSystemService(NotificationManager::class.java)
             nm.cancel(RobitNotifications.ID_CHARGING)
@@ -401,18 +402,30 @@ class RobitService : Service() {
             nm.cancel(RobitNotifications.ID_ALERT)
             nm.cancel(RobitNotifications.ID_UPDATE)
             nm.cancel(RobitNotifications.ID_PINNED)
+            nm.cancel(RobitNotifications.ID_PRIVACY)
+            nm.cancel(RobitNotifications.ID_LOCK)
+            nm.cancel(RobitNotifications.ID_DOWNLOAD)
+            nm.cancel(RobitNotifications.ID_MIRROR)
             PinnedController.forget()
         } catch (e: Throwable) { }
         super.onDestroy()
     }
 
     companion object {
+        private var privacyMonitor: PrivacyMonitor? = null
 
         fun sync(ctx: Context) {
             try {
                 val p = ModulePrefs(ctx)
                 val intent = Intent(ctx, RobitService::class.java)
-                if (p.chargingEnabled || p.tempEnabled || p.stepsEnabled || p.connEnabled || p.matchEnabled || p.weatherEnabled || p.pinnedEnabled) {
+                val needPrivacy = p.privacyEnabled || p.lockIslandEnabled
+                if (needPrivacy) {
+                    if (privacyMonitor == null) privacyMonitor = PrivacyMonitor(ctx)
+                    privacyMonitor?.start()
+                } else {
+                    privacyMonitor?.stop()
+                }
+                if (p.chargingEnabled || p.tempEnabled || p.stepsEnabled || p.connEnabled || p.matchEnabled || p.weatherEnabled || p.pinnedEnabled || needPrivacy) {
                     ContextCompat.startForegroundService(ctx, intent)
                 } else {
                     ctx.stopService(intent)

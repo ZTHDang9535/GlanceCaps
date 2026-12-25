@@ -78,19 +78,29 @@ fun GroupLabel(text: String) {
 
 @Composable
 fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val glass = isGlass()
     val miuix = isMiuix()
     val dark = appDark()
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(if (miuix) 20.dp else 28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = if (miuix) androidx.compose.foundation.BorderStroke(
-            0.5.dp,
-            if (dark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
-            else androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.05f)
-        ) else null
-    ) {
-        Column(content = content)
+    if (glass) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .miuixGlassSurface(shape = RoundedCornerShape(MiuixGlassDefaults.CardRadius), dark = dark),
+            content = content
+        )
+    } else {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(if (miuix) 20.dp else 28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            border = if (miuix) androidx.compose.foundation.BorderStroke(
+                0.5.dp,
+                if (dark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
+                else androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.05f)
+            ) else null
+        ) {
+            Column(content = content)
+        }
     }
 }
 
