@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.dang.glancecaps"
+    namespace = "com.robit.id"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.dang.glancecaps"
+        applicationId = "com.robit.id"
         minSdk = 29
         targetSdk = 35
         versionCode = 4
@@ -17,22 +17,22 @@ android {
     }
 
     signingConfigs {
-        create("glancecaps") {
-            storeFile = file("glancecaps.p12")
+        create("robit") {
+            storeFile = file("robit.p12")
             storeType = "pkcs12"
-            storePassword = "glancecaps"
-            keyAlias = "glancecaps"
-            keyPassword = "glancecaps"
+            storePassword = "robitapp"
+            keyAlias = "robit"
+            keyPassword = "robitapp"
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("glancecaps")
+            signingConfig = signingConfigs.getByName("robit")
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("glancecaps")
+            signingConfig = signingConfigs.getByName("robit")
         }
     }
     compileOptions {

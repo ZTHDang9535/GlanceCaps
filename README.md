@@ -1,175 +1,155 @@
 <p align="center">
-  <img src="docs/icon.png" width="120" alt="GlanceCaps icon" />
+  <img src="docs/icon.png" width="128" alt="Logo ROBIT" />
 </p>
 
-<h1 align="center">GlanceCaps</h1>
-<p align="center"><em>Everything important, at a glance.</em></p>
+<h1 align="center">ROBIT</h1>
+<p align="center"><em>Versi yang disempurnakan dari HyperIsland Xiaomi, dengan fitur lebih lengkap untuk informasi instan di layar.</em></p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/v/release/ZTHDang9535/GlanceCaps?style=flat-square&label=version&color=blue" alt="Version" />
-  <img src="https://img.shields.io/badge/language-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
-  <img src="https://img.shields.io/github/stars/ZTHDang9535/GlanceCaps?style=flat-square" alt="Stars" />
-  <img src="https://img.shields.io/github/forks/ZTHDang9535/GlanceCaps?style=flat-square" alt="Forks" />
-  <img src="https://img.shields.io/github/downloads/ZTHDang9535/GlanceCaps/total?style=flat-square&color=brightgreen" alt="Downloads" />
+  <img src="https://img.shields.io/github/v/release/nurzenzayn-bot/ROBIT?style=flat-square&label=versi&color=3B82F6" alt="Versi" />
+  <img src="https://img.shields.io/badge/bahasa-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/package-com.robit.id-06B6D4?style=flat-square" alt="Package ID" />
+  <img src="https://img.shields.io/github/stars/nurzenzayn-bot/ROBIT?style=flat-square" alt="Stars" />
+  <img src="https://img.shields.io/github/forks/nurzenzayn-bot/ROBIT?style=flat-square" alt="Forks" />
 </p>
 
-<p align="center">
-  <a href="https://rookieenough.github.io/Orion-Data/app/?id=glancecaps">
-    <img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/refs/heads/main/assets/orion-badge.png" alt="Get it on Orion Store" />
-  </a>
-</p>
+## Tentang ROBIT
 
-## What it's for
+**ROBIT** (`com.robit.id`) menampilkan informasi penting langsung di bagian atas layar sehingga kamu bisa memantau status perangkat tanpa perlu membuka aplikasi satu per satu. Dirancang agar menyatu dengan tampilan sistem dan terasa natural saat digunakan sehari-hari.
 
-GlanceCaps puts useful information right on your screen, so you can check it without opening a single app. It's designed to feel like part of the system, not a bolt-on.
+Aplikasi ini dioptimalkan untuk perangkat Xiaomi dengan **HyperOS 3.3 ke atas** menggunakan dukungan **HyperIsland**. Pada perangkat Android lainnya, ROBIT otomatis menggunakan notifikasi **Android 16 Live Update** (atau notifikasi standar) sebagai alternatif.
 
-It's built for Xiaomi phones on **HyperOS 3.3 and above**, using Xiaomi's HyperIsland. On other Android devices, it falls back to Android 16 Live Update notifications. They look plainer, but they do the same job.
+> **Catatan:** Repositori ini merupakan hasil *fork* dan pengembangan lanjutan dari proyek sumber terbuka [GlanceCaps](https://github.com/ZTHDang9535/GlanceCaps) oleh **ZTHDang9535**. Identitas aplikasi, nama paket (`com.robit.id`), ikon, struktur internal, serta dokumentasi telah diperbarui untuk proyek ROBIT.
 
-## Modules
+## Modul & Fitur
 
-| Module | What it does |
+| Modul | Fungsi |
 |---|---|
-| **Charging** | Shows charging power, battery percentage and time until full |
-| **Temperature** | Battery temperature, and can merge into the charging island |
-| **Steps** | Step count with goal progress and plenty of styling options |
-| **Connectivity** | Wi-Fi, Bluetooth and Airplane mode changes, similar to DND or Silent mode |
-| **Matchday** | Live scores for a match you pick, from a short list of leagues |
-| **Weather** | Current conditions, temperature and weather alerts for your city |
-| **Calls** | Turns any calling app into a Mi Dialer-style island |
-| **Pinned Island** | A permanent island, like on iOS, for custom home screen setups. It includes **Lock screen island** and **Privacy indicators** sub-modules |
-| **RAM** | Shows how much memory your device is using |
-| **Music Lyrics** | Shows lyrics while music plays, pulled from several sources |
-| **Notifications** | Mirrors chat and app notifications to the island, with an optional icon-only mode, plus a Downloads island |
+| **Pengisian Daya (Charging)** | Menampilkan daya pengisian (Watt), persentase baterai, dan estimasi waktu hingga penuh |
+| **Suhu (Temperature)** | Menampilkan suhu baterai, dapat digabungkan dengan pulau pengisian daya |
+| **Langkah (Steps)** | Menghitung jumlah langkah harian dengan progres target dan opsi tampilan |
+| **Konektivitas (Connectivity)** | Notifikasi cepat saat Wi-Fi, Bluetooth, atau mode Pesawat berubah |
+| **Matchday** | Skor langsung untuk pertandingan pilihan dari berbagai liga |
+| **Cuaca (Weather)** | Kondisi cuaca saat ini, suhu, dan peringatan cuaca untuk kota pilihan |
+| **Panggilan (Calls)** | Mengubah notifikasi panggilan dari berbagai aplikasi menjadi pulau gaya Mi Dialer |
+| **Pinned Island** | Pulau permanen di layar untuk kustomisasi homescreen, termasuk sub-modul **Lock screen island** dan **Privacy indicators** |
+| **RAM** | Menampilkan penggunaan memori perangkat |
+| **Lirik Musik (Music Lyrics)** | Menampilkan lirik saat musik diputar dari berbagai sumber |
+| **Notifikasi** | Mencerminkan notifikasi chat/aplikasi ke pulau (termasuk mode ikon saja) serta pulau unduhan |
 
-### Pinned Island sub-modules
+### Sub-modul Pinned Island
 
-- **Pinned island:** the always-on island, with text, icons, colours and outline options.
-- **Lock screen island:** a lock icon on the lock screen that turns into an unlocked icon when you unlock. With Face scan, the face shakes its head and tucks into the camera, then pops back up on unlock.
-- **Privacy indicators:** a green dot when an app uses the camera and a yellow dot for the microphone. You can choose the side, colours and size.
+- **Pinned island:** pulau yang selalu tampil dengan pengaturan teks, ikon, warna, dan garis tepi.
+- **Lock screen island:** ikon gembok di layar kunci yang berubah menjadi terbuka saat perangkat dibuka. Pada mode pemindaian wajah, animasi menyesuaikan proses unlock.
+- **Privacy indicators:** titik hijau saat kamera digunakan dan titik kuning saat mikrofon digunakan, dengan pengaturan posisi, warna, dan ukuran.
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/modules.jpg" width="220" alt="Modules" />
-  <img src="docs/screenshots/charging-page.jpg" width="220" alt="Charging page" />
-  <img src="docs/screenshots/settings.jpg" width="220" alt="Settings" />
-  <img src="docs/screenshots/about.jpg" width="220" alt="About" />
-</p>
+## Tangkapan Layar
 
 <p align="center">
+  <img src="docs/screenshots/modules.jpg" width="220" alt="Daftar Modul" />
+  <img src="docs/screenshots/charging-page.jpg" width="220" alt="Pengaturan Pengisian Daya" />
+  <img src="docs/screenshots/settings.jpg" width="220" alt="Pengaturan" />
   <img src="docs/screenshots/pinned-island.jpg" width="220" alt="Pinned Island" />
+</p>
+
+<p align="center">
   <img src="docs/screenshots/lock-screen-island.jpg" width="220" alt="Lock screen island" />
-  <img src="docs/screenshots/privacy-indicators.jpg" width="220" alt="Privacy indicators" />
-  <img src="docs/screenshots/mirror-notifications.jpg" width="220" alt="Mirror notifications" />
+  <img src="docs/screenshots/privacy-indicators.jpg" width="220" alt="Indikator privasi" />
+  <img src="docs/screenshots/mirror-notifications.jpg" width="220" alt="Mirror notifikasi" />
+  <img src="docs/screenshots/steps-page.jpg" width="220" alt="Langkah" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/steps-page.jpg" width="220" alt="Steps" />
-  <img src="docs/screenshots/weather-page.jpg" width="220" alt="Weather" />
-  <img src="docs/screenshots/calls-page.jpg" width="220" alt="Calls" />
-  <img src="docs/screenshots/downloads-page.jpg" width="220" alt="Downloads" />
+  <img src="docs/screenshots/weather-page.jpg" width="220" alt="Cuaca" />
+  <img src="docs/screenshots/calls-page.jpg" width="220" alt="Panggilan" />
+  <img src="docs/screenshots/downloads-page.jpg" width="220" alt="Unduhan" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/island-charging-fast.png" width="420" alt="Charging island" />
-  <img src="docs/screenshots/island-steps-expanded.png" width="420" alt="Steps island expanded" />
+  <img src="docs/screenshots/island-charging-fast.png" width="420" alt="Pulau pengisian cepat" />
+  <img src="docs/screenshots/island-steps-expanded.png" width="420" alt="Pulau langkah diperluas" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/island-weather.png" width="420" alt="Weather island" />
-  <img src="docs/screenshots/island-weather-expanded.png" width="420" alt="Weather island expanded" />
+  <img src="docs/screenshots/island-weather.png" width="420" alt="Pulau cuaca" />
+  <img src="docs/screenshots/island-weather-expanded.png" width="420" alt="Pulau cuaca diperluas" />
 </p>
 
-## Installation
+## Cara Instalasi
 
-1. Download the APK from the [Releases](../../releases) page.
-2. Install it. If your phone asks, allow installs from your browser or file manager.
-3. Open GlanceCaps and go to **Settings → Status**. It lists anything that still needs permission.
-4. On Xiaomi phones, allow the island permission and turn on **autostart**. Without it, HyperOS will close the service in the background.
-5. Turn on the modules you want from the **Modules** tab. Some ask for permissions the first time, such as activity recognition for steps or location for weather.
+1. Unduh file APK terbaru dari halaman [Releases](https://github.com/nurzenzayn-bot/ROBIT/releases) atau hasil build GitHub Actions.
+2. Instal APK (aktifkan izin instalasi dari sumber tidak dikenal jika diminta).
+3. Buka **ROBIT** dan masuk ke **Settings → Status** untuk melihat izin yang masih perlu diaktifkan.
+4. Di perangkat Xiaomi, aktifkan izin notifikasi/pulau dan nyalakan **Autostart** agar HyperOS tidak menghentikan layanan di latar belakang.
+5. Aktifkan modul yang diinginkan dari tab **Modules**. Beberapa modul memerlukan izin tambahan seperti pengenalan aktivitas untuk langkah atau lokasi untuk cuaca.
 
-## OS support
+> Karena ROBIT menggunakan `applicationId` `com.robit.id`, aplikasi ini dapat terinstal secara terpisah dari aplikasi sumber aslinya.
 
-| Android OS | Status |
+## Dukungan Sistem Operasi
+
+| Sistem Operasi | Status |
 |---|---|
-| HyperOS 3.3+ | Supported. Recommended for the full native experience |
-| ColorOS 16 | Supported. Officially tested |
-| OneUI 8 | Not supported natively (use Custom Island instead) |
-| PixelUI 16 | Not supported natively (use Custom Island instead) |
-| XOS, HiOS, OriginOS, Android 15 and below | Not supported natively (use Custom Island instead) |
+| HyperOS 3.3+ | Didukung penuh (direkomendasikan untuk pengalaman native terbaik) |
+| ColorOS 16 | Didukung (telah diuji pada versi sumber) |
+| OneUI 8 | Belum didukung secara native (gunakan mode Custom Island) |
+| PixelUI 16 | Belum didukung secara native (gunakan mode Custom Island) |
+| XOS, HiOS, OriginOS, Android 15 ke bawah | Belum didukung secara native (gunakan mode Custom Island) |
 
-## Settings notes
+## Catatan Pengaturan
 
-- **Appearance:** choose Miuix or Material You, and turn on the HyperOS 4 style for glass tabs, top bars and menus. Glass needs **Advanced textures** on and Android 13 or newer.
-- **Accessibility service:** the lock screen unlock indicator (in Face scan mode), and privacy dots on phones without Super Island, need the accessibility service.
+- **Tampilan:** pilih gaya Miuix atau Material You, serta opsi gaya glass (memerlukan **Advanced textures** aktif dan Android 13 ke atas).
+- **Layanan Aksesibilitas:** indikator buka kunci layar (mode pemindaian wajah) dan indikator privasi pada perangkat tanpa Super Island memerlukan izin layanan aksesibilitas.
 
-## API keys
+## API Key
 
-Most sources work without a key. A few need one:
+Sebagian besar sumber data dapat digunakan tanpa API key. Beberapa penyedia opsional membutuhkan kunci sendiri:
 
-- **AccuWeather, OpenWeatherMap, WeatherAPI.com:** paste your own key in the field under the weather source picker.
-- **API-Football (Matchday):** paste your own free key from api-football.com.
+- **AccuWeather, OpenWeatherMap, WeatherAPI.com:** masukkan API key pada kolom di bawah pemilih sumber cuaca.
+- **API-Football (Matchday):** masukkan API key gratis dari `api-football.com`.
 
-Keys are saved on your device and only sent to the service they belong to. Nothing else gets them.
+Seluruh API key hanya disimpan secara lokal di perangkat dan hanya dikirim ke layanan terkait.
 
-## Limitations
+## Batasan
 
-- **Island padding on HyperOS:** Xiaomi's padding rules are hard to predict. If the island looks off, adjust the padding in each module's settings.
-- **Some sources may fail:** free data sources can change or go down without warning. If a weather or match source shows nothing, try another from the dropdown.
-- **Matchday coverage** varies by league and source. API-Football is the most complete.
-- **Weather alerts** use global feeds, so some local warnings may not show up.
-- **Location for privacy dots:** Android doesn't let apps see which app is using location, so only the camera and microphone are supported.
-- **Custom Island:** Accessibility service is extremely limited, some bugs encountered may not be fixable or some will display semi-broken
+- **Padding pulau di HyperOS:** aturan padding Xiaomi dapat berbeda di tiap perangkat. Jika tampilan kurang pas, sesuaikan nilai padding di pengaturan masing-masing modul.
+- **Ketersediaan sumber data gratis:** beberapa sumber gratis dapat berubah atau tidak tersedia sewaktu-waktu. Jika data cuaca atau skor tidak muncul, coba ganti sumber lain.
+- **Cakupan Matchday** bervariasi tergantung liga dan sumber. API-Football memiliki cakupan paling lengkap.
+- **Peringatan cuaca** bersumber dari feed global sehingga beberapa peringatan lokal mungkin tidak muncul.
+- **Indikator lokasi:** Android membatasi aplikasi dalam membaca aplikasi mana yang menggunakan lokasi, sehingga indikator privasi hanya mendukung kamera dan mikrofon.
+- **Custom Island:** layanan aksesibilitas Android memiliki keterbatasan sehingga beberapa tampilan mungkin belum sempurna.
 
-## Credits
+**Mode Tampilan Hibrida (Baru!)**
+- **System Island Mode:** menggunakan API bawaan **Xiaomi Super Island** (HyperOS 3.3+) atau **Android 16 Live Updates**.
+- **Custom Capsule Mode (`Tepi`-Style Overlay):** kapsul Dynamic Island melayang di sekitar *punch-hole* kamera (menggunakan *Accessibility Service* atau fallback *Display over other apps*), lengkap dengan kontrol media, visualizer audio, pratinjau notifikasi/panggilan, aksi cepat (*Quick Translate*, *Mode Bank*, *Sembunyi 1 jam*), kalibrasi posisi $X/Y$ dengan *live preview*, proteksi aplikasi bank otomatis, dan hook untuk asisten **ROBIT** (`RobitAssistantHook`).
+- **Hybrid Mode:** menjalankan keduanya secara bersamaan sesuai kebutuhan.
 
-**Icons**
-- [Material Symbols](https://github.com/google/material-design-icons) by Google, Apache 2.0
-- [Material Design Icons](https://github.com/Templarian/MaterialDesign) by Pictogrammers, Apache 2.0
-- [Simple Icons](https://simpleicons.org) for the Reddit, TikTok, YouTube and Discord logos, CC0
+## Sumber Asli & Kredit
 
-**UI and effects**
-- [Miuix](https://github.com/compose-miuix-ui/miuix) for the HyperOS 4 style components, Apache 2.0
-- [Haze](https://github.com/chrisbanes/haze) by Chris Banes, Apache 2.0, for blur effects
-- [Jetpack Compose](https://developer.android.com/jetpack/compose), Material 3 and AndroidX, Apache 2.0
-- [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), Apache 2.0
-- [Health Connect client](https://developer.android.com/health-and-fitness/health-connect), Apache 2.0
+**Sumber Utama (Upstream Fork)**
+- [GlanceCaps](https://github.com/ZTHDang9535/GlanceCaps) oleh **ZTHDang9535** — basis proyek sumber terbuka yang menjadi landasan pengembangan **ROBIT**.
 
-**Data sources**
+**Porting Overlay Kapsul (Lisensi MIT)**
+> Berbasis [Tepi untuk Android](https://github.com/odlaver/tepi-android) buatan R. Revaldo Vabiansyah ([@odlaver](https://github.com/odlaver)).
+
+Modul `com.robit.id.overlay.tepi` mengadaptasi fisika *spring*, manajemen *Accessibility Overlay*, proteksi aplikasi bank, monitor *MediaSession*, dan interaksi gestur dari **Tepi untuk Android** (`Copyright (c) 2026 R. Revaldo Vabiansyah (odlaver), https://github.com/odlaver/tepi-android`, lisensi MIT — lihat [LICENSE](LICENSE)).
+
+**Ikon**
+- [Material Symbols](https://github.com/google/material-design-icons) oleh Google (Apache 2.0)
+- [Material Design Icons](https://github.com/Templarian/MaterialDesign) oleh Pictogrammers (Apache 2.0)
+
+**UI & Pustaka**
+- [Miuix](https://github.com/compose-miuix-ui/miuix) (Apache 2.0)
+- [Haze](https://github.com/chrisbanes/haze) oleh Chris Banes (Apache 2.0)
+- [Jetpack Compose](https://developer.android.com/jetpack/compose), Material 3, dan AndroidX (Apache 2.0)
+- [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) (Apache 2.0)
+- [Health Connect client](https://developer.android.com/health-and-fitness/health-connect) (Apache 2.0)
+
+**Sumber Data**
 - [Open-Meteo](https://open-meteo.com), [MET Norway](https://api.met.no), [wttr.in](https://wttr.in)
 - [GDACS](https://www.gdacs.org), [USGS Earthquake Hazards](https://earthquake.usgs.gov), [US National Weather Service](https://www.weather.gov)
-- [API-Football](https://www.api-football.com), [TheSportsDB](https://www.thesportsdb.com), [ESPN](https://www.espn.com) and [SofaScore](https://www.sofascore.com) endpoints for match data
+- [API-Football](https://www.api-football.com), [TheSportsDB](https://www.thesportsdb.com), [ESPN](https://www.espn.com), dan [SofaScore](https://www.sofascore.com)
 
-**Reference**
-- [HyperIsland-ToolKit](https://github.com/D4vidDf/HyperIsland-ToolKit) by D4vidDf, Apache 2.0. Huge thanks for the groundwork. He's a legend!
+**Referensi Teknis**
+- [HyperIsland-ToolKit](https://github.com/D4vidDf/HyperIsland-ToolKit) oleh D4vidDf (Apache 2.0)
 
-**Special thanks** to everyone who tested early builds and reported what broke.
-
-## Contributors
-
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://discord.com/users/613210299440431105">
-        <img src="app/src/main/assets/contributor_613210299440431105.png" width="64" alt="Benyamin" /><br />
-        <sub><b>Benyamin</b></sub>
-      </a><br />
-      <sub>Spanish translation</sub>
-    </td>
-  </tr>
-</table>
-
-## Support
-
-If GlanceCaps is useful and you'd like to buy me a coffee, you can donate through MoMo or a Vietnamese bank using the QR codes below, or just join the Discord server. Both are optional, and thank you either way.
-
-<p align="center">
-  <a href="https://discord.gg/yMnYcrz2mY">
-    <img src="https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord server" />
-  </a>
-</p>
-
-<p align="center">
-  <img src="docs/donate/momo.jpg" width="240" alt="MoMo QR" />
-  <img src="docs/donate/vib.jpg" width="240" alt="VIB VietQR" />
-</p>
+Lihat [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) untuk rincian pemberitahuan pihak ketiga.

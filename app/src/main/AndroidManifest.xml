@@ -18,6 +18,7 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
@@ -37,12 +38,12 @@
     </queries>
 
     <application
-        android:name=".GlanceCapsApp"
+        android:name=".RobitApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
-        android:theme="@style/Theme.GlanceCaps">
+        android:theme="@style/Theme.ROBIT">
 
         <activity
             android:name=".MainActivity"
@@ -84,7 +85,7 @@
         <service
             android:name=".island.IslandListenerService"
             android:exported="true"
-            android:label="GlanceCaps"
+            android:label="ROBIT"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
@@ -92,12 +93,25 @@
         </service>
 
         <service
-            android:name=".island.GlanceCapsService"
+            android:name=".island.RobitService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Live battery charging, temperature, step and connectivity status shown in the HyperOS island" />
+        </service>
+
+        <service
+            android:name=".overlay.tepi.TepiAccessibilityService"
+            android:exported="true"
+            android:label="ROBIT Island Overlay (Tepi)"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/tepi_accessibility" />
         </service>
 
         <provider

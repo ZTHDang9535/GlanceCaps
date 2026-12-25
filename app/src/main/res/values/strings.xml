@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GlanceCaps</string>
+    <string name="app_name">ROBIT</string>
+    <string name="tepi_access_desc">Memungkinkan kapsul ROBIT (Tepi Overlay) tampil di atas status bar dan layar kunci sekitar punch-hole kamera, serta otomatis berhenti sementara saat aplikasi bank dibuka.</string>
 </resources>
