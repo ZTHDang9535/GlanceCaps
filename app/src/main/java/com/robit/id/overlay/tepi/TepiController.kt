@@ -16,6 +16,7 @@ import com.robit.id.data.ModulePrefs
 object TepiController {
     private val main = Handler(Looper.getMainLooper())
     private var engine: TepiOverlayEngine? = null
+    private var lockLyrics: TepiLockLyricsOverlay? = null
     private var attachedType: Int = 0
 
     fun sync(ctx: Context) {
@@ -39,6 +40,12 @@ object TepiController {
 
             if (!cfg.enabled || (access == null && !overlayGranted)) {
                 detachInternal()
+                TepiLockLyricsOverlay.postQuietFallback(app, "", "", false)
+                val reason = when {
+                    !cfg.enabled -> TepiHideReason.DISABLED
+                    bankPaused -> TepiHideReason.BANK_PAUSED
+                    else -> TepiHideReason.NO_PERMISSION
+                }
                 TepiStateHub.updateStatus(
                     TepiRuntimeStatus(
                         running = false,
@@ -47,6 +54,7 @@ object TepiController {
                         overlayGranted = overlayGranted,
                         bankPaused = bankPaused,
                         bankAppName = TepiAccessibilityService.bankAppName,
+                        hideReason = reason,
                     )
                 )
                 return
@@ -70,6 +78,23 @@ object TepiController {
                 engine?.applyConfig(cfg)
             }
 
+            // Lock Screen Lyrics: Accessibility overlay when available, quiet notification fallback otherwise
+            if (cfg.lockLyricsEnabled && access != null) {
+                if (lockLyrics == null) {
+                    lockLyrics = TepiLockLyricsOverlay(access).also { it.attach() }
+                }
+                TepiLockLyricsOverlay.postQuietFallback(app, "", "", false)
+            } else {
+                lockLyrics?.detach()
+                lockLyrics = null
+                if (cfg.lockLyricsEnabled && TepiStateHub.media.value.playing) {
+                    val ly = TepiStateHub.lyrics.value
+                    TepiLockLyricsOverlay.postQuietFallback(app, ly.currentLine, TepiStateHub.media.value.title, true)
+                } else {
+                    TepiLockLyricsOverlay.postQuietFallback(app, "", "", false)
+                }
+            }
+
             val activeKind = when (attachedType) {
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY -> "accessibility"
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY -> "overlay"
@@ -77,7 +102,7 @@ object TepiController {
             }
 
             TepiStateHub.updateStatus(
-                TepiRuntimeStatus(
+                TepiStateHub.status.value.copy(
                     running = engine != null,
                     windowKind = activeKind,
                     accessibilityConnected = access != null,
@@ -100,9 +125,9 @@ object TepiController {
     }
 
     private fun detachInternal() {
-        try {
-            engine?.detach()
-        } catch (_: Throwable) { }
+        try { lockLyrics?.detach() } catch (_: Throwable) { }
+        lockLyrics = null
+        try { engine?.detach() } catch (_: Throwable) { }
         engine = null
         attachedType = 0
     }

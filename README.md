@@ -6,11 +6,19 @@
 <p align="center"><em>Versi yang disempurnakan dari HyperIsland Xiaomi, dengan fitur lebih lengkap untuk informasi instan di layar.</em></p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/v/release/nurzenzayn-bot/ROBIT?style=flat-square&label=versi&color=3B82F6" alt="Versi" />
+  <a href="https://github.com/nurzenzayn-bot/ROBIT/releases/latest">
+    <img src="https://img.shields.io/github/v/release/nurzenzayn-bot/ROBIT?style=flat-square&label=versi&color=3B82F6" alt="Versi Terbaru" />
+  </a>
   <img src="https://img.shields.io/badge/bahasa-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/package-com.robit.id-06B6D4?style=flat-square" alt="Package ID" />
   <img src="https://img.shields.io/github/stars/nurzenzayn-bot/ROBIT?style=flat-square" alt="Stars" />
   <img src="https://img.shields.io/github/forks/nurzenzayn-bot/ROBIT?style=flat-square" alt="Forks" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/nurzenzayn-bot/ROBIT/releases/latest">
+    <img src="https://img.shields.io/github/v/release/nurzenzayn-bot/ROBIT?style=for-the-badge&logo=github&label=Download%20Release&color=2563EB" alt="Download Release Terbaru" />
+  </a>
 </p>
 
 ## Tentang ROBIT
@@ -118,9 +126,17 @@ Seluruh API key hanya disimpan secara lokal di perangkat dan hanya dikirim ke la
 - **Indikator lokasi:** Android membatasi aplikasi dalam membaca aplikasi mana yang menggunakan lokasi, sehingga indikator privasi hanya mendukung kamera dan mikrofon.
 - **Custom Island:** layanan aksesibilitas Android memiliki keterbatasan sehingga beberapa tampilan mungkin belum sempurna.
 
-**Mode Tampilan Hibrida (Baru!)**
+**Mode Tampilan Hibrida & Fitur `Tepi` v2.6.1**
 - **System Island Mode:** menggunakan API bawaan **Xiaomi Super Island** (HyperOS 3.3+) atau **Android 16 Live Updates**.
-- **Custom Capsule Mode (`Tepi`-Style Overlay):** kapsul Dynamic Island melayang di sekitar *punch-hole* kamera (menggunakan *Accessibility Service* atau fallback *Display over other apps*), lengkap dengan kontrol media, visualizer audio, pratinjau notifikasi/panggilan, aksi cepat (*Quick Translate*, *Mode Bank*, *Sembunyi 1 jam*), kalibrasi posisi $X/Y$ dengan *live preview*, proteksi aplikasi bank otomatis, dan hook untuk asisten **ROBIT** (`RobitAssistantHook`).
+- **Custom Capsule Mode (`Tepi`-Style Overlay):**
+  - **Gaya Kaca & Tema:** mendukung **Solid Black**, **Liquid Glass (Kaca Cair)**, dan **Frosted Glass (Kaca Buram)** dengan tema **Dark / Light / Ikut Sistem** serta aksen **ROBIT / Sampul Lagu / Monokrom** dan **pratinjau langsung di island asli**.
+  - **Perilaku Layar & Orientasi:** mendukung **portrait & landscape** (HP, tablet, foldable), mode **Always Visible**, serta **auto-hide otomatis** saat video/game *fullscreen*.
+  - **Musik & Lirik Layar Kunci:** kontrol media + visualizer 5-bar + lirik tersinkron dari **LRCLIB**, serta toggle **Lirik di Layar Kunci** (default: `OFF`) yang menghindari area kartu notifikasi.
+  - **OTP Aman:** deteksi otomatis kode verifikasi 4–8 digit dengan tombol **Salin Kode** (otomatis disembunyikan saat layar terkunci).
+  - **Rak Transfer File (*Shelf*) & Desktop Opsional:** tampilan progres file masuk/keluar dengan tombol **Batal** dan **Ulangi**, ditambah jembatan laptop opsional via pairing QR (`robit://pair?...`).
+  - **Varian Terjemahan:** varian **`lite`** (ringan, universal, delegasi `ACTION_TRANSLATE`) dan varian **`full`** (`arm64-v8a`, terjemahan *on-device* dengan **ML Kit Translate**).
+  - **Diagnostik & UX:** menu **Periksa ROBIT** (laporan alasan island tersembunyi, *Restricted Settings*, baterai, & salin laporan), pengaturan **berkelompok dengan kolom pencarian & ringkasan status**, serta **tur interaktif 6 halaman** untuk latihan gestur langsung.
+  - **Hook Asisten ROBIT:** `RobitAssistantHook` untuk menampilkan animasi & respons asisten langsung di kapsul.
 - **Hybrid Mode:** menjalankan keduanya secara bersamaan sesuai kebutuhan.
 
 ## Sumber Asli & Kredit

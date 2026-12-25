@@ -188,6 +188,7 @@ class ModulePrefs(ctx: Context) {
     var updateCheckedAt: Long by long("updateCheckedAt", 0L)
     var updateVersion: String by str("updateVersion", "")
     var updateUrl: String by str("updateUrl", "")
+    var updateApkUrl: String by str("updateApkUrl", "")
     var updateNotes: String by str("updateNotes", "")
     var updateIslandShown: String by str("updateIslandShown", "")
     var updateDismissed: String by str("updateDismissed", "")
@@ -218,6 +219,25 @@ class ModulePrefs(ctx: Context) {
     var tepiQuickTranslate: Boolean by bool("tepiQuickTranslate", true)
     var tepiBankProtect: Boolean by bool("tepiBankProtect", true)
     var tepiHideLandscape: Boolean by bool("tepiHideLandscape", false)
+    var tepiHideFullscreen: Boolean by bool("tepiHideFullscreen", true)
+    var tepiAlwaysVisible: Boolean by bool("tepiAlwaysVisible", true)
+    var tepiMaterial: String by str("tepiMaterial", "liquid") // "solid" | "liquid" | "frost"
+    var tepiTheme: String by str("tepiTheme", "dark") // "dark" | "light" | "system"
+    var tepiAccentMode: String by str("tepiAccentMode", "robit") // "robit" | "album" | "mono"
+    var tepiShowOtp: Boolean by bool("tepiShowOtp", true)
+    var tepiLyricsOnline: Boolean by bool("tepiLyricsOnline", true)
+    var tepiLockLyricsEnabled: Boolean by bool("tepiLockLyricsEnabled", false)
+    var tepiLockLyricsSizeSp: Float by float("tepiLockLyricsSizeSp", 24f)
+    var tepiLockLyricsPos: String by str("tepiLockLyricsPos", "bottom") // "top" | "middle" | "bottom"
+    var tepiShelfEnabled: Boolean by bool("tepiShelfEnabled", true)
+    var tepiDesktopEnabled: Boolean by bool("tepiDesktopEnabled", false)
+    var tepiDesktopHost: String by str("tepiDesktopHost", "")
+    var tepiDesktopPort: Int by int("tepiDesktopPort", 47890)
+    var tepiDesktopCode: String by str("tepiDesktopCode", "")
+    var tepiDesktopFwdOtp: Boolean by bool("tepiDesktopFwdOtp", true)
+    var tepiDesktopFwdNotif: Boolean by bool("tepiDesktopFwdNotif", true)
+    var tepiDesktopFwdFiles: Boolean by bool("tepiDesktopFwdFiles", true)
+    var tepiTourDone: Boolean by bool("tepiTourDone", false)
     var tepiBankPaused: Boolean by bool("tepiBankPaused", false)
 
     fun tepiActive(): Boolean = tepiEnabled || islandMode == "tepi" || islandMode == "hybrid"

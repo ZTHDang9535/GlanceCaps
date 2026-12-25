@@ -9,9 +9,41 @@ import kotlinx.coroutines.flow.asStateFlow
 
 enum class TepiCapsuleMode { COLLAPSED, COMPACT, EXPANDED }
 
-enum class TepiActiveCard { MEDIA, NOTIFICATION, SYSTEM, ASSISTANT, QUICK_MENU }
+enum class TepiActiveCard { MEDIA, NOTIFICATION, SYSTEM, SHELF, ASSISTANT, QUICK_MENU }
 
 enum class TepiAssistantPhase { IDLE, LISTENING, THINKING, SPEAKING, REPLY }
+
+enum class TepiHideReason {
+    NONE,
+    DISABLED,
+    NO_PERMISSION,
+    HOUR,
+    LANDSCAPE,
+    FULLSCREEN,
+    BANK_PAUSED,
+    NOT_ALWAYS_VISIBLE,
+}
+
+enum class TepiTransferStatus { QUEUED, TRANSFERRING, COMPLETED, FAILED, CANCELLED }
+
+data class TepiShelfItem(
+    val id: String,
+    val title: String,
+    val subtitle: String = "",
+    val incoming: Boolean = true,
+    val progress: Int = 0, // 0..100
+    val status: TepiTransferStatus = TepiTransferStatus.QUEUED,
+    val updatedAt: Long = System.currentTimeMillis(),
+)
+
+data class TepiLyricsState(
+    val songKey: String = "",
+    val currentLine: String = "",
+    val nextLine: String = "",
+    val loading: Boolean = false,
+    val source: String = "",
+    val synced: Boolean = false,
+)
 
 data class TepiConfig(
     val enabled: Boolean = false,
@@ -24,14 +56,26 @@ data class TepiConfig(
     val expandedWidthDp: Float = 336f,
     val cornerRadiusDp: Float = 28f,
     val opacity: Float = 0.96f,
+    val material: String = "liquid", // "solid" | "liquid" | "frost"
+    val theme: String = "dark", // "dark" | "light" | "system"
+    val accentMode: String = "robit", // "robit" | "album" | "mono"
     val showMedia: Boolean = true,
     val showVisualizer: Boolean = true,
     val showNotifications: Boolean = true,
     val showSystemEvents: Boolean = true,
     val showIdleEyes: Boolean = true,
+    val showOtp: Boolean = true,
+    val lyricsOnline: Boolean = true,
+    val lockLyricsEnabled: Boolean = false,
+    val lockLyricsSizeSp: Float = 24f,
+    val lockLyricsPos: String = "bottom",
+    val shelfEnabled: Boolean = true,
+    val desktopEnabled: Boolean = false,
     val quickTranslate: Boolean = true,
     val bankProtect: Boolean = true,
     val hideLandscape: Boolean = false,
+    val hideFullscreen: Boolean = true,
+    val alwaysVisible: Boolean = true,
 ) {
     companion object {
         fun from(p: ModulePrefs): TepiConfig = TepiConfig(
@@ -45,14 +89,26 @@ data class TepiConfig(
             expandedWidthDp = p.tepiExpandedWidth,
             cornerRadiusDp = p.tepiCornerRadius,
             opacity = p.tepiOpacity,
+            material = p.tepiMaterial,
+            theme = p.tepiTheme,
+            accentMode = p.tepiAccentMode,
             showMedia = p.tepiShowMedia,
             showVisualizer = p.tepiShowVisualizer,
             showNotifications = p.tepiShowNotifications,
             showSystemEvents = p.tepiShowSystemEvents,
             showIdleEyes = p.tepiShowIdleEyes,
+            showOtp = p.tepiShowOtp,
+            lyricsOnline = p.tepiLyricsOnline,
+            lockLyricsEnabled = p.tepiLockLyricsEnabled,
+            lockLyricsSizeSp = p.tepiLockLyricsSizeSp,
+            lockLyricsPos = p.tepiLockLyricsPos,
+            shelfEnabled = p.tepiShelfEnabled,
+            desktopEnabled = p.tepiDesktopEnabled,
             quickTranslate = p.tepiQuickTranslate,
             bankProtect = p.tepiBankProtect,
             hideLandscape = p.tepiHideLandscape,
+            hideFullscreen = p.tepiHideFullscreen,
+            alwaysVisible = p.tepiAlwaysVisible,
         )
     }
 }
@@ -65,6 +121,7 @@ data class TepiMediaState(
     val positionMs: Long = 0L,
     val playing: Boolean = false,
     val art: Bitmap? = null,
+    val accentColor: Int = 0xFF22D3EE.toInt(),
     val updatedAt: Long = 0L,
 ) {
     val active: Boolean get() = title.isNotBlank()
@@ -76,6 +133,7 @@ data class TepiAlertState(
     val appLabel: String,
     val title: String,
     val text: String,
+    val otpCode: String? = null,
     val isCall: Boolean = false,
     val isTimer: Boolean = false,
     val progress: Int = -1,
@@ -110,11 +168,19 @@ data class TepiRuntimeStatus(
     val bankPaused: Boolean = false,
     val bankAppName: String = "",
     val hiddenUntilMs: Long = 0L,
+    val hideReason: TepiHideReason = TepiHideReason.NONE,
+    val lastHideReason: TepiHideReason = TepiHideReason.NONE,
+    val lastHideAtMs: Long = 0L,
+    val isFullscreen: Boolean = false,
+    val isLandscape: Boolean = false,
+    val lockNotifCount: Int = 0,
+    val lockLyricsActive: Boolean = false,
 )
 
 /**
  * Reactive StateFlow hub synchronizing ROBIT system modules, media sessions,
- * notifications, and assistant triggers with the Tepi-style overlay engine.
+ * synced lyrics, Shelf transfers, notifications/OTP, and assistant triggers
+ * with the Tepi-style overlay engine.
  */
 object TepiStateHub {
     private val _config = MutableStateFlow(TepiConfig())
@@ -122,6 +188,9 @@ object TepiStateHub {
 
     private val _media = MutableStateFlow(TepiMediaState())
     val media: StateFlow<TepiMediaState> = _media.asStateFlow()
+
+    private val _lyrics = MutableStateFlow(TepiLyricsState())
+    val lyrics: StateFlow<TepiLyricsState> = _lyrics.asStateFlow()
 
     private val _alert = MutableStateFlow<TepiAlertState?>(null)
     val alert: StateFlow<TepiAlertState?> = _alert.asStateFlow()
@@ -132,6 +201,9 @@ object TepiStateHub {
     private val _assistant = MutableStateFlow<TepiAssistantState?>(null)
     val assistant: StateFlow<TepiAssistantState?> = _assistant.asStateFlow()
 
+    private val _shelf = MutableStateFlow<List<TepiShelfItem>>(emptyList())
+    val shelf: StateFlow<List<TepiShelfItem>> = _shelf.asStateFlow()
+
     private val _status = MutableStateFlow(TepiRuntimeStatus())
     val status: StateFlow<TepiRuntimeStatus> = _status.asStateFlow()
 
@@ -141,12 +213,22 @@ object TepiStateHub {
     private val _pulseToken = MutableStateFlow(0L)
     val pulseToken: StateFlow<Long> = _pulseToken.asStateFlow()
 
+    private val _previewMode = MutableStateFlow<TepiCapsuleMode?>(null)
+    val previewMode: StateFlow<TepiCapsuleMode?> = _previewMode.asStateFlow()
+
+    private val _notificationCount = MutableStateFlow(0)
+    val notificationCount: StateFlow<Int> = _notificationCount.asStateFlow()
+
     fun updateConfig(cfg: TepiConfig) {
         _config.value = cfg
     }
 
     fun updateMedia(state: TepiMediaState) {
         _media.value = state
+    }
+
+    fun updateLyrics(state: TepiLyricsState) {
+        _lyrics.value = state
     }
 
     fun postAlert(alert: TepiAlertState) {
@@ -175,8 +257,38 @@ object TepiStateHub {
         _assistant.value = state
     }
 
+    fun updateShelf(items: List<TepiShelfItem>) {
+        _shelf.value = items
+    }
+
     fun updateStatus(status: TepiRuntimeStatus) {
         _status.value = status.copy(hiddenUntilMs = _hiddenUntilMs.value)
+    }
+
+    fun reportHideReason(reason: TepiHideReason, fullscreen: Boolean, landscape: Boolean) {
+        val cur = _status.value
+        val changed = reason != cur.hideReason || fullscreen != cur.isFullscreen || landscape != cur.isLandscape
+        if (!changed) return
+        val lastR = if (reason != TepiHideReason.NONE) reason else cur.lastHideReason
+        val lastAt = if (reason != TepiHideReason.NONE) System.currentTimeMillis() else cur.lastHideAtMs
+        _status.value = cur.copy(
+            hideReason = reason,
+            lastHideReason = lastR,
+            lastHideAtMs = lastAt,
+            isFullscreen = fullscreen,
+            isLandscape = landscape,
+        )
+    }
+
+    fun updateNotificationCount(count: Int) {
+        _notificationCount.value = count.coerceAtLeast(0)
+        _status.value = _status.value.copy(lockNotifCount = count.coerceAtLeast(0))
+    }
+
+    fun reportLockLyricsActive(active: Boolean) {
+        if (_status.value.lockLyricsActive != active) {
+            _status.value = _status.value.copy(lockLyricsActive = active)
+        }
     }
 
     fun hideTemporarily(durationMs: Long) {
@@ -187,6 +299,10 @@ object TepiStateHub {
 
     fun requestExpandPulse() {
         _pulseToken.value = System.currentTimeMillis()
+    }
+
+    fun setLivePreviewMode(mode: TepiCapsuleMode?) {
+        _previewMode.value = mode
     }
 }
 

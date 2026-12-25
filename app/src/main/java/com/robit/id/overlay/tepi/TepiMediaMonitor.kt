@@ -109,7 +109,9 @@ object TepiMediaMonitor {
         val meta = chosen?.metadata
         playing = isPlayingState(chosen?.playbackState?.state)
         if (chosen == null || meta == null) {
-            TepiStateHub.updateMedia(TepiMediaState(playing = false))
+            val empty = TepiMediaState(playing = false)
+            TepiStateHub.updateMedia(empty)
+            appCtx?.let { TepiLyricsEngine.onTrackChanged(it, empty, false) }
             return
         }
         val title = meta.getString(MediaMetadata.METADATA_KEY_TITLE)
@@ -121,21 +123,60 @@ object TepiMediaMonitor {
             ?: ""
         val duration = meta.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
         if (title.isBlank()) {
-            TepiStateHub.updateMedia(TepiMediaState(playing = false))
+            val empty = TepiMediaState(playing = false)
+            TepiStateHub.updateMedia(empty)
+            appCtx?.let { TepiLyricsEngine.onTrackChanged(it, empty, false) }
             return
         }
-        TepiStateHub.updateMedia(
-            TepiMediaState(
-                title = title,
-                artist = artist,
-                pkg = chosen.packageName.orEmpty(),
-                durationMs = duration,
-                positionMs = positionMs(),
-                playing = playing,
-                art = scaleArt(meta),
-                updatedAt = SystemClock.elapsedRealtime(),
-            )
+        val scaledArt = scaleArt(meta)
+        val state = TepiMediaState(
+            title = title,
+            artist = artist,
+            pkg = chosen.packageName.orEmpty(),
+            durationMs = duration,
+            positionMs = positionMs(),
+            playing = playing,
+            art = scaledArt,
+            accentColor = extractAccent(scaledArt),
+            updatedAt = SystemClock.elapsedRealtime(),
         )
+        TepiStateHub.updateMedia(state)
+        appCtx?.let { ctx ->
+            val online = com.robit.id.data.ModulePrefs(ctx).tepiLyricsOnline
+            TepiLyricsEngine.onTrackChanged(ctx, state, online)
+        }
+    }
+
+    private fun extractAccent(bmp: Bitmap?): Int {
+        if (bmp == null || bmp.isRecycled) return 0xFF22D3EE.toInt()
+        return try {
+            val sample = Bitmap.createScaledBitmap(bmp, 8, 8, true)
+            var rSum = 0L
+            var gSum = 0L
+            var bSum = 0L
+            var count = 0
+            for (y in 0 until sample.height) {
+                for (x in 0 until sample.width) {
+                    val p = sample.getPixel(x, y)
+                    val r = android.graphics.Color.red(p)
+                    val g = android.graphics.Color.green(p)
+                    val b = android.graphics.Color.blue(p)
+                    val lum = (r * 3 + g * 6 + b) / 10
+                    if (lum in 35..235) {
+                        rSum += r; gSum += g; bSum += b; count++
+                    }
+                }
+            }
+            if (count == 0) 0xFF22D3EE.toInt()
+            else {
+                val r = ((rSum / count).toInt() + 45).coerceAtMost(255)
+                val g = ((gSum / count).toInt() + 45).coerceAtMost(255)
+                val b = ((bSum / count).toInt() + 45).coerceAtMost(255)
+                android.graphics.Color.rgb(r, g, b)
+            }
+        } catch (_: Throwable) {
+            0xFF22D3EE.toInt()
+        }
     }
 
     private fun isPlayingState(state: Int?): Boolean {

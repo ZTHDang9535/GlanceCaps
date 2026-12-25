@@ -2,6 +2,7 @@ package com.robit.id.ui
 
 import android.content.Intent
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -23,9 +24,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -52,8 +56,12 @@ import com.robit.id.overlay.tepi.TepiAccessibilityService
 import com.robit.id.overlay.tepi.TepiAlertState
 import com.robit.id.overlay.tepi.TepiCapsuleMode
 import com.robit.id.overlay.tepi.TepiController
+import com.robit.id.overlay.tepi.TepiDesktopBridge
 import com.robit.id.overlay.tepi.TepiMediaState
+import com.robit.id.overlay.tepi.TepiShelfStore
 import com.robit.id.overlay.tepi.TepiStateHub
+import com.robit.id.overlay.tepi.TepiTransferStatus
+import com.robit.id.overlay.tepi.TepiTranslator
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -61,6 +69,9 @@ import kotlin.math.roundToInt
 private fun TepiPreviewCard(
     mode: TepiCapsuleMode,
     onModeChange: (TepiCapsuleMode) -> Unit,
+    material: String,
+    theme: String,
+    accentMode: String,
     offsetX: Float,
     offsetY: Float,
     idleW: Float,
@@ -71,7 +82,37 @@ private fun TepiPreviewCard(
     cornerRadius: Float,
     opacity: Float,
     showIdleEyes: Boolean,
+    realOverlayActive: Boolean,
 ) {
+    val dark = when (theme) {
+        "light" -> false
+        "dark" -> true
+        else -> appDark()
+    }
+    val liquid = material == "liquid"
+    val frost = material == "frost"
+
+    val bodyColors = if (dark) {
+        when {
+            liquid -> listOf(Color(0xFF12182A).copy(opacity * 0.85f), Color(0xFF080A14).copy(opacity * 0.92f))
+            frost -> listOf(Color(0xFF1A2030).copy(opacity * 0.78f), Color(0xFF0E121E).copy(opacity * 0.86f))
+            else -> listOf(Color(0xFF06080E), Color(0xFF06080E))
+        }
+    } else {
+        when {
+            liquid -> listOf(Color(0xFFF8FAFF).copy(opacity * 0.88f), Color(0xFFE0E8F6).copy(opacity * 0.94f))
+            frost -> listOf(Color(0xFFEEF2F8).copy(opacity * 0.80f), Color(0xFFE2E8F0).copy(opacity * 0.88f))
+            else -> listOf(Color.White, Color(0xFFF8FAFC))
+        }
+    }
+    val fg = if (dark) Color.White else Color(0xFF0F172A)
+    val subFg = if (dark) Color(0xFFCBD5E1) else Color(0xFF475569)
+    val rimColors = when {
+        accentMode == "mono" -> if (dark) listOf(Color.White.copy(0.6f), Color.White.copy(0.25f)) else listOf(Color(0xFF0F172A).copy(0.45f), Color(0xFF334155).copy(0.2f))
+        mode == TepiCapsuleMode.COLLAPSED -> listOf(Color.White.copy(0.35f), Color.White.copy(0.18f))
+        else -> listOf(Color(0xFF22D3EE), Color(0xFF6366F1), Color(0xFFA855F7))
+    }
+
     val targetW by animateDpAsState(
         targetValue = when (mode) {
             TepiCapsuleMode.COLLAPSED -> idleW.dp
@@ -91,10 +132,7 @@ private fun TepiPreviewCard(
         label = "tepiPrevH"
     )
     val targetR by animateDpAsState(
-        targetValue = when (mode) {
-            TepiCapsuleMode.EXPANDED -> cornerRadius.dp
-            else -> targetH / 2f
-        },
+        targetValue = if (mode == TepiCapsuleMode.EXPANDED) cornerRadius.dp else targetH / 2f,
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f),
         label = "tepiPrevR"
     )
@@ -103,40 +141,27 @@ private fun TepiPreviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF0F172A), Color(0xFF1E293B))
-                )
-            )
+            .background(Brush.verticalGradient(listOf(Color(0xFF0F172A), Color(0xFF1E293B))))
             .padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Simulated phone top edge + punch-hole camera
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(148.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFF1D4ED8), Color(0xFF4F46E5), Color(0xFF7E22CE))
-                    )
-                ),
+                .background(Brush.linearGradient(listOf(Color(0xFF1D4ED8), Color(0xFF4F46E5), Color(0xFF7E22CE)))),
             contentAlignment = Alignment.TopCenter
         ) {
-            // Simulated status bar time / icons
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("09:41", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text("5G  88%", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp)
+                Text(if (realOverlayActive) "LIVE" else "PREVIEW", color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
 
-            // Punch-hole camera indicator
             Box(
                 modifier = Modifier
                     .padding(top = 12.dp)
@@ -146,22 +171,14 @@ private fun TepiPreviewCard(
                     .border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape)
             )
 
-            // Live calibrated capsule preview
             Box(
                 modifier = Modifier
                     .offset(x = (offsetX * 0.5f).dp, y = (offsetY * 0.65f).dp)
                     .width(targetW)
                     .height(targetH)
                     .clip(RoundedCornerShape(targetR))
-                    .background(Color(0xFF080A12).copy(alpha = opacity.coerceIn(0.6f, 1f)))
-                    .border(
-                        width = if (mode == TepiCapsuleMode.COLLAPSED) 1.dp else 1.5.dp,
-                        brush = Brush.linearGradient(
-                            if (mode == TepiCapsuleMode.COLLAPSED) listOf(Color.White.copy(0.28f), Color.White.copy(0.18f))
-                            else listOf(Color(0xFF22D3EE), Color(0xFF6366F1), Color(0xFFA855F7))
-                        ),
-                        shape = RoundedCornerShape(targetR)
-                    )
+                    .background(Brush.verticalGradient(bodyColors))
+                    .border(if (mode == TepiCapsuleMode.COLLAPSED) 1.dp else 1.5.dp, Brush.linearGradient(rimColors), RoundedCornerShape(targetR))
                     .clickable {
                         onModeChange(
                             when (mode) {
@@ -176,8 +193,8 @@ private fun TepiPreviewCard(
                 when (mode) {
                     TepiCapsuleMode.COLLAPSED -> if (showIdleEyes) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Box(Modifier.size(4.5.dp).clip(CircleShape).background(Color(0xFF38BDF8)))
-                            Box(Modifier.size(4.5.dp).clip(CircleShape).background(Color(0xFFA855F7)))
+                            Box(Modifier.size(4.5.dp).clip(CircleShape).background(if (accentMode == "mono") fg else Color(0xFF38BDF8)))
+                            Box(Modifier.size(4.5.dp).clip(CircleShape).background(if (accentMode == "mono") subFg else Color(0xFFA855F7)))
                         }
                     }
                     TepiCapsuleMode.COMPACT -> Row(
@@ -185,17 +202,11 @@ private fun TepiPreviewCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Box(
-                            Modifier.size(18.dp).clip(RoundedCornerShape(6.dp))
-                                .background(Brush.linearGradient(listOf(Color(0xFF06B6D4), Color(0xFFA855F7))))
-                        )
-                        Text("ROBIT", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Box(Modifier.size(18.dp).clip(RoundedCornerShape(6.dp)).background(Brush.linearGradient(listOf(Color(0xFF06B6D4), Color(0xFFA855F7)))))
+                        Text("ROBIT", color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                             listOf(6, 12, 16, 10, 5).forEach { h ->
-                                Box(
-                                    Modifier.width(2.5.dp).height(h.dp).clip(CircleShape)
-                                        .background(Brush.verticalGradient(listOf(Color(0xFF22D3EE), Color(0xFFA855F7))))
-                                )
+                                Box(Modifier.width(2.5.dp).height(h.dp).clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFF22D3EE), Color(0xFFA855F7)))))
                             }
                         }
                     }
@@ -209,39 +220,20 @@ private fun TepiPreviewCard(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Box(
-                                    Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))
-                                        .background(Brush.linearGradient(listOf(Color(0xFF06B6D4), Color(0xFFA855F7))))
-                                )
+                                Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Color(0xFF06B6D4), Color(0xFFA855F7)))))
                                 Column {
-                                    Text("Sedang Diputar", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    Text("ROBIT Media • Pratinjau", color = Color(0xFFCBD5E1), fontSize = 11.sp)
-                                }
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                listOf(8, 16, 12, 18, 7).forEach { h ->
-                                    Box(
-                                        Modifier.width(3.dp).height(h.dp).clip(CircleShape)
-                                            .background(Brush.verticalGradient(listOf(Color(0xFF22D3EE), Color(0xFFA855F7))))
-                                    )
+                                    Text("Sedang Diputar", color = fg, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text("${material.replaceFirstChar { it.uppercase() }} • ${if (dark) "Dark" else "Light"}", color = subFg, fontSize = 11.sp)
                                 }
                             }
                         }
-                        Box(
-                            Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f))
-                        ) {
-                            Box(
-                                Modifier.fillMaxWidth(0.58f).height(4.dp).clip(CircleShape)
-                                    .background(Brush.horizontalGradient(listOf(Color(0xFF22D3EE), Color(0xFFA855F7))))
-                            )
+                        Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(fg.copy(alpha = 0.2f))) {
+                            Box(Modifier.fillMaxWidth(0.58f).height(4.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(Color(0xFF22D3EE), Color(0xFFA855F7)))))
                         }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
-                        ) {
-                            Text("◀◀", color = Color.White.copy(0.85f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text("❚❚", color = Color(0xFF38BDF8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text("▶▶", color = Color.White.copy(0.85f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            Text("◀◀", color = fg.copy(0.85f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("❚❚", color = if (accentMode == "mono") fg else Color(0xFF38BDF8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("▶▶", color = fg.copy(0.85f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -271,6 +263,30 @@ private fun TepiPreviewCard(
 }
 
 @Composable
+private fun ChipRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        options.forEach { (key, label) ->
+            val active = selected == key
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (active) cs.primary else cs.surfaceVariant)
+                    .clickable { onSelect(key) }
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(label, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal, color = if (active) cs.onPrimary else cs.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
 private fun CalibrationSliderRow(
     title: String,
     valueText: String,
@@ -278,58 +294,12 @@ private fun CalibrationSliderRow(
     range: ClosedFloatingPointRange<Float>,
     onChange: (Float) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             Text(valueText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
-        RobitSlider(
-            value = value,
-            onValueChange = onChange,
-            valueRange = range,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-@Composable
-private fun TepiPermRow(
-    title: String,
-    detail: String,
-    ok: Boolean,
-    buttonText: String,
-    onClick: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painterResource(if (ok) R.drawable.ic_check_circle else R.drawable.ic_error),
-            contentDescription = null,
-            tint = if (ok) Color(0xFF34C759) else cs.error,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(8.dp))
-        OutlinedButton(onClick = onClick) {
-            Text(buttonText, fontSize = 12.sp)
-        }
+        RobitSlider(value = value, onValueChange = onChange, valueRange = range, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -337,44 +307,62 @@ private fun TepiPermRow(
 fun TepiSettingsPage(
     prefs: ModulePrefs,
     onChanged: () -> Unit,
+    onOpenDiagnostics: () -> Unit = {},
+    onOpenTour: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val view = LocalView.current
     val cs = MaterialTheme.colorScheme
     val runtime by TepiStateHub.status.collectAsState()
+    val shelfItems by TepiStateHub.shelf.collectAsState()
 
     var previewMode by remember { mutableStateOf(TepiCapsuleMode.COMPACT) }
+    var syncRealIsland by remember { mutableStateOf(false) }
+
     var tepiEnabled by remember { mutableStateOf(prefs.tepiEnabled) }
     var islandMode by remember { mutableStateOf(prefs.islandMode) }
     var modeMenuOpen by remember { mutableStateOf(false) }
+
+    var material by remember { mutableStateOf(prefs.tepiMaterial) }
+    var theme by remember { mutableStateOf(prefs.tepiTheme) }
+    var accentMode by remember { mutableStateOf(prefs.tepiAccentMode) }
 
     var offsetX by remember { mutableFloatStateOf(prefs.tepiOffsetX) }
     var offsetY by remember { mutableFloatStateOf(prefs.tepiOffsetY) }
     var idleW by remember { mutableFloatStateOf(prefs.tepiIdleWidth) }
     var idleH by remember { mutableFloatStateOf(prefs.tepiIdleHeight) }
     var compactW by remember { mutableFloatStateOf(prefs.tepiCompactWidth) }
-    var compactH by remember { mutableFloatStateOf(prefs.tepiCompactHeight) }
     var expandedW by remember { mutableFloatStateOf(prefs.tepiExpandedWidth) }
     var cornerR by remember { mutableFloatStateOf(prefs.tepiCornerRadius) }
     var opacity by remember { mutableFloatStateOf(prefs.tepiOpacity) }
 
+    var alwaysVisible by remember { mutableStateOf(prefs.tepiAlwaysVisible) }
+    var hideFullscreen by remember { mutableStateOf(prefs.tepiHideFullscreen) }
+    var hideLandscape by remember { mutableStateOf(prefs.tepiHideLandscape) }
+
     var showMedia by remember { mutableStateOf(prefs.tepiShowMedia) }
     var showVis by remember { mutableStateOf(prefs.tepiShowVisualizer) }
     var showNotif by remember { mutableStateOf(prefs.tepiShowNotifications) }
+    var showOtp by remember { mutableStateOf(prefs.tepiShowOtp) }
     var showSys by remember { mutableStateOf(prefs.tepiShowSystemEvents) }
     var showEyes by remember { mutableStateOf(prefs.tepiShowIdleEyes) }
+    var lyricsOnline by remember { mutableStateOf(prefs.tepiLyricsOnline) }
+    var lockLyrics by remember { mutableStateOf(prefs.tepiLockLyricsEnabled) }
+    var lockLyricsSize by remember { mutableFloatStateOf(prefs.tepiLockLyricsSizeSp) }
+    var lockLyricsPos by remember { mutableStateOf(prefs.tepiLockLyricsPos) }
+    var shelfEnabled by remember { mutableStateOf(prefs.tepiShelfEnabled) }
+    var desktopEnabled by remember { mutableStateOf(prefs.tepiDesktopEnabled) }
+    var pairUri by remember { mutableStateOf("") }
+    var desktopHost by remember { mutableStateOf(prefs.tepiDesktopHost) }
+    var desktopCode by remember { mutableStateOf(prefs.tepiDesktopCode) }
     var quickTranslate by remember { mutableStateOf(prefs.tepiQuickTranslate) }
     var bankProtect by remember { mutableStateOf(prefs.tepiBankProtect) }
-    var hideLandscape by remember { mutableStateOf(prefs.tepiHideLandscape) }
 
     var overlayOk by remember { mutableStateOf(Settings.canDrawOverlays(ctx)) }
     var accessOk by remember { mutableStateOf(TepiAccessibilityService.isConnected()) }
-    var notifAccessOk by remember {
-        mutableStateOf(NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName))
-    }
+    var notifAccessOk by remember { mutableStateOf(NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)) }
 
-    // Refresh permission states periodically while user visits Settings
     LaunchedEffect(Unit) {
         while (true) {
             overlayOk = Settings.canDrawOverlays(ctx)
@@ -382,6 +370,14 @@ fun TepiSettingsPage(
             notifAccessOk = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
             delay(1500L)
         }
+    }
+
+    // Live preview on real top-of-screen overlay island when enabled
+    LaunchedEffect(syncRealIsland, previewMode) {
+        TepiStateHub.setLivePreviewMode(if (syncRealIsland) previewMode else null)
+    }
+    DisposableEffect(Unit) {
+        onDispose { TepiStateHub.setLivePreviewMode(null) }
     }
 
     fun pushConfig() {
@@ -402,26 +398,34 @@ fun TepiSettingsPage(
         TepiPreviewCard(
             mode = previewMode,
             onModeChange = { previewMode = it; Haptics.tick(view) },
+            material = material,
+            theme = theme,
+            accentMode = accentMode,
             offsetX = offsetX,
             offsetY = offsetY,
             idleW = idleW,
             idleH = idleH,
             compactW = compactW,
-            compactH = compactH,
+            compactH = prefs.tepiCompactHeight,
             expandedW = expandedW,
             cornerRadius = cornerR,
             opacity = opacity,
             showIdleEyes = showEyes,
+            realOverlayActive = syncRealIsland && runtime.running,
         )
 
-        GroupLabel("Mode Tampilan Hibrida")
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(modifier = Modifier.weight(1f), onClick = onOpenDiagnostics) {
+                Text("Periksa ROBIT", fontSize = 12.sp)
+            }
+            OutlinedButton(modifier = Modifier.weight(1f), onClick = onOpenTour) {
+                Text("Tur 6 Halaman", fontSize = 12.sp)
+            }
+        }
+
+        GroupLabel("Mode Tampilan & Pratinjau Langsung")
         Group {
-            RowItem(
-                icon = R.drawable.ic_bolt,
-                title = "Display Mode",
-                subtitle = "Pilih engine bawaan sistem, kapsul Tepi, atau keduanya",
-                onClick = { Haptics.tick(view); modeMenuOpen = true }
-            ) {
+            RowItem(R.drawable.ic_bolt, "Display Mode", modeLabel, onClick = { modeMenuOpen = true }) {
                 Box {
                     DropdownTrigger(modeLabel, true) { modeMenuOpen = true }
                     OptionMenu(
@@ -430,157 +434,183 @@ fun TepiSettingsPage(
                         options = modeOptions,
                         selected = islandMode,
                         onSelect = { key ->
-                            islandMode = key
-                            prefs.islandMode = key
-                            if (key == "tepi" || key == "hybrid") {
-                                tepiEnabled = true
-                                prefs.tepiEnabled = true
-                            }
-                            modeMenuOpen = false
-                            Haptics.tick(view)
-                            pushConfig()
+                            islandMode = key; prefs.islandMode = key
+                            if (key == "tepi" || key == "hybrid") { tepiEnabled = true; prefs.tepiEnabled = true }
+                            modeMenuOpen = false; Haptics.tick(view); pushConfig()
                         }
                     )
                 }
             }
             RowDivider()
-            RowItem(
-                icon = R.drawable.ic_pin,
-                title = "Aktifkan Tepi-Style Overlay",
-                subtitle = if (runtime.running) {
-                    "Aktif via ${if (runtime.windowKind == "accessibility") "Aksesibilitas (di atas status bar)" else "Overlay Aplikasi"}"
-                } else {
-                    "Kapsul melayang di sekitar punch-hole kamera"
-                },
-            ) {
+            RowItem(R.drawable.ic_pin, "Aktifkan Tepi-Style Overlay", if (runtime.running) "Berjalan (${runtime.windowKind})" else "Nonaktif") {
                 HSwitch(tepiEnabled) {
-                    tepiEnabled = it
-                    prefs.tepiEnabled = it
+                    tepiEnabled = it; prefs.tepiEnabled = it
                     if (it) TepiStateHub.hideTemporarily(0L)
                     pushConfig()
                 }
             }
-        }
-
-        GroupLabel("Panduan Izin")
-        Group {
-            TepiPermRow(
-                title = "Tampil di atas aplikasi lain",
-                detail = if (overlayOk) "Diizinkan (fallback overlay aktif)" else "Diperlukan agar kapsul selalu tampil",
-                ok = overlayOk,
-                buttonText = if (overlayOk) "Buka" else "Izinkan",
-                onClick = { TepiAccessibilityService.openOverlaySettings(ctx) }
-            )
             RowDivider()
-            TepiPermRow(
-                title = "Layanan Aksesibilitas",
-                detail = when {
-                    accessOk -> "Terhubung (tampil di atas status bar & layar kunci)"
-                    TepiAccessibilityService.isBankPaused(ctx) -> "Dijeda otomatis karena Mode Bank"
-                    else -> "Opsional: direkomendasikan agar bisa disentuh di status bar"
-                },
-                ok = accessOk,
-                buttonText = if (accessOk) "Atur" else "Aktifkan",
-                onClick = { TepiAccessibilityService.openSettings(ctx) }
-            )
-            RowDivider()
-            TepiPermRow(
-                title = "Akses Notifikasi",
-                detail = if (notifAccessOk) "Terhubung (media & pratinjau notifikasi aktif)" else "Diperlukan untuk musik, lirik & notifikasi",
-                ok = notifAccessOk,
-                buttonText = if (notifAccessOk) "Buka" else "Izinkan",
-                onClick = {
-                    try {
-                        ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } catch (_: Throwable) { }
-                }
-            )
-            RowDivider()
-            Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
-                Text(
-                    "Catatan Android 13–16: Jika Aksesibilitas atau Akses Notifikasi terkunci, buka Info Aplikasi → tombol ⋮ (kanan atas) → pilih \"Izinkan setelan terbatas\" (Allow restricted settings).",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { TepiAccessibilityService.openAppDetails(ctx) }) {
-                    Text("Buka Info Aplikasi")
+            RowItem(null, "Pratinjau di Island Asli", "Tampilkan langsung di atas layar saat kalibrasi") {
+                HSwitch(syncRealIsland) {
+                    syncRealIsland = it
+                    if (it && !tepiEnabled) { tepiEnabled = true; prefs.tepiEnabled = true; pushConfig() }
                 }
             }
         }
 
-        GroupLabel("Kalibrasi Posisi & Ukuran")
+        GroupLabel("Gaya Kaca, Tema & Aksen")
         Group {
-            CalibrationSliderRow("Offset X", "${offsetX.roundToInt()} dp", offsetX, -60f..60f) {
-                offsetX = it; prefs.tepiOffsetX = it; pushConfig()
+            Text("Material Kapsul", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 18.dp, top = 12.dp))
+            ChipRow(
+                listOf("solid" to "Solid Black", "liquid" to "Liquid Glass", "frost" to "Frosted Glass"),
+                material
+            ) { material = it; prefs.tepiMaterial = it; Haptics.tick(view); pushConfig() }
+            RowDivider()
+            Text("Tema Kapsul", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 18.dp, top = 10.dp))
+            ChipRow(
+                listOf("dark" to "Dark", "light" to "Light", "system" to "Ikut Sistem"),
+                theme
+            ) { theme = it; prefs.tepiTheme = it; Haptics.tick(view); pushConfig() }
+            RowDivider()
+            Text("Warna Aksen", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 18.dp, top = 10.dp))
+            ChipRow(
+                listOf("robit" to "ROBIT", "album" to "Sampul Lagu", "mono" to "Monokrom"),
+                accentMode
+            ) { accentMode = it; prefs.tepiAccentMode = it; Haptics.tick(view); pushConfig() }
+        }
+
+        GroupLabel("Perilaku Layar & Orientasi")
+        Group {
+            RowItem(null, "Always Visible", "Island tetap tampil selama sakelar sembunyi tidak aktif") {
+                HSwitch(alwaysVisible) { alwaysVisible = it; prefs.tepiAlwaysVisible = it; pushConfig() }
             }
             RowDivider()
-            CalibrationSliderRow("Offset Y (dari atas)", "${offsetY.roundToInt()} dp", offsetY, 0f..48f) {
-                offsetY = it; prefs.tepiOffsetY = it; pushConfig()
+            RowItem(null, "Auto-hide Fullscreen Video", "Sembunyikan otomatis saat video/game layar penuh") {
+                HSwitch(hideFullscreen) { hideFullscreen = it; prefs.tepiHideFullscreen = it; pushConfig() }
             }
             RowDivider()
-            CalibrationSliderRow("Lebar Idle", "${idleW.roundToInt()} dp", idleW, 44f..140f) {
-                idleW = it; prefs.tepiIdleWidth = it; pushConfig()
+            RowItem(null, "Sembunyikan saat Lanskap", "Matikan untuk dukungan penuh portrait & landscape") {
+                HSwitch(hideLandscape) { hideLandscape = it; prefs.tepiHideLandscape = it; pushConfig() }
+            }
+        }
+
+        GroupLabel("Musik & Lirik")
+        Group {
+            RowItem(null, "Kontrol Media & Visualizer", "Sampul album, tombol putar & gelombang audio") {
+                HSwitch(showMedia && showVis) { showMedia = it; showVis = it; prefs.tepiShowMedia = it; prefs.tepiShowVisualizer = it; pushConfig() }
             }
             RowDivider()
-            CalibrationSliderRow("Tinggi Idle", "${idleH.roundToInt()} dp", idleH, 18f..42f) {
-                idleH = it; prefs.tepiIdleHeight = it; pushConfig()
+            RowItem(null, "Lirik Tersinkron (LRCLIB)", "Tampilkan 2 baris lirik di kartu musik") {
+                HSwitch(lyricsOnline) { lyricsOnline = it; prefs.tepiLyricsOnline = it; pushConfig() }
             }
             RowDivider()
-            CalibrationSliderRow("Lebar Kompak", "${compactW.roundToInt()} dp", compactW, 130f..280f) {
-                compactW = it; prefs.tepiCompactWidth = it; pushConfig()
+            RowItem(null, "Lirik di Layar Kunci", "Tampil besar di ruang kosong layar kunci (default OFF)") {
+                HSwitch(lockLyrics) { lockLyrics = it; prefs.tepiLockLyricsEnabled = it; pushConfig() }
             }
-            RowDivider()
-            CalibrationSliderRow("Lebar Ekspansi", "${expandedW.roundToInt()} dp", expandedW, 260f..380f) {
-                expandedW = it; prefs.tepiExpandedWidth = it; pushConfig()
+            if (lockLyrics) {
+                RowDivider()
+                CalibrationSliderRow("Ukuran Huruf Lirik", "${lockLyricsSize.roundToInt()} sp", lockLyricsSize, 16f..34f) {
+                    lockLyricsSize = it; prefs.tepiLockLyricsSizeSp = it; pushConfig()
+                }
+                RowDivider()
+                Text("Posisi Lirik Layar Kunci", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 18.dp, top = 8.dp))
+                ChipRow(
+                    listOf("top" to "Atas", "middle" to "Tengah", "bottom" to "Bawah"),
+                    lockLyricsPos
+                ) { lockLyricsPos = it; prefs.tepiLockLyricsPos = it; pushConfig() }
             }
-            RowDivider()
-            CalibrationSliderRow("Radius Sudut", "${cornerR.roundToInt()} dp", cornerR, 12f..40f) {
-                cornerR = it; prefs.tepiCornerRadius = it; pushConfig()
+        }
+
+        GroupLabel("Rak Transfer File (Shelf)")
+        Group {
+            RowItem(null, "Aktifkan Rak di Island", "Menampilkan file masuk/keluar, progres, Batal & Ulangi") {
+                HSwitch(shelfEnabled) { shelfEnabled = it; prefs.tepiShelfEnabled = it; pushConfig() }
             }
-            RowDivider()
-            CalibrationSliderRow("Opasitas Kapsul", "${(opacity * 100).roundToInt()}%", opacity, 0.65f..1f) {
-                opacity = it; prefs.tepiOpacity = it; pushConfig()
+            if (shelfItems.isNotEmpty()) {
+                RowDivider()
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    shelfItems.take(3).forEach { item ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("${if (item.incoming) "↓" else "↑"} ${item.title}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                                Text("${item.progress}%", style = MaterialTheme.typography.labelSmall, color = cs.primary)
+                            }
+                            LinearProgressIndicator(progress = { item.progress / 100f }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (item.status == TepiTransferStatus.TRANSFERRING) {
+                                    OutlinedButton(onClick = { TepiShelfStore.cancel(item.id) }) { Text("Batal", fontSize = 11.sp) }
+                                } else if (item.status == TepiTransferStatus.CANCELLED || item.status == TepiTransferStatus.FAILED) {
+                                    OutlinedButton(onClick = { TepiShelfStore.retry(item.id) }) { Text("Ulangi", fontSize = 11.sp) }
+                                }
+                            }
+                        }
+                    }
+                }
             }
             RowDivider()
             Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
-                OutlinedButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        prefs.resetTepiCalibration()
-                        offsetX = prefs.tepiOffsetX
-                        offsetY = prefs.tepiOffsetY
-                        idleW = prefs.tepiIdleWidth
-                        idleH = prefs.tepiIdleHeight
-                        compactW = prefs.tepiCompactWidth
-                        compactH = prefs.tepiCompactHeight
-                        expandedW = prefs.tepiExpandedWidth
-                        cornerR = prefs.tepiCornerRadius
-                        opacity = prefs.tepiOpacity
-                        Haptics.confirm(view)
-                        pushConfig()
-                    }
-                ) {
-                    Text("Reset Default (Redmi Note 13 Pro 4G)")
+                OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { TepiShelfStore.enqueueDemoTransfer() }) {
+                    Text("Simulasi Transfer Rak")
                 }
             }
         }
 
-        GroupLabel("Fitur Kapsul Tepi")
+        GroupLabel("Integrasi Laptop (Opsional)")
         Group {
-            RowItem(null, "Kontrol Media", "Sampul album, play/pause/next di kapsul") {
-                HSwitch(showMedia) { showMedia = it; prefs.tepiShowMedia = it; pushConfig() }
+            RowItem(null, "Jembatan Desktop", if (TepiDesktopBridge.isPaired(ctx)) "Terhubung ke $desktopHost" else "Nonaktif (opsional)") {
+                HSwitch(desktopEnabled) { desktopEnabled = it; prefs.tepiDesktopEnabled = it; pushConfig() }
             }
-            RowDivider()
-            RowItem(null, "Audio Visualizer", "Animasi gelombang warna ROBIT saat musik diputar") {
-                HSwitch(showVis) { showVis = it; prefs.tepiShowVisualizer = it; pushConfig() }
+            if (desktopEnabled) {
+                RowDivider()
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = pairUri,
+                        onValueChange = { pairUri = it },
+                        label = { Text("Tempel URI QR (robit://pair?host=...&code=...)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                val parsed = TepiDesktopBridge.parseQrUri(pairUri)
+                                if (parsed != null) {
+                                    TepiDesktopBridge.savePairing(ctx, parsed)
+                                    desktopHost = parsed.host
+                                    desktopCode = parsed.code
+                                    Toast.makeText(ctx, "Dipasangkan ke ${parsed.host}", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(ctx, "Format URI QR tidak valid", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        ) { Text("Pasangkan", fontSize = 12.sp) }
+                        OutlinedButton(
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                TepiDesktopBridge.unpair(ctx)
+                                desktopEnabled = false; desktopHost = ""; desktopCode = ""
+                            }
+                        ) { Text("Putuskan", fontSize = 12.sp) }
+                    }
+                    if (desktopCode.isNotBlank()) {
+                        Text("Terhubung: $desktopHost • Kode: ${desktopCode.take(4)}••••", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    }
+                }
             }
-            RowDivider()
+        }
+
+        GroupLabel("Notifikasi, OTP & Terjemahan")
+        Group {
             RowItem(null, "Notifikasi & Panggilan", "Pratinjau pesan, timer/alarm, dan panggilan") {
                 HSwitch(showNotif) { showNotif = it; prefs.tepiShowNotifications = it; pushConfig() }
             }
             RowDivider()
-            RowItem(null, "Cerminkan Modul ROBIT", "Charging, suhu, langkah, konektivitas & cuaca") {
+            RowItem(null, "Deteksi OTP Otomatis", "Tombol Salin Kode (disembunyikan di layar kunci)") {
+                HSwitch(showOtp) { showOtp = it; prefs.tepiShowOtp = it; pushConfig() }
+            }
+            RowDivider()
+            RowItem(null, "Cerminkan Modul ROBIT", "Charging, suhu, konektivitas & cuaca") {
                 HSwitch(showSys) { showSys = it; prefs.tepiShowSystemEvents = it; pushConfig() }
             }
             RowDivider()
@@ -588,66 +618,86 @@ fun TepiSettingsPage(
                 HSwitch(showEyes) { showEyes = it; prefs.tepiShowIdleEyes = it; pushConfig() }
             }
             RowDivider()
-            RowItem(null, "Quick Translate (Ringan)", "Tombol aksi cepat untuk menerjemahkan teks clipboard") {
+            RowItem(null, "Terjemahan Cepat", "Varian aktif: ${TepiTranslator.label}") {
                 HSwitch(quickTranslate) { quickTranslate = it; prefs.tepiQuickTranslate = it; pushConfig() }
             }
             RowDivider()
             RowItem(null, "Proteksi Aplikasi Bank", "Jeda aksesibilitas otomatis saat aplikasi bank dibuka") {
                 HSwitch(bankProtect) { bankProtect = it; prefs.tepiBankProtect = it; pushConfig() }
             }
+        }
+
+        GroupLabel("Kalibrasi Posisi & Ukuran")
+        Group {
+            CalibrationSliderRow("Offset X", "${offsetX.roundToInt()} dp", offsetX, -60f..60f) { offsetX = it; prefs.tepiOffsetX = it; pushConfig() }
             RowDivider()
-            RowItem(null, "Sembunyikan saat Lanskap", "Menghindari gangguan saat menonton video atau game") {
-                HSwitch(hideLandscape) { hideLandscape = it; prefs.tepiHideLandscape = it; pushConfig() }
+            CalibrationSliderRow("Offset Y (dari atas)", "${offsetY.roundToInt()} dp", offsetY, 0f..48f) { offsetY = it; prefs.tepiOffsetY = it; pushConfig() }
+            RowDivider()
+            CalibrationSliderRow("Lebar Idle", "${idleW.roundToInt()} dp", idleW, 44f..140f) { idleW = it; prefs.tepiIdleWidth = it; pushConfig() }
+            RowDivider()
+            CalibrationSliderRow("Tinggi Idle", "${idleH.roundToInt()} dp", idleH, 18f..42f) { idleH = it; prefs.tepiIdleHeight = it; pushConfig() }
+            RowDivider()
+            CalibrationSliderRow("Lebar Kompak", "${compactW.roundToInt()} dp", compactW, 130f..280f) { compactW = it; prefs.tepiCompactWidth = it; pushConfig() }
+            RowDivider()
+            CalibrationSliderRow("Lebar Ekspansi", "${expandedW.roundToInt()} dp", expandedW, 260f..380f) { expandedW = it; prefs.tepiExpandedWidth = it; pushConfig() }
+            RowDivider()
+            CalibrationSliderRow("Radius Sudut", "${cornerR.roundToInt()} dp", cornerR, 12f..40f) { cornerR = it; prefs.tepiCornerRadius = it; pushConfig() }
+            RowDivider()
+            CalibrationSliderRow("Opasitas Kapsul", "${(opacity * 100).roundToInt()}%", opacity, 0.65f..1f) { opacity = it; prefs.tepiOpacity = it; pushConfig() }
+            RowDivider()
+            Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        prefs.resetTepiCalibration()
+                        offsetX = prefs.tepiOffsetX; offsetY = prefs.tepiOffsetY
+                        idleW = prefs.tepiIdleWidth; idleH = prefs.tepiIdleHeight
+                        compactW = prefs.tepiCompactWidth; expandedW = prefs.tepiExpandedWidth
+                        cornerR = prefs.tepiCornerRadius; opacity = prefs.tepiOpacity
+                        Haptics.confirm(view); pushConfig()
+                    }
+                ) { Text("Reset Default (Redmi Note 13 Pro 4G)") }
             }
         }
 
-        GroupLabel("Uji Coba Cepat")
+        GroupLabel("Izin & Uji Coba")
         Group {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            RowItem(
+                if (overlayOk) R.drawable.ic_check_circle else R.drawable.ic_error,
+                "Display over other apps",
+                if (overlayOk) "Diizinkan" else "Belum diizinkan",
+                onClick = { TepiAccessibilityService.openOverlaySettings(ctx) }
+            )
+            RowDivider()
+            RowItem(
+                if (accessOk) R.drawable.ic_check_circle else R.drawable.ic_error,
+                "Accessibility Service",
+                if (accessOk) "Terhubung" else "Opsional (Android 13–16: Izinkan setelan terbatas)",
+                onClick = { TepiAccessibilityService.openSettings(ctx) }
+            )
+            RowDivider()
+            RowItem(
+                if (notifAccessOk) R.drawable.ic_check_circle else R.drawable.ic_error,
+                "Notification Access",
+                if (notifAccessOk) "Terhubung" else "Belum aktif",
+                onClick = {
+                    try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Throwable) { }
+                }
+            )
+            RowDivider()
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0E7490)),
-                    onClick = {
-                        Haptics.tick(view)
-                        RobitAssistantHook.showReply("ROBIT Asisten", "Halo! Kapsul Tepi siap menerima perintah.")
-                    }
-                ) {
-                    Text("Uji Hook Asisten ROBIT")
-                }
+                    onClick = { RobitAssistantHook.showReply("ROBIT Asisten", "Halo! Kapsul Tepi v2.6.1 siap dipakai.") }
+                ) { Text("Uji Hook Asisten ROBIT") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            Haptics.tick(view)
-                            TepiStateHub.updateMedia(
-                                TepiMediaState(
-                                    title = "ROBIT Sample Beat",
-                                    artist = "Dynamic Audio",
-                                    durationMs = 180_000L,
-                                    positionMs = 64_000L,
-                                    playing = true,
-                                )
-                            )
-                        }
-                    ) { Text("Uji Media", fontSize = 12.sp) }
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            Haptics.tick(view)
-                            TepiStateHub.postAlert(
-                                TepiAlertState(
-                                    key = "test_notif",
-                                    pkg = ctx.packageName,
-                                    appLabel = "ROBIT",
-                                    title = "Notifikasi Contoh",
-                                    text = "Geser untuk ganti kartu, tahan untuk menu cepat.",
-                                )
-                            )
-                        }
-                    ) { Text("Uji Notif", fontSize = 12.sp) }
+                    OutlinedButton(modifier = Modifier.weight(1f), onClick = {
+                        TepiStateHub.updateMedia(TepiMediaState(title = "ROBIT Sample Beat", artist = "Dynamic Audio", durationMs = 180_000L, positionMs = 64_000L, playing = true))
+                    }) { Text("Uji Media", fontSize = 12.sp) }
+                    OutlinedButton(modifier = Modifier.weight(1f), onClick = {
+                        TepiStateHub.postAlert(TepiAlertState(key = "test_otp", pkg = ctx.packageName, appLabel = "Bank Demo", title = "Verifikasi Login", text = "Kode OTP kamu adalah 482913. Jangan bagikan.", otpCode = "482913"))
+                    }) { Text("Uji OTP", fontSize = 12.sp) }
                 }
             }
         }

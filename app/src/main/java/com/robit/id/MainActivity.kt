@@ -93,7 +93,10 @@ import com.robit.id.ui.ConnectivityPage
 import com.robit.id.ui.RobitDialog
 import com.robit.id.ui.PinnedPage
 import com.robit.id.ui.CallsPage
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.collectAsState
 import com.robit.id.update.UpdateChecker
+import com.robit.id.update.UpdateDownloadState
 import com.robit.id.ui.MatchPage
 import com.robit.id.ui.WeatherPage
 import com.robit.id.ui.Checks
@@ -355,25 +358,56 @@ fun App() {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
     }
     val pendingUpdate = update
-    if (pendingUpdate != null && setupMode == null && dismissedUpdate != pendingUpdate.version) {
+    val dlState by UpdateChecker.downloadState.collectAsState()
+    if (pendingUpdate != null && setupMode == null && (dismissedUpdate != pendingUpdate.version || dlState is UpdateDownloadState.Downloading || dlState is UpdateDownloadState.Ready)) {
         val later: () -> Unit = {
             prefs.updateDismissed = pendingUpdate.version
             dismissedUpdate = pendingUpdate.version
+            if (dlState is UpdateDownloadState.Error) UpdateChecker.resetDownloadState()
+        }
+        val activeDl = dlState
+        val dialogTitle = when (activeDl) {
+            is UpdateDownloadState.Downloading -> "Mengunduh v${activeDl.version}"
+            is UpdateDownloadState.Ready -> "Siap dipasang"
+            is UpdateDownloadState.Error -> "Gagal mengunduh"
+            else -> "Update tersedia"
+        }
+        val dialogMsg = when (activeDl) {
+            is UpdateDownloadState.Downloading -> if (activeDl.progress >= 0) "Mengunduh pembaruan langsung di aplikasi (${activeDl.progress}%)..." else "Mengunduh pembaruan langsung di aplikasi..."
+            is UpdateDownloadState.Ready -> "ROBIT v${activeDl.version} selesai diunduh. Ketuk Instal untuk memasang."
+            is UpdateDownloadState.Error -> activeDl.message
+            else -> "ROBIT v${pendingUpdate.version} tersedia (versi saat ini v${UpdateChecker.currentVersion(ctx)}). Unduh & instal langsung di aplikasi."
+        }
+        val confirmLabel = when (activeDl) {
+            is UpdateDownloadState.Downloading -> null
+            is UpdateDownloadState.Ready -> "Instal"
+            is UpdateDownloadState.Error -> "Coba lagi"
+            else -> "Update"
         }
         RobitDialog(
-            title = "Update available",
-            message = "ROBIT v${pendingUpdate.version} is available. You have v${UpdateChecker.currentVersion(ctx)}.",
-            cancelText = "Later",
-            confirmText = "Download",
+            title = dialogTitle,
+            message = dialogMsg,
+            cancelText = if (activeDl is UpdateDownloadState.Downloading) "Sembunyikan" else "Nanti",
+            confirmText = confirmLabel,
             onCancel = later,
             onConfirm = {
-                later()
-                try {
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(pendingUpdate.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (e: Throwable) {
-                    CrashLog.append(ctx, "update.open", e)
+                when (activeDl) {
+                    is UpdateDownloadState.Ready -> UpdateChecker.installApk(ctx, activeDl.file)
+                    else -> UpdateChecker.startDownloadAndInstall(ctx, pendingUpdate)
                 }
-            }
+            },
+            body = if (activeDl is UpdateDownloadState.Downloading) {
+                {
+                    if (activeDl.progress >= 0) {
+                        LinearProgressIndicator(
+                            progress = { activeDl.progress / 100f },
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                        )
+                    } else {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    }
+                }
+            } else null
         )
     }
     DialogLayer()

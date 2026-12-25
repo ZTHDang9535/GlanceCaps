@@ -47,6 +47,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -77,7 +78,10 @@ import com.robit.id.island.IslandSupport
 import com.robit.id.island.LiveUpdates
 import com.robit.id.island.WallpaperStore
 import com.robit.id.update.CheckResult
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.collectAsState
 import com.robit.id.update.UpdateChecker
+import com.robit.id.update.UpdateDownloadState
 
 data class Checks(
     val notifications: Boolean,
@@ -521,63 +525,86 @@ private fun UpdatesPage(prefs: ModulePrefs, onChanged: () -> Unit, onBack: () ->
     var found by remember { mutableStateOf(UpdateChecker.available(ctx, prefs)) }
     var checking by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    val status = when {
-        checking -> "Checking..."
-        message != null -> message
-        found != null -> "A new version is available"
-        else -> null
+    val dlState by UpdateChecker.downloadState.collectAsState()
+
+    val status = when (val s = dlState) {
+        is UpdateDownloadState.Downloading -> if (s.progress >= 0) "Mengunduh... ${s.progress}%" else "Mengunduh..."
+        is UpdateDownloadState.Ready -> "Siap dipasang (v${s.version})"
+        is UpdateDownloadState.Error -> s.message
+        else -> when {
+            checking -> "Memeriksa pembaruan..."
+            message != null -> message
+            found != null -> "Versi terbaru tersedia di GitHub"
+            else -> null
+        }
     }
-    ScreenFrame(title = "Updates", spacing = 14.dp, onBack = onBack) {
+    val actionLabel = when (dlState) {
+        is UpdateDownloadState.Downloading -> "Mengunduh..."
+        is UpdateDownloadState.Ready -> "Instal"
+        is UpdateDownloadState.Error -> if (found != null) "Coba lagi" else "Periksa"
+        else -> if (found != null) "Update" else "Periksa"
+    }
+    ScreenFrame(title = "Pembaruan", spacing = 14.dp, onBack = onBack) {
         PreviewStage(wallpaper) { UpdatePreview(found?.version ?: current) }
         Group {
             ToggleRow(
-                "Check for updates", "Looks for new versions on GitHub",
+                "Periksa pembaruan", "Cek versi terbaru otomatis dari GitHub",
                 { prefs.updateCheck }, { prefs.updateCheck = it },
                 { enabled = prefs.updateCheck; found = UpdateChecker.available(ctx, prefs); onChanged() }
             )
             RowDivider()
             ToggleRow(
-                "Show on island", "Announce new versions on the island",
+                "Notifikasi di island", "Tampilkan pemberitahuan saat update tersedia",
                 { prefs.updateIsland }, { prefs.updateIsland = it },
-                lockedReason = if (enabled) null else "Turn on update checks first"
+                lockedReason = if (enabled) null else "Aktifkan pemeriksaan pembaruan dulu"
             )
         }
         Group {
-            RowItem(icon = null, title = "Installed version", subtitle = "v$current")
+            RowItem(icon = null, title = "Versi terpasang", subtitle = "v$current (${com.robit.id.BuildConfig.FLAVOR.uppercase()})")
             if (enabled) {
                 RowDivider()
                 RowItem(
                     icon = null,
-                    title = found?.let { "v" + it.version } ?: "Check now",
+                    title = found?.let { "Versi baru: v" + it.version } ?: "Periksa sekarang",
                     subtitle = status,
                     onClick = {
                         Haptics.tick(view)
                         val f = found
-                        if (f != null) {
-                            try {
-                                ctx.startActivity(
-                                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(f.url))
-                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            } catch (e: Throwable) {
-                                CrashLog.append(ctx, "update.open", e)
-                            }
-                        } else if (!checking) {
-                            checking = true
-                            message = null
-                            UpdateChecker.refresh(ctx, prefs, force = true) { r ->
-                                checking = false
-                                found = UpdateChecker.available(ctx, prefs)
-                                message = when (r) {
-                                    CheckResult.NEW -> "A new version is available"
-                                    CheckResult.LATEST -> "You're up to date"
-                                    CheckResult.FAILED -> "Couldn't check right now"
+                        val s = dlState
+                        when {
+                            s is UpdateDownloadState.Ready -> UpdateChecker.installApk(ctx, s.file)
+                            s is UpdateDownloadState.Downloading -> Unit
+                            f != null -> UpdateChecker.startDownloadAndInstall(ctx, f)
+                            !checking -> {
+                                checking = true
+                                message = null
+                                UpdateChecker.refresh(ctx, prefs, force = true) { r ->
+                                    checking = false
+                                    found = UpdateChecker.available(ctx, prefs)
+                                    message = when (r) {
+                                        CheckResult.NEW -> "Versi terbaru tersedia di GitHub"
+                                        CheckResult.LATEST -> "Sudah menggunakan versi terbaru"
+                                        CheckResult.FAILED -> "Gagal memeriksa pembaruan"
+                                    }
                                 }
                             }
                         }
                     }
                 ) {
-                    Text(if (found != null) "Download" else "Check", color = MaterialTheme.colorScheme.primary)
+                    Text(actionLabel, color = MaterialTheme.colorScheme.primary)
+                }
+                val activeDl = dlState
+                if (activeDl is UpdateDownloadState.Downloading) {
+                    if (activeDl.progress >= 0) {
+                        LinearProgressIndicator(
+                            progress = { activeDl.progress / 100f },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
+                        )
+                    } else {
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
+                        )
+                    }
                 }
             }
         }
@@ -626,6 +653,23 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
         else -> "Auto"
     }
 
+    var query by rememberSaveable { mutableStateOf("") }
+    val q = query.trim().lowercase()
+    fun matches(vararg terms: String): Boolean = q.isEmpty() || terms.any { it.lowercase().contains(q) }
+
+    val tepiSummary = if (prefs.tepiActive()) {
+        val mat = when (prefs.tepiMaterial) {
+            "liquid" -> "Liquid Glass"
+            "frost" -> "Frosted Glass"
+            else -> "Solid Black"
+        }
+        "Aktif • $mat"
+    } else "Nonaktif"
+
+    val diagSummary = if (statusOk && (!prefs.tepiActive() || com.robit.id.overlay.tepi.TepiController.isRunning())) {
+        "Semua normal"
+    } else "Periksa izin & status"
+
     AnimatedContent(
         targetState = sub,
         transitionSpec = {
@@ -639,58 +683,111 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
             "status" -> StatusPage(checks) { sub = "" }
             "appearance" -> AppearancePage(prefs) { sub = "" }
             "island" -> IslandPage(prefs, onModeChanged) { sub = "" }
-            "tepi" -> TepiSettingsPage(prefs, onModeChanged) { sub = "" }
+            "tepi" -> TepiSettingsPage(
+                prefs = prefs,
+                onChanged = onModeChanged,
+                onOpenDiagnostics = { sub = "tepi_check" },
+                onOpenTour = { sub = "tepi_tour" },
+                onBack = { sub = "" }
+            )
+            "tepi_check" -> TepiDiagnosticsPage(prefs) { sub = "" }
+            "tepi_tour" -> TepiTourScreen(prefs) { sub = "" }
             "updates" -> UpdatesPage(prefs, onModeChanged) { sub = "" }
             "customize" -> CustomizePage(checks, prefs, onIconChanged) { sub = "" }
             "dev" -> DevScreen(prefs, onDisable = { devOn = false; sub = "" }) { sub = "" }
             else -> ScreenFrame(title = "Settings", spacing = 14.dp) {
-                Group {
-                    CategoryRow(
-                        R.drawable.ic_check_circle, Color(0xFF34C759), "Status",
-                        if (statusOk) "All good" else "Needs attention"
-                    ) { sub = "status" }
-                }
-                Group {
-                    CategoryRow(R.drawable.ic_tune, Color(0xFF3482FF), "Appearance", themeLabel) { sub = "appearance" }
-                    CategoryRow(R.drawable.ic_bolt, Color(0xFFFF9500), "Island style", islandLabel) { sub = "island" }
-                    CategoryRow(
-                        R.drawable.ic_pin, Color(0xFF06B6D4), "ROBIT Island Style (Tepi)",
-                        if (prefs.tepiActive()) "Aktif" else "Nonaktif"
-                    ) { sub = "tepi" }
-                    CategoryRow(R.drawable.ic_wallpaper, Color(0xFFAF52DE), "Customization", null) { sub = "customize" }
-                    CategoryRow(
-                        R.drawable.ic_download, Color(0xFF30B0C7), "Updates",
-                        UpdateChecker.available(ctx, prefs)?.let { "v" + it.version }
-                    ) { sub = "updates" }
-                }
-                Group {
-                    CategoryRow(R.drawable.ic_grid_view, Color(0xFF5856D6), "Setup guide", null) {
-                        SetupState.mode = SetupMode.FULL
-                    }
-                    CategoryRow(
-                        R.drawable.ic_help, Color(0xFF8E8E93), "Crash log",
-                        if (logText != null) "Entries" else null
-                    ) {
-                        if (devOn) {
-                            logText = CrashLog.read(ctx)
-                            if (logText != null) showLog = true
-                        } else {
-                            val now = SystemClock.elapsedRealtime()
-                            taps = if (now - tapStamp > 1500L) 1 else taps + 1
-                            tapStamp = now
-                            if (taps >= 10) {
-                                prefs.devMode = true
-                                devOn = true
-                                taps = 0
-                                Haptics.confirm(view)
-                                Toast.makeText(ctx, tr("Developer options unlocked"), Toast.LENGTH_SHORT).show()
-                            } else if (taps >= 5) {
-                                Toast.makeText(ctx, tr("${10 - taps} more taps to unlock developer options"), Toast.LENGTH_SHORT).show()
-                            }
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text("Cari pengaturan...") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (matches("status", "periksa", "diagnostik", "izin", "robit", "restricted", "baterai")) {
+                    GroupLabel("Status & Diagnostik")
+                    Group {
+                        if (matches("status", "izin", "sistem")) {
+                            CategoryRow(
+                                R.drawable.ic_check_circle, Color(0xFF34C759), "Status",
+                                if (statusOk) "All good" else "Needs attention"
+                            ) { sub = "status" }
+                        }
+                        if (matches("periksa", "diagnostik", "tepi", "robit", "restricted", "baterai")) {
+                            CategoryRow(
+                                R.drawable.ic_help, Color(0xFF0EA5E9), "Periksa ROBIT",
+                                diagSummary
+                            ) { sub = "tepi_check" }
                         }
                     }
-                    if (devOn) {
-                        CategoryRow(R.drawable.ic_tune, Color(0xFF636366), "Developer options", null) { sub = "dev" }
+                }
+                if (matches("appearance", "tampilan", "tema", "dark", "light", "island", "tepi", "kaca", "liquid", "frost", "lirik", "rak", "shelf", "customize", "updates", "update", "terjemah")) {
+                    GroupLabel("Tampilan & Island")
+                    Group {
+                        if (matches("appearance", "tampilan", "tema", "dark", "light", "bahasa")) {
+                            CategoryRow(R.drawable.ic_tune, Color(0xFF3482FF), "Appearance", themeLabel) { sub = "appearance" }
+                        }
+                        if (matches("island", "hyper", "live", "mode", "hybrid")) {
+                            CategoryRow(R.drawable.ic_bolt, Color(0xFFFF9500), "Island style", islandLabel) { sub = "island" }
+                        }
+                        if (matches("tepi", "kapsul", "kaca", "liquid", "frost", "solid", "lirik", "rak", "shelf", "otp", "desktop", "terjemah")) {
+                            CategoryRow(
+                                R.drawable.ic_pin, Color(0xFF06B6D4), "ROBIT Island Style (Tepi)",
+                                tepiSummary
+                            ) { sub = "tepi" }
+                        }
+                        if (matches("customize", "ikon", "kustom")) {
+                            CategoryRow(R.drawable.ic_wallpaper, Color(0xFFAF52DE), "Customization", "Ikon & gaya") { sub = "customize" }
+                        }
+                        if (matches("updates", "update", "versi", "pembaruan")) {
+                            CategoryRow(
+                                R.drawable.ic_download, Color(0xFF30B0C7), "Updates",
+                                UpdateChecker.available(ctx, prefs)?.let { "Tersedia v" + it.version } ?: "Versi terbaru"
+                            ) { sub = "updates" }
+                        }
+                    }
+                }
+                if (matches("setup", "panduan", "tur", "tour", "gestur", "latihan", "crash", "log", "developer", "dev")) {
+                    GroupLabel("Panduan & Lainnya")
+                    Group {
+                        if (matches("tur", "tour", "gestur", "latihan", "onboarding")) {
+                            CategoryRow(
+                                R.drawable.ic_rocket, Color(0xFF6366F1), "Tur 6 Halaman & Gestur",
+                                if (prefs.tepiTourDone) "Selesai" else "Belum dicoba"
+                            ) { sub = "tepi_tour" }
+                        }
+                        if (matches("setup", "panduan", "guide")) {
+                            CategoryRow(R.drawable.ic_grid_view, Color(0xFF5856D6), "Setup guide", "Konfigurasi awal") {
+                                SetupState.mode = SetupMode.FULL
+                            }
+                        }
+                        if (matches("crash", "log", "developer")) {
+                            CategoryRow(
+                                R.drawable.ic_help, Color(0xFF8E8E93), "Crash log",
+                                if (logText != null) "Ada catatan" else "Kosong"
+                            ) {
+                                if (devOn) {
+                                    logText = CrashLog.read(ctx)
+                                    if (logText != null) showLog = true
+                                } else {
+                                    val now = SystemClock.elapsedRealtime()
+                                    taps = if (now - tapStamp > 1500L) 1 else taps + 1
+                                    tapStamp = now
+                                    if (taps >= 10) {
+                                        prefs.devMode = true
+                                        devOn = true
+                                        taps = 0
+                                        Haptics.confirm(view)
+                                        Toast.makeText(ctx, tr("Developer options unlocked"), Toast.LENGTH_SHORT).show()
+                                    } else if (taps >= 5) {
+                                        Toast.makeText(ctx, tr("${10 - taps} more taps to unlock developer options"), Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
+                        }
+                        if (devOn && matches("developer", "dev", "pengembang")) {
+                            CategoryRow(R.drawable.ic_tune, Color(0xFF636366), "Developer options", "Aktif") { sub = "dev" }
+                        }
                     }
                 }
             }

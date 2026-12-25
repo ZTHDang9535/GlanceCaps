@@ -12,8 +12,8 @@ android {
         applicationId = "com.robit.id"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.1.2"
+        versionCode = 5
+        versionName = "1.2.0"
     }
 
     signingConfigs {
@@ -23,6 +23,18 @@ android {
             storePassword = "robitapp"
             keyAlias = "robit"
             keyPassword = "robitapp"
+        }
+    }
+
+    flavorDimensions += "tier"
+    productFlavors {
+        create("lite") {
+            dimension = "tier"
+            isDefault = true
+        }
+        create("full") {
+            dimension = "tier"
+            ndk { abiFilters += listOf("arm64-v8a") }
         }
     }
 
@@ -40,7 +52,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 dependencies {
@@ -56,4 +71,7 @@ dependencies {
     implementation("androidx.compose.animation:animation")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.health.connect:connect-client:1.1.0-alpha07")
+    // Full flavor adds on-device translation (arm64-v8a only, keeps Lite APK lightweight)
+    "fullImplementation"("com.google.mlkit:translate:17.0.3")
+    "fullImplementation"("com.google.mlkit:language-id:17.0.6")
 }

@@ -79,6 +79,7 @@ class IslandListenerService : NotificationListenerService() {
         try {
             val list = activeNotifications
             IslandWatcher.scan(list, packageName)
+            TepiStateHub.updateNotificationCount(list?.count { it.packageName != packageName && !it.isOngoing } ?: 0)
             watchMedia()
             list?.forEach { handleCall(it) }
             PinnedController.refresh(this)
@@ -92,6 +93,9 @@ class IslandListenerService : NotificationListenerService() {
         val changed = IslandWatcher.posted(sbn, packageName)
         handleCall(sbn)
         forwardToTepi(sbn)
+        try {
+            TepiStateHub.updateNotificationCount(activeNotifications?.count { it.packageName != packageName && !it.isOngoing } ?: 0)
+        } catch (_: Throwable) { }
         if (changed) PinnedController.refreshSoon(this, 0L)
     }
 
@@ -99,6 +103,9 @@ class IslandListenerService : NotificationListenerService() {
         val changed = IslandWatcher.removed(sbn)
         CallTracker.end(this, sbn.key)
         TepiStateHub.clearAlert(sbn.key)
+        try {
+            TepiStateHub.updateNotificationCount(activeNotifications?.count { it.packageName != packageName && !it.isOngoing } ?: 0)
+        } catch (_: Throwable) { }
         if (changed) PinnedController.refreshSoon(this, 500L)
     }
 
@@ -107,6 +114,7 @@ class IslandListenerService : NotificationListenerService() {
         IslandWatcher.clear()
         CallTracker.end(this)
         TepiStateHub.clearAlert()
+        TepiStateHub.updateNotificationCount(0)
         PinnedController.refreshSoon(this, 0L)
     }
 
@@ -122,7 +130,10 @@ class IslandListenerService : NotificationListenerService() {
             val isTimer = cat == Notification.CATEGORY_ALARM || cat == Notification.CATEGORY_STOPWATCH
             val isMsg = cat == Notification.CATEGORY_MESSAGE || cat == Notification.CATEGORY_EMAIL || cat == Notification.CATEGORY_SOCIAL
             if (sbn.isOngoing && !isCall && !isTimer) return
-            if (!isCall && !isTimer && !isMsg && n.priority < Notification.PRIORITY_DEFAULT) return
+            if (!isCall && !isTimer && !isMsg) {
+                @Suppress("DEPRECATION")
+                if (n.priority < Notification.PRIORITY_DEFAULT) return
+            }
 
             val extras = n.extras ?: return
             val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
@@ -133,6 +144,7 @@ class IslandListenerService : NotificationListenerService() {
             } catch (_: Throwable) {
                 sbn.packageName
             }
+            val otp = if (p.tepiShowOtp) com.robit.id.overlay.tepi.TepiOtpDetector.find("$title $text") else null
             TepiStateHub.postAlert(
                 TepiAlertState(
                     key = sbn.key,
@@ -140,12 +152,18 @@ class IslandListenerService : NotificationListenerService() {
                     appLabel = appLabel,
                     title = title,
                     text = text,
+                    otpCode = otp,
                     isCall = isCall,
                     isTimer = isTimer,
                     contentIntent = n.contentIntent,
                     postedAt = sbn.postTime,
                 )
             )
+            if (p.tepiDesktopEnabled) {
+                com.robit.id.overlay.tepi.TepiDesktopBridge.forwardEvent(
+                    this, if (otp != null) "otp" else "notif", "$appLabel • $title", text, otp
+                )
+            }
         } catch (e: Throwable) {
             CrashLog.append(this, "tepi.notif", e)
         }
