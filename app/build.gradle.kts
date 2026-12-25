@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.robit.id"
-    compileSdk = 35
+    compileSdk = 36
 
     val autoVersionCode = providers.gradleProperty("robitVersionCode").orNull?.toIntOrNull() ?: 4
     val autoVersionName = providers.gradleProperty("robitVersionName").orNull ?: "1.0.4"
@@ -62,6 +62,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":tepi"))
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")

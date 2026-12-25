@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="section_look">Appearance</string>
+
+    <string name="idle_shape">Idle shape</string>
+    <string name="idle_pill">Pill</string>
+    <string name="idle_ring">Battery ring</string>
+    <string name="idle_hide">Hidden</string>
+    <string name="idle_eyes">Tepi\'s eyes</string>
+    <string name="idle_eyes_sub">Two eyes beside the camera that blink now and then</string>
+    <string name="look_island">Island</string>
+    <string name="theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_auto">System</string>
+    <string name="material">Material</string>
+    <string name="material_solid">Solid</string>
+    <string name="material_liquid">Liquid glass</string>
+    <string name="material_frost">Frosted glass</string>
+    <string name="opacity">Opacity</string>
+    <string name="island_color">Island colour</string>
+    <string name="island_color_auto">Follow theme</string>
+    <string name="custom_color">Choose your own</string>
+    <string name="pick_hue">Colour</string>
+    <string name="pick_sat">Saturation</string>
+    <string name="pick_light">Brightness</string>
+    <string name="pick_done">Use</string>
+    <string name="opacity_note">Shows most on the lyric line. The open panel stays solid enough to read</string>
+    <string name="accent">Accent colour</string>
+    <string name="accent_mono">Monochrome</string>
+    <string name="accent_cover">From the song cover</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_pink">Pink</string>
+    <string name="outline">Hairline edge</string>
+    <string name="outline_sub">Keeps a dark island visible on dark screens</string>
+    <string name="look_panel">Open panel</string>
+    <string name="panel_style">Panel shape</string>
+    <string name="panel_attached">Attached</string>
+    <string name="panel_floating">Floating</string>
+    <string name="panel_width">Panel width</string>
+    <string name="panel_radius">Corner rounding</string>
+    <string name="close_after">Closes by itself after</string>
+    <string name="t_sec_n">%1$d seconds</string>
+    <string name="look_reset">Restore defaults</string>
+    <string name="look_reset_done">Appearance restored</string>
+
+    <string name="anchor">Position</string>
+    <string name="anchor_camera">Follow the camera</string>
+    <string name="anchor_center">Screen centre</string>
+    <string name="calibrate">Camera alignment</string>
+    <string name="calibrate_sub">Line the island up with your camera</string>
+    <string name="calibrate_note">Move the sliders until the circle sits exactly around the camera. The red box is where Android says the camera is</string>
+    <string name="calibrate_none">This screen has no camera on its top edge, so the island sits at the top centre and only moves up or down</string>
+    <string name="cal_x">Left and right</string>
+    <string name="cal_y">Up and down</string>
+    <string name="cal_size">Lens size</string>
+    <string name="cal_reset">Reset alignment</string>
+    <string name="hide_landscape">Hide in landscape</string>
+    <string name="hide_landscape_sub">Applies to phones and tablets. Incoming calls and agent requests still show</string>
+    <string name="hide_fullscreen">Hide in fullscreen apps</string>
+    <string name="hide_fullscreen_sub">The island disappears completely during videos and games. Incoming calls and agent requests still show</string>
+    <string name="hide_fullscreen_locked">Needs Display over other apps to recognise fullscreen</string>
+
+    <string name="motion">Motion</string>
+    <string name="motion_spring">Springy</string>
+    <string name="motion_smooth">Smooth</string>
+    <string name="motion_min">Minimal</string>
+    <string name="motion_note">If animations are off in Android\'s developer or accessibility settings, the island moves instantly</string>
+
+    <string name="language">Language</string>
+    <string name="language_sub">English or Indonesian, for Tepi only</string>
+    <string name="backup">Settings backup</string>
+    <string name="export_prefs">Export settings</string>
+    <string name="export_prefs_sub">Saved as a file. Accounts, tokens, and the laptop link are not included</string>
+    <string name="import_prefs">Import settings</string>
+    <string name="import_prefs_sub">Only Tepi settings are read from the file</string>
+    <string name="export_done">Settings exported</string>
+    <string name="import_done">Settings imported</string>
+    <string name="import_bad">That file is not a Tepi settings file</string>
+
+    <string name="whats_new">What\'s new</string>
+    <string name="whats_new_sub">Summary of Tepi %1$s</string>
+    <string name="feedback">Send feedback</string>
+    <string name="feedback_sub">A feature idea or a problem, straight to Tepi\'s maker</string>
+    <string name="fb_idea">Idea</string>
+    <string name="fb_problem">Problem</string>
+    <string name="fb_other">Other</string>
+    <string name="fb_text_hint">The idea, or what went wrong and when</string>
+    <string name="fb_contact_hint">Email or Instagram</string>
+    <string name="fb_system">Include Tepi version and phone model</string>
+    <string name="fb_send">Send</string>
+    <string name="fb_sent">Sent. Thank you</string>
+    <string name="fb_failed">Not sent. Check the connection, then try again</string>
+    <string name="fb_rejected">Not sent. The form answered with error %1$d</string>
+    <string name="maker">Maker</string>
+    <string name="maker_role">Makes and maintains Tepi</string>
+
+    <string name="update_channel">Tepi updates</string>
+    <string name="otp_code">Code %1$s</string>
+    <string name="otp_island">Verification codes in the island</string>
+    <string name="otp_island_sub">Codes from SMS, email, and banking apps appear with a Copy button. Never shown while the phone is locked</string>
+    <string name="remind_channel">Timers and reminders while the screen is off</string>
+    <string name="update_tap">Tap to download the new APK</string>
+    <string name="update_notify">Tell me about new versions</string>
+    <string name="update_notify_sub">Checks GitHub once a day, shows it in the island and the notification shade</string>
+    <string name="update_check">Check for updates</string>
+    <string-array name="whats_new">
+        <item>The island shows on phones, tablets, and foldables, in portrait and landscape</item>
+        <item>Lyrics on the lock screen fill the free space in large text, and move into the island when notifications fill the screen</item>
+        <item>Nine tabs with a row of icons. You set their order</item>
+        <item>The Shelf shows files on their way to and from the laptop, with progress, cancel, and retry</item>
+        <item>Controls tab with volume, torch, ringer, screenshot, QR scanner, and screen lock</item>
+        <item>Lyric lines change in place, so the island no longer wobbles</item>
+        <item>The panel follows your finger as you pull. Glass is lighter to draw on Android 13 and up</item>
+        <item>Download and navigation cards use the buttons of their app</item>
+        <item>Settings are grouped and can be searched. Each row says what it is set to</item>
+        <item>A six page tour, and gesture practice on the real island</item>
+        <item>Check Tepi says why the island is hidden and which permission is missing</item>
+        <item>Tepi reconnects by itself after the system stops it. Timers and reminders still notify you</item>
+        <item>The lock screen shows no agent commands, file names, or reminder text</item>
+    </string-array>
+</resources>

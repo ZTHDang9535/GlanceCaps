@@ -11,3 +11,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ROBIT"
 include(":app")
+include(":tepi")

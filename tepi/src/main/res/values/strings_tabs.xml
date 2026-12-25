@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_quick">Quick controls</string>
+    <string name="tab_agents">Agents on the laptop</string>
+    <string name="perm_notify">Notifications</string>
+    <string name="perm_notify_sub">Timers, prayer times, and reminders appear even after Android stops Tepi</string>
+    <string name="practice">Gesture practice</string>
+    <string name="find">Search settings</string>
+    <string name="retry">Try again</string>
+    <string name="open_app">Open %1$s</string>
+    <string name="tab_now">Now</string>
+    <string name="tab_call">Call</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_message">Message</string>
+    <string name="tab_quick_short">Controls</string>
+    <string name="tab_agents_short">Agents</string>
+    <string name="t_repeat">Repeat</string>
+    <string name="volume">Volume</string>
+    <string name="k_torch">Flashlight</string>
+    <string name="k_torch_on">Light on</string>
+    <string name="k_awake">Stay awake</string>
+    <string name="k_awake_on">Staying on</string>
+    <string name="k_shot">Screenshot</string>
+    <string name="k_lock">Lock</string>
+    <string name="k_camera">Camera</string>
+    <string name="k_net">Internet</string>
+    <string name="laptop_here">Laptop connected</string>
+    <string name="laptop_away">Laptop out of reach</string>
+    <string name="shelf_kind_text">Text</string>
+    <string name="shelf_kind_file">File</string>
+    <string name="shelf_from_laptop">From the laptop</string>
+    <string name="shelf_to_laptop">To the laptop</string>
+    <string name="shelf_none">The shelf is empty. Files to and from the laptop show up here.</string>
+    <string name="shelf_none_alone">The shelf is empty. Link a laptop to exchange files, or share a file to Tepi.</string>
+    <string name="shelf_send">Send files</string>
+    <string name="shelf_link">Link laptop</string>
+    <string name="shelf_open">Open Shelf</string>
+    <string name="shelf_gone">The file is no longer on this phone</string>
+    <string name="qr_read">QR code content</string>
+    <string name="move_amount">%1$s of %2$s</string>
+    <string name="move_queued">Queued · %1$s</string>
+    <string name="move_paused">Waiting for the laptop</string>
+    <string name="move_cut">Lost the connection to the laptop</string>
+    <string name="move_big">Larger than 500 MB</string>
+    <string name="move_away">The laptop is out of reach</string>
+    <string name="move_full">Phone storage is full</string>
+    <string name="move_sending">Sending %1$s, %2$d percent</string>
+    <string name="move_receiving">Receiving %1$s, %2$d percent</string>
+    <plurals name="moves_more">
+        <item quantity="one">%d more file</item>
+        <item quantity="other">%d more files</item>
+    </plurals>
+    <plurals name="files_in">
+        <item quantity="one">%d file from the laptop</item>
+        <item quantity="other">%d files from the laptop</item>
+    </plurals>
+    <plurals name="files_out">
+        <item quantity="one">%d file sent to the laptop</item>
+        <item quantity="other">%d files sent to the laptop</item>
+    </plurals>
+</resources>

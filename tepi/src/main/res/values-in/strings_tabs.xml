@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_quick">Kontrol cepat</string>
+    <string name="tab_agents">Agen di laptop</string>
+    <string name="perm_notify">Notifikasi</string>
+    <string name="perm_notify_sub">Timer, waktu sholat, dan pengingat tetap muncul walau Android menghentikan Tepi</string>
+    <string name="practice">Latihan gestur</string>
+    <string name="find">Cari pengaturan</string>
+    <string name="retry">Coba lagi</string>
+    <string name="open_app">Buka %1$s</string>
+    <string name="tab_now">Sekarang</string>
+    <string name="tab_call">Telepon</string>
+    <string name="tab_progress">Proses</string>
+    <string name="tab_message">Pesan</string>
+    <string name="tab_quick_short">Kontrol</string>
+    <string name="tab_agents_short">Agen</string>
+    <string name="t_repeat">Ulangi</string>
+    <string name="volume">Volume</string>
+    <string name="k_torch">Senter</string>
+    <string name="k_torch_on">Senter nyala</string>
+    <string name="k_awake">Tahan layar</string>
+    <string name="k_awake_on">Layar ditahan</string>
+    <string name="k_shot">Screenshot</string>
+    <string name="k_lock">Kunci</string>
+    <string name="k_camera">Kamera</string>
+    <string name="k_net">Internet</string>
+    <string name="laptop_here">Laptop tersambung</string>
+    <string name="laptop_away">Laptop tidak terjangkau</string>
+    <string name="shelf_kind_text">Teks</string>
+    <string name="shelf_kind_file">File</string>
+    <string name="shelf_from_laptop">Dari laptop</string>
+    <string name="shelf_to_laptop">Ke laptop</string>
+    <string name="shelf_none">Rak masih kosong. File dari dan ke laptop muncul di sini.</string>
+    <string name="shelf_none_alone">Rak masih kosong. Sambungkan laptop untuk bertukar file, atau bagikan file ke Tepi.</string>
+    <string name="shelf_send">Kirim file</string>
+    <string name="shelf_link">Sambungkan laptop</string>
+    <string name="shelf_open">Buka Rak</string>
+    <string name="shelf_gone">File sudah tidak ada di HP ini</string>
+    <string name="qr_read">Isi kode QR</string>
+    <string name="move_amount">%1$s dari %2$s</string>
+    <string name="move_queued">Antre · %1$s</string>
+    <string name="move_paused">Menunggu laptop</string>
+    <string name="move_cut">Sambungan ke laptop terputus</string>
+    <string name="move_big">Lebih dari 500 MB</string>
+    <string name="move_away">Laptop tidak terjangkau</string>
+    <string name="move_full">Penyimpanan HP penuh</string>
+    <string name="move_sending">Mengirim %1$s, %2$d persen</string>
+    <string name="move_receiving">Menerima %1$s, %2$d persen</string>
+    <plurals name="moves_more">
+        <item quantity="other">%d file lagi</item>
+    </plurals>
+    <plurals name="files_in">
+        <item quantity="other">%d file dari laptop</item>
+    </plurals>
+    <plurals name="files_out">
+        <item quantity="other">%d file terkirim ke laptop</item>
+    </plurals>
+</resources>

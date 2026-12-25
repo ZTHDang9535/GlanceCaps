@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pages -->
+    <string name="page_place">Position and visibility</string>
+    <string name="page_tabs">Tabs and gestures</string>
+    <string name="page_music">Music and lyrics</string>
+    <string name="page_messages">Messages and codes</string>
+    <string name="page_activities">Phone activity</string>
+    <string name="page_reminders">Prayer and reminders</string>
+    <string name="page_kept">Notes, Shelf, and focus</string>
+    <string name="page_accounts">Accounts and calendars</string>
+    <string name="page_guide">Guide</string>
+    <string name="page_grants">Permissions</string>
+    <string name="page_backup">Language and backup</string>
+
+    <!-- Home -->
+    <string name="home_inside">Inside the island</string>
+    <string name="home_linked">Connected</string>
+    <string name="setup">Permissions Tepi needs</string>
+    <string name="setup_sub">%1$d of %2$d on</string>
+    <string name="bank_off">Accessibility is off</string>
+    <string name="bank_off_sub">Tepi turned it off so a banking app could open. Until it is back on, taps over the status bar do not reach the island</string>
+    <string name="guide">Island gestures</string>
+    <string name="guide_sub">Tap, hold, and swipe the island</string>
+    <string name="status_idle">Running, out of sight until something happens</string>
+
+    <!-- Current state of each page -->
+    <string name="now_version">Version %1$s</string>
+    <string name="now_pill">Pill</string>
+    <string name="now_eyes">Pill with eyes</string>
+    <string name="now_ring">Battery ring</string>
+    <string name="now_hide">Hidden when idle</string>
+    <string name="now_camera">At the camera</string>
+    <string name="now_center">Screen centre</string>
+    <string name="now_hide_none">shown in every app</string>
+    <string name="now_hide_full">hides in fullscreen</string>
+    <string name="now_hide_wide">hides in landscape</string>
+    <string name="now_hide_both">hides in fullscreen and landscape</string>
+    <plurals name="now_tabs">
+        <item quantity="one">%d tab on</item>
+        <item quantity="other">%d tabs on</item>
+    </plurals>
+    <string name="now_music_off">Music off</string>
+    <string name="now_lyrics_off">Music on, lyrics off</string>
+    <string name="now_lyrics">Music and lyrics on</string>
+    <string name="now_lyrics_lock">Lyrics on, also on the lock screen</string>
+    <string name="now_notifs_off">Messages stay out of the island</string>
+    <string name="now_notifs_bare">Messages without their text</string>
+    <string name="now_notifs">Messages on, codes off</string>
+    <string name="now_notifs_otp">Messages and codes on</string>
+    <string name="now_acts">%1$d of %2$d shown</string>
+    <string name="now_acts_all">All shown in the island</string>
+    <string name="now_acts_none">None shown in the island</string>
+    <string name="now_pray">prayer times for %1$s</string>
+    <string name="now_pray_none">prayer times without a city</string>
+    <string name="now_drink">water every %1$d min</string>
+    <string name="now_quiet">All reminders off</string>
+    <string name="now_shelf">%1$s on the Shelf</string>
+    <string name="now_kept_none">Nothing saved yet</string>
+    <string name="now_access">Needs notification access</string>
+    <string name="now_pc_away">%1$s is out of reach</string>
+    <string name="now_guide">Tour and gesture practice</string>
+    <string name="now_guide_done">Gesture practice done</string>
+    <string name="now_grants">Every required permission is on</string>
+    <plurals name="now_grants_left">
+        <item quantity="one">%d required permission is off</item>
+        <item quantity="other">%d required permissions are off</item>
+    </plurals>
+    <string name="now_update">new versions announced</string>
+
+    <!-- Search -->
+    <string name="find_clear">Clear the text</string>
+    <string name="find_pages">Pages</string>
+    <plurals name="find_n">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="find_none">Nothing matches “%1$s”</string>
+
+    <!-- Shared -->
+    <string name="restricted_title">Locked by Android</string>
+    <string name="no_browser">No app on this phone opens links</string>
+    <string name="no_files">No file app on this phone</string>
+    <string name="no_app">No app on this phone can open it</string>
+    <string name="checking">Checking</string>
+    <string name="loading">Loading</string>
+    <string name="not_connected">Not connected yet</string>
+    <string name="unfolded">Expanded</string>
+    <string name="folded">Collapsed</string>
+
+    <!-- Appearance -->
+    <string name="shot_rest">Idle</string>
+    <string name="shot_open">Open</string>
+    <string name="look_body">Colour and material</string>
+    <string name="tone_black">Black</string>
+    <string name="tone_graphite">Graphite</string>
+    <string name="tone_navy">Navy</string>
+    <string name="tone_forest">Forest green</string>
+    <string name="tone_wine">Wine red</string>
+    <string name="tone_violet">Violet</string>
+    <string name="tone_white">White</string>
+    <string name="tone_cream">Cream</string>
+    <string name="of_screen">%1$d%% of the screen</string>
+    <string name="motion_title">Opening and closing</string>
+    <string name="look_reset_ask">Restore the default look?</string>
+    <string name="look_reset_sub">Shape, colours, material, panel size, and motion go back to how Tepi came</string>
+    <string name="look_reset_yes">Restore</string>
+
+    <!-- Position and visibility -->
+    <string name="place_when">When it shows</string>
+    <string name="battery_label">Battery</string>
+    <string name="power_sub">Automatic turns it on with 3 GB of RAM or less, or while battery saver is on. Lyrics stop meanwhile</string>
+
+    <!-- Tabs and gestures -->
+    <string name="tabs_label">Tabs in the open island</string>
+    <string name="tabs_note">The open island shows them in this order</string>
+    <string name="tab_always">Always first</string>
+    <string name="tab_up">Move %1$s up</string>
+    <string name="tab_down">Move %1$s down</string>
+    <string name="tab_moved">%1$s is now %2$d of %3$d</string>
+
+    <!-- Music and lyrics -->
+    <string name="music_island">Music in the island</string>
+    <string name="music_off">Lyrics stay hidden while music is off</string>
+    <string name="lyrics_island">Lyrics under the island</string>
+    <string name="lock_show">Show on the lock screen</string>
+
+    <!-- Messages and codes -->
+    <string name="banner_android" translatable="false">Android</string>
+    <string name="otp_needs">Needs message notifications with their text</string>
+    <string name="otp_masked">Android hides these codes from Tepi, so they cannot appear in the island</string>
+    <string name="apps_row">Apps Tepi reads</string>
+    <string name="apps_all_read">Notifications from every app</string>
+    <plurals name="apps_off">
+        <item quantity="one">%d app ignored</item>
+        <item quantity="other">%d apps ignored</item>
+    </plurals>
+
+    <!-- Phone activity -->
+    <string name="act_group_trips">Calls and trips</string>
+    <string name="act_group_sound">Battery and sound</string>
+    <string name="act_group_apps">Downloads and privacy</string>
+
+    <!-- Reminders, notes, focus -->
+    <string name="class_needs">Needs Kulia or a calendar</string>
+    <plurals name="notes_n">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <plurals name="shelf_n">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="focus_label">Focus timer</string>
+    <string name="focus_break_sub">Starts when a focus session ends</string>
+
+    <!-- Laptop -->
+    <string name="pc_intro">Answer coding agents, copy codes, and send files both ways. Needs Tepi for Windows on the same Wi-Fi</string>
+    <string name="pc_steps">How to connect</string>
+    <string name="pc_step1">Make a code on the laptop</string>
+    <string name="pc_step1_sub">Settings\u00A0› Phone and accounts\u00A0› Phone, then Make a code</string>
+    <string name="pc_step2">Scan the QR on the laptop</string>
+    <string name="pc_step2_sub">Address and code fill in by themselves</string>
+    <string name="pc_step2_type">Type the address and code</string>
+    <string name="pc_step2_type_sub">Both are shown on the laptop</string>
+    <string name="pc_step3">Tap Connect</string>
+    <string name="pc_step3_sub">Laptop and phone must share one Wi-Fi</string>
+    <string name="pc_type">Type the address and code</string>
+    <string name="pc_address_name">Address</string>
+    <string name="pc_code_name">Code</string>
+    <string name="pc_pairing">Connecting</string>
+    <string name="pc_share">Also shown on the laptop</string>
+    <string name="pc_asleep">Not connected while Tepi is off</string>
+    <string name="pc_swap">A new code has been read. Disconnect %1$s to use it</string>
+    <string name="pc_forget">Disconnect %1$s?</string>
+    <string name="pc_forget_sub">Connecting again takes a new code from the laptop</string>
+
+    <!-- Accounts and calendars -->
+    <string name="signing_out">Signing out</string>
+    <string name="token_hint">%1$s token</string>
+    <string name="token_empty">The token is still empty</string>
+    <string name="token_forget">Its token is removed from this phone</string>
+    <string name="notion_unpicked">Connected, no database chosen</string>
+    <plurals name="calendars_n">
+        <item quantity="one">%d calendar</item>
+        <item quantity="other">%d calendars</item>
+    </plurals>
+    <string name="ics_name">iCal link</string>
+    <string name="ics_how">The iCal link is in the share settings of a calendar app</string>
+    <string name="ics_add">Add calendar</string>
+    <string name="ics_drop">Remove %1$s</string>
+    <string name="ics_remove">Remove this calendar from Tepi?</string>
+    <string name="remove">Remove</string>
+    <string name="ics_form">The link must start with https:// or webcal://</string>
+    <string name="ics_full">%1$d calendars is the limit. Remove one to add another</string>
+
+    <!-- Permissions -->
+    <string name="grants_must">Required</string>
+    <string name="grants_extra">Optional</string>
+    <string name="grants_reads">What each permission lets Tepi read, and what leaves the phone, is listed next to its source code</string>
+    <string name="reads_each">Per permission</string>
+
+    <!-- Language, updates, backup -->
+    <string name="language_name">English</string>
+    <string name="language_phone">Follows the phone language</string>
+    <string name="updates">Updates</string>
+    <string name="export_bad">The file could not be written</string>
+
+    <!-- Guide -->
+    <string name="practice_sub">Tap, swipe, and hold on the real island</string>
+
+    <!-- Feedback -->
+    <string name="fb_kind">Kind</string>
+    <string name="fb_text">Message</string>
+    <string name="fb_contact">Contact for a reply, optional</string>
+    <string name="fb_empty">The message is still empty</string>
+    <string name="fb_sending">Sending</string>
+
+    <!-- Check Tepi -->
+    <string name="check_muted">The player is turned off in the Apps list, so its lyrics are not looked up</string>
+    <string name="check_unsaved">This song: not saved on this phone, and online search is off</string>
+</resources>

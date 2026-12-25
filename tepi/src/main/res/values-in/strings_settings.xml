@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pages -->
+    <string name="page_place">Posisi dan waktu tampil</string>
+    <string name="page_tabs">Tab dan gestur</string>
+    <string name="page_music">Musik dan lirik</string>
+    <string name="page_messages">Pesan dan kode</string>
+    <string name="page_activities">Aktivitas HP</string>
+    <string name="page_reminders">Sholat dan pengingat</string>
+    <string name="page_kept">Catatan, Rak, dan fokus</string>
+    <string name="page_accounts">Akun dan kalender</string>
+    <string name="page_guide">Panduan</string>
+    <string name="page_grants">Izin</string>
+    <string name="page_backup">Bahasa dan cadangan</string>
+
+    <!-- Home -->
+    <string name="home_inside">Isi island</string>
+    <string name="home_linked">Terhubung</string>
+    <string name="setup">Izin yang dibutuhkan Tepi</string>
+    <string name="setup_sub">%1$d dari %2$d aktif</string>
+    <string name="bank_off">Aksesibilitas mati</string>
+    <string name="bank_off_sub">Dimatikan Tepi supaya aplikasi bank bisa dibuka. Selama mati, sentuhan di area status bar tidak sampai ke island</string>
+    <string name="guide">Gestur island</string>
+    <string name="guide_sub">Ketuk, tahan, dan geser island</string>
+    <string name="status_idle">Berjalan, baru terlihat saat ada kegiatan</string>
+
+    <!-- Current state of each page -->
+    <string name="now_version">Versi %1$s</string>
+    <string name="now_pill">Pil</string>
+    <string name="now_eyes">Pil dengan mata</string>
+    <string name="now_ring">Cincin baterai</string>
+    <string name="now_hide">Sembunyi saat diam</string>
+    <string name="now_camera">Di kamera</string>
+    <string name="now_center">Di tengah layar</string>
+    <string name="now_hide_none">tampil di semua aplikasi</string>
+    <string name="now_hide_full">sembunyi di layar penuh</string>
+    <string name="now_hide_wide">sembunyi saat mendatar</string>
+    <string name="now_hide_both">sembunyi di layar penuh dan mendatar</string>
+    <plurals name="now_tabs">
+        <item quantity="other">%d tab aktif</item>
+    </plurals>
+    <string name="now_music_off">Musik mati</string>
+    <string name="now_lyrics_off">Musik aktif, lirik mati</string>
+    <string name="now_lyrics">Musik dan lirik aktif</string>
+    <string name="now_lyrics_lock">Lirik aktif, juga di layar kunci</string>
+    <string name="now_notifs_off">Pesan tidak tampil di island</string>
+    <string name="now_notifs_bare">Pesan tampil tanpa isinya</string>
+    <string name="now_notifs">Pesan tampil, kode mati</string>
+    <string name="now_notifs_otp">Pesan dan kode tampil</string>
+    <string name="now_acts">%1$d dari %2$d tampil</string>
+    <string name="now_acts_all">Semua tampil di island</string>
+    <string name="now_acts_none">Tidak ada yang tampil di island</string>
+    <string name="now_pray">sholat %1$s</string>
+    <string name="now_pray_none">sholat tanpa kota</string>
+    <string name="now_drink">minum tiap %1$d menit</string>
+    <string name="now_quiet">Semua pengingat mati</string>
+    <string name="now_shelf">%1$s di Rak</string>
+    <string name="now_kept_none">Belum ada yang disimpan</string>
+    <string name="now_access">Butuh akses notifikasi</string>
+    <string name="now_pc_away">%1$s tidak terjangkau</string>
+    <string name="now_guide">Tur dan latihan gestur</string>
+    <string name="now_guide_done">Latihan gestur selesai</string>
+    <string name="now_grants">Semua izin wajib aktif</string>
+    <plurals name="now_grants_left">
+        <item quantity="other">%d izin wajib belum aktif</item>
+    </plurals>
+    <string name="now_update">versi baru diberitahukan</string>
+
+    <!-- Search -->
+    <string name="find_clear">Hapus ketikan</string>
+    <string name="find_pages">Halaman</string>
+    <plurals name="find_n">
+        <item quantity="other">%d hasil</item>
+    </plurals>
+    <string name="find_none">Tidak ada yang cocok dengan “%1$s”</string>
+
+    <!-- Shared -->
+    <string name="restricted_title">Dikunci Android</string>
+    <string name="no_browser">Tidak ada aplikasi di HP ini yang bisa membuka tautan</string>
+    <string name="no_files">Tidak ada aplikasi file di HP ini</string>
+    <string name="no_app">Tidak ada aplikasi di HP ini yang bisa membukanya</string>
+    <string name="checking">Memeriksa</string>
+    <string name="loading">Memuat</string>
+    <string name="not_connected">Belum tersambung</string>
+    <string name="unfolded">Terbuka</string>
+    <string name="folded">Tertutup</string>
+
+    <!-- Appearance -->
+    <string name="shot_rest">Saat diam</string>
+    <string name="shot_open">Terbuka</string>
+    <string name="look_body">Warna dan bahan</string>
+    <string name="tone_black">Hitam</string>
+    <string name="tone_graphite">Abu tua</string>
+    <string name="tone_navy">Biru tua</string>
+    <string name="tone_forest">Hijau tua</string>
+    <string name="tone_wine">Merah anggur</string>
+    <string name="tone_violet">Ungu tua</string>
+    <string name="tone_white">Putih</string>
+    <string name="tone_cream">Krem</string>
+    <string name="of_screen">%1$d%% layar</string>
+    <string name="motion_title">Cara membuka dan menutup</string>
+    <string name="look_reset_ask">Kembalikan tampilan bawaan?</string>
+    <string name="look_reset_sub">Bentuk, warna, bahan, ukuran panel, dan gerak kembali seperti saat pertama dipasang</string>
+    <string name="look_reset_yes">Kembalikan</string>
+
+    <!-- Position and visibility -->
+    <string name="place_when">Kapan tampil</string>
+    <string name="battery_label">Baterai</string>
+    <string name="power_sub">Otomatis menyala di HP dengan RAM 3 GB ke bawah atau saat penghemat baterai aktif. Selama menyala, lirik berhenti</string>
+
+    <!-- Tabs and gestures -->
+    <string name="tabs_label">Tab di island yang terbuka</string>
+    <string name="tabs_note">Island yang terbuka memakai urutan ini</string>
+    <string name="tab_always">Selalu pertama</string>
+    <string name="tab_up">Naikkan %1$s</string>
+    <string name="tab_down">Turunkan %1$s</string>
+    <string name="tab_moved">%1$s di urutan %2$d dari %3$d</string>
+
+    <!-- Music and lyrics -->
+    <string name="music_island">Musik di island</string>
+    <string name="music_off">Selama musik mati, lirik juga tidak tampil</string>
+    <string name="lyrics_island">Lirik di bawah island</string>
+    <string name="lock_show">Tampilkan di layar kunci</string>
+
+    <!-- Messages and codes -->
+    <string name="otp_needs">Butuh notifikasi pesan beserta isinya</string>
+    <string name="otp_masked">Android menyamarkan kode ini dari Tepi, jadi tidak bisa tampil di island</string>
+    <string name="apps_row">Aplikasi yang dibaca Tepi</string>
+    <string name="apps_all_read">Notifikasi dari semua aplikasi</string>
+    <plurals name="apps_off">
+        <item quantity="other">%d aplikasi diabaikan</item>
+    </plurals>
+
+    <!-- Phone activity -->
+    <string name="act_group_trips">Panggilan dan perjalanan</string>
+    <string name="act_group_sound">Baterai dan suara</string>
+    <string name="act_group_apps">Unduhan dan privasi</string>
+
+    <!-- Reminders, notes, focus -->
+    <string name="class_needs">Butuh Kulia atau kalender</string>
+    <plurals name="notes_n">
+        <item quantity="other">%d catatan</item>
+    </plurals>
+    <plurals name="shelf_n">
+        <item quantity="other">%d item</item>
+    </plurals>
+    <string name="focus_label">Timer fokus</string>
+    <string name="focus_break_sub">Dimulai begitu sesi fokus selesai</string>
+
+    <!-- Laptop -->
+    <string name="pc_intro">Jawab agen coding, salin kode, dan kirim file dua arah. Butuh Tepi untuk Windows di Wi-Fi yang sama</string>
+    <string name="pc_steps">Cara menyambungkan</string>
+    <string name="pc_step1">Buat kode di laptop</string>
+    <string name="pc_step1_sub">Pengaturan\u00A0› HP dan akun\u00A0› HP, lalu Buat kode</string>
+    <string name="pc_step2">Pindai QR di layar laptop</string>
+    <string name="pc_step2_sub">Alamat dan kodenya terisi sendiri</string>
+    <string name="pc_step2_type">Ketik alamat dan kodenya</string>
+    <string name="pc_step2_type_sub">Keduanya tampil di laptop</string>
+    <string name="pc_step3">Ketuk Sambungkan</string>
+    <string name="pc_step3_sub">Laptop dan HP harus di Wi-Fi yang sama</string>
+    <string name="pc_type">Ketik alamat dan kode</string>
+    <string name="pc_address_name">Alamat</string>
+    <string name="pc_code_name">Kode</string>
+    <string name="pc_pairing">Menyambungkan</string>
+    <string name="pc_share">Ikut tampil di laptop</string>
+    <string name="pc_asleep">Tidak tersambung selama Tepi mati</string>
+    <string name="pc_swap">Kode baru sudah terbaca. Putuskan %1$s untuk memakainya</string>
+    <string name="pc_forget">Putuskan %1$s?</string>
+    <string name="pc_forget_sub">Untuk tersambung lagi perlu kode baru dari laptop</string>
+
+    <!-- Accounts and calendars -->
+    <string name="signing_out">Sedang keluar</string>
+    <string name="token_hint">Token %1$s</string>
+    <string name="token_empty">Token masih kosong</string>
+    <string name="token_forget">Tokennya dihapus dari HP ini</string>
+    <string name="notion_unpicked">Tersambung, database belum dipilih</string>
+    <plurals name="calendars_n">
+        <item quantity="other">%d kalender</item>
+    </plurals>
+    <string name="ics_name">Tautan iCal</string>
+    <string name="ics_how">Tautan iCal ada di pengaturan berbagi aplikasi kalender</string>
+    <string name="ics_add">Tambah kalender</string>
+    <string name="ics_drop">Hapus %1$s</string>
+    <string name="ics_remove">Hapus kalender ini dari Tepi?</string>
+    <string name="remove">Hapus</string>
+    <string name="ics_form">Tautan harus diawali https:// atau webcal://</string>
+    <string name="ics_full">Batasnya %1$d kalender. Hapus satu untuk menambah yang lain</string>
+
+    <!-- Permissions -->
+    <string name="grants_must">Wajib</string>
+    <string name="grants_extra">Opsional</string>
+    <string name="grants_reads">Yang dibaca Tepi lewat tiap izin dan yang keluar dari HP tercatat bersama kode sumbernya</string>
+    <string name="reads_each">Per izin</string>
+
+    <!-- Language, updates, backup -->
+    <string name="language_name">Indonesia</string>
+    <string name="language_phone">Mengikuti bahasa HP</string>
+    <string name="updates">Pembaruan</string>
+    <string name="export_bad">File gagal ditulis</string>
+
+    <!-- Guide -->
+    <string name="practice_sub">Ketuk, geser, dan tahan di island sungguhan</string>
+
+    <!-- Feedback -->
+    <string name="fb_kind">Jenis</string>
+    <string name="fb_text">Pesan</string>
+    <string name="fb_contact">Kontak untuk balasan, tidak wajib</string>
+    <string name="fb_empty">Pesannya masih kosong</string>
+    <string name="fb_sending">Mengirim</string>
+
+    <!-- Check Tepi -->
+    <string name="check_muted">Pemutarnya dimatikan di daftar Aplikasi, jadi liriknya tidak dicari</string>
+    <string name="check_unsaved">Lagu ini: belum tersimpan di HP, dan pencarian online mati</string>
+</resources>

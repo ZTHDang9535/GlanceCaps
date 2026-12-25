@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Timers and prayers on time while asleep -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Lyrics as a Live Update, opt-in -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <!-- Apps for the filter, translator for Lite -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TRANSLATE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
+        <package android:name="com.google.android.apps.translate" />
+    </queries>
+
+    <application>
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <!-- Pairing QR and Kulia sign-in return -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tepi" android:host="pair" />
+                <data android:host="kulia" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Items"
+            android:exported="false" />
+
+        <activity
+            android:name=".Confirm"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Tepi.Hop" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Request"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Apps"
+            android:exported="false" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".BannerApps"
+            android:exported="false" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Section"
+            android:exported="false" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Pane"
+            android:exported="false" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Check"
+            android:exported="false" />
+
+        <activity
+            android:name=".Tour"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Reads"
+            android:exported="false" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Practice"
+            android:exported="false" />
+
+        <activity
+            android:theme="@style/Tepi"
+            android:name=".Find"
+            android:exported="false"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <activity
+            android:name=".SendActivity"
+            android:enabled="false"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/send_to_laptop"
+            android:noHistory="true"
+            android:theme="@style/Tepi.Hop">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".PickSendActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Tepi.Hop" />
+
+        <activity
+            android:name=".ScanActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Tepi.Hop" />
+
+        <!-- Own task: scanning never lands in settings -->
+        <activity
+            android:theme="@style/Tepi"
+            android:name="com.google.mlkit.vision.codescanner.internal.GmsBarcodeScanningDelegateActivity"
+            android:excludeFromRecents="true"
+            android:taskAffinity="" />
+
+        <activity
+            android:name=".ShareActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/save_to_tepi"
+            android:noHistory="true"
+            android:theme="@style/Tepi.Hop">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".Wake"
+            android:exported="false" />
+
+        <provider
+            android:name=".ShelfProvider"
+            android:authorities="${applicationId}.shelf"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <activity
+            android:name=".Open"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Tepi.Hop" />
+
+        <service
+            android:name=".Tile"
+            android:exported="true"
+            android:icon="@drawable/ic_mark"
+            android:label="@string/tepi_app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".AskTile"
+            android:exported="true"
+            android:icon="@drawable/ic_mark"
+            android:label="@string/suruh"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".Access"
+            android:exported="true"
+            android:label="@string/tepi_app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/access" />
+        </service>
+
+        <service
+            android:name=".Listener"
+            android:exported="true"
+            android:label="@string/tepi_app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

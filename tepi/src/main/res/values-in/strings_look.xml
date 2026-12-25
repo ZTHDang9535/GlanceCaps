@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="section_look">Tampilan</string>
+
+    <string name="idle_shape">Bentuk saat diam</string>
+    <string name="idle_pill">Pil</string>
+    <string name="idle_ring">Cincin baterai</string>
+    <string name="idle_hide">Sembunyi</string>
+    <string name="idle_eyes">Mata Tepi</string>
+    <string name="idle_eyes_sub">Dua mata di samping kamera yang sesekali berkedip</string>
+    <string name="look_island">Island</string>
+    <string name="theme">Tema</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_auto">Sistem</string>
+    <string name="material">Bahan</string>
+    <string name="material_solid">Pekat</string>
+    <string name="material_liquid">Kaca cair</string>
+    <string name="material_frost">Kaca buram</string>
+    <string name="opacity">Kepekatan</string>
+    <string name="opacity_note">Paling terlihat di baris lirik. Panel yang terbuka tetap cukup pekat supaya teksnya terbaca</string>
+    <string name="island_color">Warna island</string>
+    <string name="island_color_auto">Ikuti tema</string>
+    <string name="custom_color">Pilih sendiri</string>
+    <string name="pick_hue">Warna</string>
+    <string name="pick_sat">Kepekatan warna</string>
+    <string name="pick_light">Kecerahan</string>
+    <string name="pick_done">Pakai</string>
+    <string name="accent">Warna aksen</string>
+    <string name="accent_mono">Monokrom</string>
+    <string name="accent_cover">Dari sampul lagu</string>
+    <string name="accent_green">Hijau</string>
+    <string name="accent_blue">Biru</string>
+    <string name="accent_orange">Jingga</string>
+    <string name="accent_pink">Merah muda</string>
+    <string name="outline">Garis tepi tipis</string>
+    <string name="outline_sub">Island gelap tetap terlihat di layar gelap</string>
+    <string name="look_panel">Panel yang terbuka</string>
+    <string name="panel_style">Bentuk panel</string>
+    <string name="panel_attached">Menempel</string>
+    <string name="panel_floating">Mengambang</string>
+    <string name="panel_width">Lebar panel</string>
+    <string name="panel_radius">Lengkung sudut</string>
+    <string name="close_after">Menutup sendiri setelah</string>
+    <string name="t_sec_n">%1$d detik</string>
+    <string name="look_reset">Kembalikan bawaan</string>
+    <string name="look_reset_done">Tampilan dikembalikan</string>
+
+    <string name="anchor">Posisi</string>
+    <string name="anchor_camera">Ikuti kamera</string>
+    <string name="anchor_center">Tengah layar</string>
+    <string name="calibrate">Penyelaras kamera</string>
+    <string name="calibrate_sub">Paskan island dengan kamera HP</string>
+    <string name="calibrate_note">Geser sampai lingkaran pas mengelilingi kamera. Kotak merah adalah posisi kamera menurut Android</string>
+    <string name="calibrate_none">Layar ini tidak punya kamera di tepi atas, jadi island duduk di tengah atas dan hanya bisa digeser naik atau turun</string>
+    <string name="cal_x">Kiri dan kanan</string>
+    <string name="cal_y">Atas dan bawah</string>
+    <string name="cal_size">Ukuran lensa</string>
+    <string name="cal_reset">Kembalikan posisi</string>
+    <string name="hide_landscape">Sembunyi saat layar mendatar</string>
+    <string name="hide_landscape_sub">Berlaku di HP dan tablet. Panggilan masuk dan izin agen tetap tampil</string>
+    <string name="hide_fullscreen">Sembunyi di aplikasi layar penuh</string>
+    <string name="hide_fullscreen_sub">Island hilang sepenuhnya selama video dan game. Panggilan masuk dan izin agen tetap tampil</string>
+    <string name="hide_fullscreen_locked">Butuh izin Tampil di atas aplikasi lain untuk mengenali layar penuh</string>
+
+    <string name="motion">Gerak</string>
+    <string name="motion_spring">Pegas</string>
+    <string name="motion_smooth">Halus</string>
+    <string name="motion_min">Minim</string>
+    <string name="motion_note">Kalau animasi dimatikan di opsi developer atau aksesibilitas Android, island berpindah tanpa gerak</string>
+
+    <string name="language">Bahasa</string>
+    <string name="language_sub">Inggris atau Indonesia, khusus Tepi</string>
+    <string name="backup">Cadangan pengaturan</string>
+    <string name="export_prefs">Ekspor pengaturan</string>
+    <string name="export_prefs_sub">Disimpan sebagai file. Akun, token, dan sambungan laptop tidak ikut</string>
+    <string name="import_prefs">Impor pengaturan</string>
+    <string name="import_prefs_sub">Hanya pengaturan Tepi yang dibaca dari file</string>
+    <string name="export_done">Pengaturan diekspor</string>
+    <string name="import_done">Pengaturan diimpor</string>
+    <string name="import_bad">File itu bukan pengaturan Tepi</string>
+
+    <string name="whats_new">Apa yang baru</string>
+    <string name="whats_new_sub">Ringkasan Tepi %1$s</string>
+    <string name="feedback">Kirim saran</string>
+    <string name="feedback_sub">Ide fitur atau masalah, langsung ke pembuat Tepi</string>
+    <string name="fb_idea">Ide</string>
+    <string name="fb_problem">Masalah</string>
+    <string name="fb_other">Lainnya</string>
+    <string name="fb_text_hint">Idenya, atau apa yang bermasalah dan kapan</string>
+    <string name="fb_contact_hint">Email atau Instagram</string>
+    <string name="fb_system">Sertakan versi Tepi dan model HP</string>
+    <string name="fb_send">Kirim</string>
+    <string name="fb_sent">Terkirim. Terima kasih</string>
+    <string name="fb_failed">Gagal terkirim. Cek koneksi, lalu coba lagi</string>
+    <string name="fb_rejected">Gagal terkirim. Formulirnya menjawab galat %1$d</string>
+    <string name="maker">Pembuat</string>
+    <string name="maker_role">Membuat dan merawat Tepi</string>
+
+    <string name="update_channel">Pembaruan Tepi</string>
+    <string name="otp_code">Kode %1$s</string>
+    <string name="otp_island">Kode verifikasi di island</string>
+    <string name="otp_island_sub">Kode dari SMS, email, dan aplikasi bank muncul dengan tombol Salin. Tidak tampil saat HP terkunci</string>
+    <string name="remind_channel">Timer dan pengingat saat layar mati</string>
+    <string name="update_tap">Ketuk untuk mengunduh APK baru</string>
+    <string name="update_notify">Beri tahu versi baru</string>
+    <string name="update_notify_sub">Cek GitHub sekali sehari, tampil di island dan panel notifikasi</string>
+    <string name="update_check">Cek pembaruan</string>
+    <string-array name="whats_new">
+        <item>Island tampil di HP, tablet, dan layar lipat, tegak maupun mendatar</item>
+        <item>Lirik di layar kunci tampil besar di ruang yang kosong, dan pindah ke island kalau notifikasi memenuhi layar</item>
+        <item>Sembilan tab dengan baris ikon. Urutannya bisa diatur</item>
+        <item>Rak menampilkan kiriman ke dan dari laptop, dengan progres, tombol batal, dan ulangi</item>
+        <item>Tab Kontrol berisi volume, senter, dering, tangkapan layar, pindai QR, dan kunci layar</item>
+        <item>Baris lirik berganti di tempat, jadi island tidak lagi bergoyang</item>
+        <item>Panel mengikuti jari saat ditarik. Kaca digambar lebih ringan di Android 13 ke atas</item>
+        <item>Kartu unduhan dan navigasi memakai tombol dari aplikasinya</item>
+        <item>Pengaturan dikelompokkan dan bisa dicari. Tiap baris menyebut keadaannya sekarang</item>
+        <item>Tur enam halaman, dan latihan gestur di island sungguhan</item>
+        <item>Periksa Tepi menyebut kenapa island sembunyi dan izin mana yang kurang</item>
+        <item>Tepi menyambung lagi sendiri kalau sistem menghentikannya. Timer dan pengingat tetap memberi tahu</item>
+        <item>Layar kunci tidak menampilkan perintah agen, nama file, atau isi pengingat</item>
+    </string-array>
+</resources>

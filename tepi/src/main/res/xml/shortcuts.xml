@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_mark"
+        android:shortcutId="home"
+        android:shortcutShortLabel="@string/shortcut_home">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tepi://home"
+            android:targetClass="com.robit.id.Open"
+            android:targetPackage="com.robit.id" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_mark"
+        android:shortcutId="focus"
+        android:shortcutShortLabel="@string/shortcut_focus">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tepi://focus"
+            android:targetClass="com.robit.id.Open"
+            android:targetPackage="com.robit.id" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_mark"
+        android:shortcutId="note"
+        android:shortcutShortLabel="@string/shortcut_note">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tepi://note"
+            android:targetClass="com.robit.id.Open"
+            android:targetPackage="com.robit.id" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_mark"
+        android:shortcutId="ask"
+        android:shortcutShortLabel="@string/suruh">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="tepi://ask"
+            android:targetClass="com.robit.id.Open"
+            android:targetPackage="com.robit.id" />
+    </shortcut>
+</shortcuts>
