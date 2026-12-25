@@ -78,10 +78,17 @@ fun GroupLabel(text: String) {
 
 @Composable
 fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val miuix = isMiuix()
+    val dark = appDark()
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        shape = RoundedCornerShape(if (miuix) 20.dp else 28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = if (miuix) androidx.compose.foundation.BorderStroke(
+            0.5.dp,
+            if (dark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
+            else androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.05f)
+        ) else null
     ) {
         Column(content = content)
     }
@@ -89,9 +96,11 @@ fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> 
 
 @Composable
 fun RowDivider() {
+    val miuix = isMiuix()
     HorizontalDivider(
-        modifier = Modifier.padding(start = 18.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        modifier = Modifier.padding(start = 18.dp, end = if (miuix) 18.dp else 0.dp),
+        thickness = if (miuix) 0.5.dp else 1.dp,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (miuix) 0.65f else 0.5f)
     )
 }
 

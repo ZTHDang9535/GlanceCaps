@@ -67,14 +67,30 @@ import com.robit.id.data.ModulePrefs
 
 object UiState {
     var themeMode by mutableStateOf("system")
+    var uiStyle by mutableStateOf("m3")
 
     fun load(p: ModulePrefs) {
         themeMode = p.themeMode
+        uiStyle = p.uiStyle
     }
 }
 
+fun isMiuix(): Boolean = UiState.uiStyle == "miuix"
+
 @Composable
-fun glanceSwitchColors(): SwitchColors = SwitchDefaults.colors()
+fun glanceSwitchColors(): SwitchColors = if (isMiuix()) {
+    val dark = appDark()
+    SwitchDefaults.colors(
+        checkedThumbColor = Color.White,
+        checkedTrackColor = Color(0xFF3482FF),
+        checkedBorderColor = Color(0xFF3482FF),
+        uncheckedThumbColor = Color.White,
+        uncheckedTrackColor = if (dark) Color(0xFF3A3A3C) else Color(0xFFDCDCE0),
+        uncheckedBorderColor = Color.Transparent,
+    )
+} else {
+    SwitchDefaults.colors()
+}
 
 private class TabItem(val icon: Int, val label: String)
 
@@ -85,7 +101,80 @@ fun AppTabBar(selected: Int, onSelect: (Int) -> Unit) {
         TabItem(R.drawable.ic_tune, "Settings"),
         TabItem(R.drawable.ic_person, "About"),
     )
-    MaterialTabBar(items, selected, onSelect)
+    if (isMiuix()) {
+        MiuixTabBar(items, selected, onSelect)
+    } else {
+        MaterialTabBar(items, selected, onSelect)
+    }
+}
+
+@Composable
+private fun MiuixTabBar(items: List<TabItem>, selected: Int, onSelect: (Int) -> Unit) {
+    val dark = appDark()
+    val view = LocalView.current
+    val pillBg = if (dark) Color(0xFF1C1C1E).copy(alpha = 0.94f) else Color.White.copy(alpha = 0.94f)
+    val pillBorder = if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)
+    val activeBg = Color(0xFF3482FF).copy(alpha = if (dark) 0.22f else 0.12f)
+    val activeTint = Color(0xFF3482FF)
+    val idleTint = if (dark) Color(0xFF8E8E93) else Color(0xFF6E6E73)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (dark) Color.Black else Color(0xFFF7F7F7))
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(
+                    elevation = 14.dp,
+                    shape = RoundedCornerShape(32.dp),
+                    ambientColor = Color.Black.copy(alpha = if (dark) 0.45f else 0.10f),
+                    spotColor = Color.Black.copy(alpha = if (dark) 0.50f else 0.12f)
+                )
+                .clip(RoundedCornerShape(32.dp))
+                .background(pillBg)
+                .border(0.75.dp, pillBorder, RoundedCornerShape(32.dp))
+                .padding(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEachIndexed { i, item ->
+                val active = selected == i
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(27.dp))
+                        .background(if (active) activeBg else Color.Transparent)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            Haptics.tick(view)
+                            onSelect(i)
+                        }
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Icon(
+                        painterResource(item.icon),
+                        contentDescription = null,
+                        tint = if (active) activeTint else idleTint,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        item.label,
+                        fontSize = 11.sp,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (active) activeTint else idleTint
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

@@ -461,6 +461,7 @@ object Id {
         "Hotspot off" to "Hotspot nonaktif",
         "Hotspot active" to "Hotspot aktif",
         "Hotspot users & data usage (MB)" to "Jumlah pengguna & pemakaian data (MB)",
+        "UI style" to "Gaya antarmuka",
         "Now speaks Bahasa Indonesia" to "Kini hadir dalam Bahasa Indonesia",
         "Now speaks Vietnamese" to "Kini hadir dalam Bahasa Indonesia",
         "Headphones" to "Headphone",

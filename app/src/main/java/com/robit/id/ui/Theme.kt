@@ -25,6 +25,44 @@ fun RobitTheme(content: @Composable () -> Unit) {
     val dark = appDark()
     val ctx = LocalContext.current
     val scheme = when {
+        isMiuix() && dark -> darkColorScheme(
+            primary = Color(0xFF3482FF),
+            onPrimary = Color.White,
+            primaryContainer = Color(0xFF1A2F52),
+            onPrimaryContainer = Color(0xFF9EC5FF),
+            secondary = Color(0xFF5E9BFF),
+            tertiary = Color(0xFF38BDF8),
+            background = Color(0xFF000000),
+            onBackground = Color(0xFFF5F5F7),
+            surface = Color(0xFF000000),
+            onSurface = Color(0xFFF5F5F7),
+            surfaceContainerLowest = Color(0xFF000000),
+            surfaceContainerLow = Color(0xFF141416),
+            surfaceContainer = Color(0xFF1C1C1E),
+            surfaceContainerHigh = Color(0xFF262629),
+            surfaceContainerHighest = Color(0xFF323236),
+            onSurfaceVariant = Color(0xFF98989D),
+            outlineVariant = Color(0xFF2C2C2E),
+        )
+        isMiuix() -> lightColorScheme(
+            primary = Color(0xFF3482FF),
+            onPrimary = Color.White,
+            primaryContainer = Color(0xFFE3EEFF),
+            onPrimaryContainer = Color(0xFF0D47A1),
+            secondary = Color(0xFF2563EB),
+            tertiary = Color(0xFF0284C7),
+            background = Color(0xFFF7F7F7),
+            onBackground = Color(0xFF1A1A1A),
+            surface = Color(0xFFF7F7F7),
+            onSurface = Color(0xFF1A1A1A),
+            surfaceContainerLowest = Color(0xFFFFFFFF),
+            surfaceContainerLow = Color(0xFFFAFAFA),
+            surfaceContainer = Color(0xFFFFFFFF),
+            surfaceContainerHigh = Color(0xFFF0F0F2),
+            surfaceContainerHighest = Color(0xFFE5E5EA),
+            onSurfaceVariant = Color(0xFF6E6E73),
+            outlineVariant = Color(0xFFE5E5EA),
+        )
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         dark -> darkColorScheme(

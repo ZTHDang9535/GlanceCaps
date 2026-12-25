@@ -101,7 +101,8 @@ Penomoran versi **ROBIT** dinaikkan otomatis oleh GitHub Actions mulai dari comm
 
 | Versi | Tanggal | Commit | Ringkasan |
 |---|---|---|---|
-| **`v1.0.8`** *(terbaru)* | 2026-12-25 | *latest* | Hapus baris **Tepi Island** duplikat di Pengaturan, perbaiki teks vertikal pada baris **Tur 6 Halaman**, perbaiki judul bahasa *"Now speaks Vietnamese"*, dan tambah fitur **Hotspot** (jumlah pengguna & pemakaian data MB) di modul Konektivitas |
+| **`v1.0.9`** *(terbaru)* | 2026-12-25 | *latest* | Tambah opsi **Gaya antarmuka** di Pengaturan → Tampilan: **Material 3** atau **Miuix / HyperOS 3.3** (palet OLED/soft-gray, aksen biru HyperOS, kartu 20dp berbatas tipis, sakelar pill, & tab bar kapsul mengambang) |
+| `v1.0.8` | 2026-12-25 | `cadc497` | Hapus baris **Tepi Island** duplikat di Pengaturan, perbaiki teks vertikal pada baris **Tur 6 Halaman**, perbaiki judul bahasa *"Now speaks Vietnamese"*, dan tambah fitur **Hotspot** (jumlah pengguna & pemakaian data MB) di modul Konektivitas |
 | `v1.0.7` | 2026-12-25 | `3b85032` | Hapus engine Tepi lama & tombol perantara; tekan tab **Tepi Island** langsung membuka aplikasi/pengaturan Tepi asli |
 | `v1.0.6` | 2026-12-25 | `699b504` | Tanam aplikasi asli **Tepi untuk Android v2.6.1** sebagai modul Gradle `:tepi` (2-in-1 di dalam ROBIT) + bar overlay mengambang 3 tombol di halaman Modul (**Xiaomi HyperIsland**, **Android Island**, **Tepi Island**) |
 | `v1.0.5` | 2026-12-25 | `6b3f100` | Bahasa Indonesia penuh (`Id.kt`), tambah **Tepi Island** di pilihan island, hapus **Hybrid**, dan hapus verifikasi kode `IREADTHETERMS` |

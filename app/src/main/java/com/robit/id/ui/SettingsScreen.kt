@@ -312,6 +312,19 @@ private fun AppearancePage(prefs: ModulePrefs, onBack: () -> Unit) {
                 Lang.setting = key
                 prefs.language = key
             }
+            RowDivider()
+            ChoiceRow(
+                title = "UI style",
+                subtitle = null,
+                options = listOf(
+                    "m3" to "Material 3",
+                    "miuix" to "Miuix / HyperOS 3.3"
+                ),
+                selected = prefs.uiStyle
+            ) { style ->
+                prefs.uiStyle = style
+                UiState.load(prefs)
+            }
         }
         Group {
             RowItem(
@@ -662,7 +675,7 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
         "light" -> "Light"
         "dark" -> "Dark"
         else -> "Follow system"
-    }
+    } + if (isMiuix()) " • HyperOS 3.3" else " • M3"
     val islandLabel = when {
         prefs.islandMode == "tepi" -> "Tepi Island"
         !xiaomi && !LiveUpdates.supported() -> "Notification"
