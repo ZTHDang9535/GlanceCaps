@@ -254,7 +254,9 @@ object TimerController {
                 Triple(toggleLabel, com.robit.id.R.drawable.ic_timer, actionIntent(ctx, TimerActionReceiver.ACTION_TOGGLE, 901)),
                 Triple("Reset", com.robit.id.R.drawable.ic_timer, actionIntent(ctx, TimerActionReceiver.ACTION_RESET, 902)),
                 Triple("Tutup", com.robit.id.R.drawable.ic_close, actionIntent(ctx, TimerActionReceiver.ACTION_CLOSE, 903)),
-            )
+            ),
+            picKey = RobitNotifications.PIC_TIMER,
+            business = "robit_timer"
         )
         IslandPoster.post(ctx, RobitNotifications.ID_TIMER, n)
     }

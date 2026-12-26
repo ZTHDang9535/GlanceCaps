@@ -525,6 +525,8 @@ object Id {
         "Pengingat" to "Pengingat",
         "Jadwal Hari Ini" to "Jadwal Hari Ini",
         "Tampilan" to "Tampilan",
+        "Tampilkan di Island saja (sembunyikan di layar kunci)" to "Tampilkan di Island saja (sembunyikan di layar kunci)",
+        "Cegah kartu notifikasi ganda di lock screen" to "Cegah kartu notifikasi ganda di lock screen",
     )
 
     private val weatherWords = listOf(

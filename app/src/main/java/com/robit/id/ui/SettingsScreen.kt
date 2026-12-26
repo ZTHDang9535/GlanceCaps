@@ -749,6 +749,16 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                                 UpdateChecker.available(ctx, prefs)?.let { "Tersedia v" + it.version } ?: "Versi terbaru"
                             ) { sub = "updates" }
                         }
+                        if (matches("island", "layar kunci", "lock", "sembunyikan", "notifikasi", "ganda")) {
+                            RowDivider()
+                            ToggleRow(
+                                "Tampilkan di Island saja (sembunyikan di layar kunci)",
+                                "Cegah kartu notifikasi ganda di lock screen",
+                                { prefs.hideIslandOnLockScreen },
+                                { prefs.hideIslandOnLockScreen = it },
+                                onModeChanged
+                            )
+                        }
                     }
                 }
                 if (matches("setup", "panduan", "tur", "tour", "gestur", "latihan", "crash", "log", "developer", "dev")) {
