@@ -124,5 +124,6 @@ dependencies {
     implementation("top.yukonga.miuix.kmp:miuix-glass:0.9.5-rc06")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.health.connect:connect-client:1.1.0-alpha07")
+    testImplementation("junit:junit:4.13.2")
     // ML Kit on-device translation is declared exclusively in :tepi fullImplementation
 }

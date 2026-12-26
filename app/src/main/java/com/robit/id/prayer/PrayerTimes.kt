@@ -162,11 +162,11 @@ object PrayerTimes {
         val eqTime = q / 15.0 - fixHour(ra)
 
         val dhuhr = 12.0 + tzHours - lon / 15.0 - eqTime
-        val fajr = dhuhr - hourAngle(20.0, lat, decl)
-        val isha = dhuhr + hourAngle(18.0, lat, decl)
-        val maghrib = dhuhr + hourAngle(0.833, lat, decl)
-        val asrAngle = -atanDeg(1.0 / (1.0 + tanDeg(abs(lat - decl))))
-        val asr = dhuhr + hourAngle(-asrAngle, lat, decl)
+        val fajr = dhuhr - hourAngle(-20.0, lat, decl)
+        val isha = dhuhr + hourAngle(-18.0, lat, decl)
+        val maghrib = dhuhr + hourAngle(-0.833, lat, decl)
+        val asrAlt = atanDeg(1.0 / (1.0 + tanDeg(abs(lat - decl))))
+        val asr = dhuhr + hourAngle(asrAlt, lat, decl)
 
         // Kemenag RI standard: +2 minutes ihtiyat rounding up
         fun toMin(hours: Double): Int = ((hours * 60.0) + 2.0).toInt().coerceIn(0, 1439)
@@ -181,8 +181,12 @@ object PrayerTimes {
         return DailyPrayerSchedule(dayKey, city, list)
     }
 
-    private fun hourAngle(angleDeg: Double, lat: Double, decl: Double): Double {
-        val num = -sinDeg(angleDeg) - sinDeg(lat) * sinDeg(decl)
+    /**
+     * Computes solar hour angle in hours for a given solar elevation angle in degrees
+     * (positive above horizon for Asr, negative depression below horizon for Fajr/Maghrib/Isha).
+     */
+    private fun hourAngle(elevationDeg: Double, lat: Double, decl: Double): Double {
+        val num = sinDeg(elevationDeg) - sinDeg(lat) * sinDeg(decl)
         val den = cosDeg(lat) * cosDeg(decl)
         val ratio = (num / den).coerceIn(-1.0, 1.0)
         return acosDeg(ratio) / 15.0
