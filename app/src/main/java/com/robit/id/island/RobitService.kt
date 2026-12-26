@@ -99,13 +99,24 @@ class RobitService : Service() {
 
         if (job == null) {
             job = scope.launch {
+                val pm = getSystemService(android.os.PowerManager::class.java)
                 while (isActive) {
+                    var nextDelay = 6000L
                     try {
-                        tick()
+                        val screenOn = pm?.isInteractive != false
+                        if (screenOn) {
+                            val charging = BatteryReader.read(this@RobitService).charging
+                            tick()
+                            nextDelay = if (charging) 3000L else 6000L
+                        } else {
+                            // Slow down background work significantly while screen is off
+                            tick()
+                            nextDelay = 15_000L
+                        }
                     } catch (e: Throwable) {
                         CrashLog.append(this@RobitService, "service.tick", e)
                     }
-                    delay(3000)
+                    delay(nextDelay)
                 }
             }
         }
@@ -114,7 +125,10 @@ class RobitService : Service() {
 
     private fun tick() {
         val p = ModulePrefs(this)
-        if (!p.chargingEnabled && !p.tempEnabled && !p.stepsEnabled && !p.connEnabled && !p.matchEnabled && !p.weatherEnabled && !p.pinnedEnabled) {
+        if (!p.chargingEnabled && !p.tempEnabled && !p.stepsEnabled && !p.connEnabled &&
+            !p.matchEnabled && !p.weatherEnabled && !p.pinnedEnabled &&
+            !p.privacyEnabled && !p.lockIslandEnabled
+        ) {
             stopSelf()
             return
         }

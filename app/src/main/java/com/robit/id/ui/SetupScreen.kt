@@ -299,7 +299,7 @@ private fun titleOf(step: Step, version: String): String = when (step) {
 private fun subtitleOf(step: Step, xiaomi: Boolean): String = when (step) {
     Step.WELCOME -> "2-in-1 HyperIsland, Android Island & Tepi Island asli dalam satu aplikasi."
     Step.LANGUAGE -> ""
-    Step.APPEARANCE -> "Pilih tema terang/gelap dan gaya Material 3, HyperOS 3.3, atau HyperOS 4 Glass."
+    Step.APPEARANCE -> "Pilih tema terang/gelap dan gaya Material 3 atau Miuix Glass (HyperOS 4)."
     Step.TERMS -> ""
     Step.CHARGING -> "Watts, percentage and time left in the island, with battery temperature alongside."
     Step.STEPS -> "Follow your daily goal as the orange walker icon moves toward the flag (or any color u choose idk man)."
@@ -879,9 +879,7 @@ private fun LanguageList(prefs: ModulePrefs) {
         listOf(
             Lang.SYSTEM to "System default",
             Lang.ID to "Bahasa Indonesia",
-            Lang.EN to "English",
-            Lang.VI to "Tiếng Việt",
-            Lang.ES to "Español (Latinoamérica)"
+            Lang.EN to "English"
         ).forEachIndexed { index, (key, label) ->
             LanguageRow(index, key, label, prefs)
         }
@@ -1518,7 +1516,6 @@ private fun AppearanceHero(prefs: ModulePrefs) {
             )
         }
         SetupOption("Miuix Glass (HyperOS 4)", "Kaca buram berlapis dengan highlight tepi", uiStyle == "glass") { setStyle("glass") }
-        SetupOption("Miuix / HyperOS 3.3", "Kartu tegas 20dp & tab bar kapsul", uiStyle == "miuix") { setStyle("miuix") }
         SetupOption("Material 3", "Warna dinamis Material You standar", uiStyle == "m3") { setStyle("m3") }
     }
 }

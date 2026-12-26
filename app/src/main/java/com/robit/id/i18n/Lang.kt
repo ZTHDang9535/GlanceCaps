@@ -10,43 +10,41 @@ object Lang {
     const val SYSTEM = "system"
     const val EN = "en"
     const val ID = "id"
-    const val VI = "vi"
-    const val ES = "es"
 
     var setting by mutableStateOf(SYSTEM)
 
     val code: String
         get() = when (setting) {
-            ID, VI, ES, EN -> setting
+            ID, EN -> setting
             else -> when (Locale.getDefault().language) {
                 "id", "in" -> ID // Android Java locale returns "in" for Indonesian
-                "vi" -> VI
-                "es" -> ES
                 else -> EN
             }
         }
 
-    val isVi: Boolean get() = code == VI
     val isId: Boolean get() = code == ID
 
     val translating: Boolean get() = code != EN
 
     val locale: Locale
         get() = when (code) {
-            ID -> Locale("id", "ID")
-            VI -> Locale("vi", "VN")
-            ES -> Locale("es", "419")
+            ID -> Locale.forLanguageTag("id-ID")
             else -> Locale.getDefault()
         }
 
     fun load(p: ModulePrefs) {
-        setting = p.language
+        setting = when (p.language) {
+            SYSTEM, ID, EN -> p.language
+            else -> {
+                // Safe migration for users who previously picked removed locales (vi/es)
+                p.language = ID
+                ID
+            }
+        }
     }
 }
 
 fun tr(text: String): String = when (Lang.code) {
     Lang.ID -> Id.translate(text)
-    Lang.VI -> Vi.translate(text)
-    Lang.ES -> Es.translate(text)
     else -> text
 }

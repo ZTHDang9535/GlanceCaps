@@ -303,9 +303,7 @@ private fun AppearancePage(prefs: ModulePrefs, onBack: () -> Unit) {
                 options = listOf(
                     Lang.SYSTEM to "System default",
                     Lang.ID to "Bahasa Indonesia",
-                    Lang.EN to "English",
-                    Lang.VI to "Tiếng Việt",
-                    Lang.ES to "Español (Latinoamérica)"
+                    Lang.EN to "English"
                 ),
                 selected = Lang.setting
             ) { key ->
@@ -318,10 +316,9 @@ private fun AppearancePage(prefs: ModulePrefs, onBack: () -> Unit) {
                 subtitle = null,
                 options = listOf(
                     "m3" to "Material 3",
-                    "miuix" to "Miuix / HyperOS 3.3",
                     "glass" to "Miuix Glass (HyperOS 4)"
                 ),
-                selected = prefs.uiStyle
+                selected = UiState.uiStyle
             ) { style ->
                 prefs.uiStyle = style
                 UiState.load(prefs)
@@ -676,11 +673,7 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
         "light" -> "Light"
         "dark" -> "Dark"
         else -> "Follow system"
-    } + when {
-        isGlass() -> " • HyperOS 4 Glass"
-        isMiuix() -> " • HyperOS 3.3"
-        else -> " • M3"
-    }
+    } + if (isGlass()) " • HyperOS 4 Glass" else " • M3"
     val islandLabel = when {
         prefs.islandMode == "tepi" -> "Tepi Island"
         !xiaomi && !LiveUpdates.supported() -> "Notification"

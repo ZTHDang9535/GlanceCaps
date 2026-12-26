@@ -78,7 +78,9 @@ class ConnectivityMonitor(context: Context) {
             try {
                 val p = ModulePrefs(ctx)
                 if (!running || lastHotspot != true) return
-                if (p.connHotspot) {
+                val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+                val screenOn = pm?.isInteractive != false
+                if (screenOn && p.connHotspot) {
                     val clients = readHotspotClients()
                     val mbText = formatBytes(readHotspotUsedBytes())
                     val detail = "$clients org • $mbText"
@@ -87,7 +89,7 @@ class ConnectivityMonitor(context: Context) {
                         postPersistentHotspot(detail, p)
                     }
                 }
-                handler.postDelayed(this, HOTSPOT_POLL_MS)
+                handler.postDelayed(this, if (screenOn) HOTSPOT_POLL_MS else 15_000L)
             } catch (e: Throwable) {
                 CrashLog.append(ctx, "connectivity.hotspot.poll", e)
             }
@@ -526,7 +528,7 @@ class ConnectivityMonitor(context: Context) {
 
     companion object {
         private const val ACTION_WIFI_AP_STATE_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED"
-        private const val HOTSPOT_POLL_MS = 4000L
+        private const val HOTSPOT_POLL_MS = 6000L
         private const val AIRPLANE_QUIET_MS = 6000L
 
         @Volatile
