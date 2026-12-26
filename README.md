@@ -22,10 +22,10 @@
 ## Fitur Utama
 
 - **3 Mode Island** lewat bar mengambang di halaman **Modul**: **Xiaomi HyperIsland**, **Android Island (Live Update)**, dan **Tepi Island asli v2.6.1** (2-in-1 tertanam sebagai modul `:tepi`).
-- **Modul Lengkap:** Pengisian daya, suhu baterai, langkah harian, konektivitas (Wi-Fi, Bluetooth, Mode Pesawat, **Hotspot** jumlah pengguna & MB), cuaca, Matchday, panggilan, RAM, lirik musik, notifikasi, dan Pinned Island.
+- **Modul Lengkap:** Pengisian daya, suhu baterai, langkah harian, konektivitas (Wi-Fi, Bluetooth, Mode Pesawat, **Hotspot** jumlah pengguna & MB), cuaca, Matchday, panggilan, RAM, lirik musik, **Downloads**, **Mirror notifications**, **Privacy indicators**, **Lock screen island**, dan Pinned Island.
 - **Tepi Island Asli:** 9 tab lengkap (Beranda, Musik & Lirik, Rak, Kontrol, Timer, Agenda, Ibadah, Catatan, Agen), gaya kaca *Liquid / Frosted*, lirik layar kunci, dan tur 6 halaman.
-- **Gaya Antarmuka:** Pilihan **Material 3** atau **Miuix / HyperOS 3.3** (palet OLED, kartu 20dp, dan tab bar kapsul mengambang) + dukungan penuh **Bahasa Indonesia**.
-- **Updater Otomatis:** Notifikasi & unduh/pasang pembaruan langsung di dalam aplikasi tanpa browser.
+- **Gaya Antarmuka:** Pilihan **Material 3**, **Miuix / HyperOS 3.3**, atau **`Miuix Glass` (HyperOS 4 asli)** + dukungan penuh **Bahasa Indonesia**.
+- **Updater Otomatis Aman:** Unduh/pasang pembaruan langsung di dalam aplikasi (HTTPS wajib & verifikasi tanda tangan APK).
 
 ## Instalasi
 
@@ -39,13 +39,16 @@ Aktifkan izin notifikasi/pulau (dan **Autostart** di Xiaomi) serta izin overlay/
 
 | Versi | Tanggal | Ringkasan |
 |---|---|---|
-| **`v1.0.10`** *(terbaru)* | 2026-12-25 | Tambah **Miuix Glass (HyperOS 4)**, modul setara GlanceCaps v1.3.0 (**Lock screen island**, **Privacy indicators**, **Downloads**, **Mirror notifications**), dan **Setup guide** khusus ROBIT |
+| **`v1.1.0`** *(terbaru)* | 2026-12-26 | Logo ROBIT baru, perbaikan CI/CD (`paths-ignore`, safe delimiter, sinkronisasi `versionCode`), hapus dead code `TepiTranslator.kt` & duplikasi ML Kit, serta selaraskan `minSdk` `:tepi` |
 
 <details>
-<summary>Lihat versi sebelumnya (v1.0.1 – v1.0.9)</summary>
+<summary>Lihat versi sebelumnya (v1.0.1 – v1.0.16)</summary>
 
 | Versi | Tanggal | Commit | Ringkasan |
 |---|---|---|---|
+| `v1.0.16` | 2026-12-26 | `532a0f8` | Merge `security-fixes`: hapus tracking keystore & `.kotlin/`, signing via GitHub Secrets, `allowBackup="false"`, dan pengerasan `UpdateChecker.kt` |
+| `v1.0.14` | 2026-12-25 | `fb62c2b` | Gunakan library **`miuix-glass` asli** (`0.9.5-rc06`) dari `compose-miuix-ui/miuix` (Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, SDK 37.2) |
+| `v1.0.11` | 2026-12-25 | `ed46715` | Modul setara GlanceCaps v1.3.0 (**Lock screen island**, **Privacy indicators**, **Downloads**, **Mirror notifications**) dan **Setup guide** khusus ROBIT |
 | `v1.0.9` | 2026-12-25 | `a9727a8` | Tambah opsi **Gaya antarmuka** di Pengaturan → Tampilan: **Material 3** atau **Miuix / HyperOS 3.3** |
 | `v1.0.8` | 2026-12-25 | `cadc497` | Hapus baris **Tepi Island** duplikat di Pengaturan, perbaiki teks vertikal **Tur 6 Halaman**, perbaiki judul bahasa, & tambah fitur **Hotspot** (jumlah pengguna & MB) |
 | `v1.0.7` | 2026-12-25 | `3b85032` | Hapus engine Tepi lama & tombol perantara; tab **Tepi Island** langsung membuka aplikasi Tepi asli |
@@ -62,3 +65,4 @@ Aktifkan izin notifikasi/pulau (dan **Autostart** di Xiaomi) serta izin overlay/
 
 - **Upstream Fork:** [GlanceCaps](https://github.com/ZTHDang9535/GlanceCaps) oleh **ZTHDang9535**.
 - **Modul `:tepi` (Lisensi MIT):** Berbasis [Tepi untuk Android](https://github.com/odlaver/tepi-android) — `Copyright (c) 2026 R. Revaldo Vabiansyah (odlaver), https://github.com/odlaver/tepi-android` (lihat [LICENSE](LICENSE) dan [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+- **UI HyperOS 4:** [Miuix (`miuix-ui`, `miuix-blur`, `miuix-glass`)](https://github.com/compose-miuix-ui/miuix) (Apache 2.0).

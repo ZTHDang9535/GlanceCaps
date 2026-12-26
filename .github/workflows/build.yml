@@ -3,6 +3,10 @@ name: Build & Publish Release APK
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - '*.md'
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -21,22 +25,41 @@ jobs:
         id: ver
         run: |
           BASE_COMMIT="6a72073"
+          BASE_110="532a0f8"
           if git cat-file -e "${BASE_COMMIT}^{commit}" 2>/dev/null; then
-            PATCH=$(git rev-list --count "${BASE_COMMIT}..HEAD")
+            TOTAL_COUNT=$(git rev-list --count "${BASE_COMMIT}..HEAD")
           else
-            PATCH=$(git rev-list --count HEAD)
+            TOTAL_COUNT=$(git rev-list --count HEAD)
           fi
-          if [ "$PATCH" -lt 1 ]; then PATCH=1; fi
-          VERSION="1.0.${PATCH}"
+          if [ "$TOTAL_COUNT" -lt 1 ]; then TOTAL_COUNT=1; fi
+
+          CODE="$TOTAL_COUNT"
+          if git cat-file -e "${BASE_110}^{commit}" 2>/dev/null; then
+            SINCE_110=$(git rev-list --count "${BASE_110}..HEAD")
+            if [ "$SINCE_110" -ge 1 ]; then
+              PATCH=$((SINCE_110 - 1))
+              VERSION="1.1.${PATCH}"
+            else
+              VERSION="1.0.${TOTAL_COUNT}"
+            fi
+          else
+            VERSION="1.1.0"
+          fi
           TAG="v${VERSION}"
+
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
             VERSION="${TAG#v}"
+            TAG_PATCH=$(echo "$VERSION" | awk -F. '{print ($1-1)*1000 + $2*100 + $3}')
+            if [[ "$TAG_PATCH" =~ ^[0-9]+$ ]] && [ "$TAG_PATCH" -gt "$CODE" ]; then
+              CODE="$TAG_PATCH"
+            fi
           fi
+
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "code=${PATCH}" >> "$GITHUB_OUTPUT"
+          echo "code=${CODE}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "Computed version: ${TAG} (versionCode=${PATCH})"
+          echo "Computed version: ${TAG} (versionCode=${CODE})"
 
           {
             echo "## ROBIT ${TAG}"
@@ -47,14 +70,20 @@ jobs:
             echo ""
             echo "> Pengguna ROBIT versi sebelumnya dapat memperbarui **langsung dari dalam aplikasi** (Settings → Pembaruan) tanpa membuka browser."
             echo ""
-            echo "### Timeline Versi Otomatis (Mulai dari \`v1.0.1\`)"
+            echo "### Timeline Versi Otomatis"
             echo ""
             echo "| Versi | Tanggal | Commit | Perubahan |"
             echo "|---|---|---|---|"
             COUNT=0
-            git log --reverse --format="%h|%ad|%s" --date=short "${BASE_COMMIT}..HEAD" | while IFS='|' read -r HASH DATE MSG; do
+            git log --reverse --format="%h%x1f%ad%x1f%s" --date=short "${BASE_COMMIT}..HEAD" | while IFS=$'\x1f' read -r HASH DATE MSG; do
               COUNT=$((COUNT + 1))
-              printf "| \`v1.0.%s\` | %s | \`%s\` | %s |\n" "$COUNT" "$DATE" "$HASH" "$MSG"
+              SAFE_MSG="${MSG//|/\\|}"
+              if [ "$COUNT" -le 16 ]; then
+                VER_LABEL="v1.0.${COUNT}"
+              else
+                VER_LABEL="v1.1.$((COUNT - 17))"
+              fi
+              printf "| \`%s\` | %s | \`%s\` | %s |\n" "$VER_LABEL" "$DATE" "$HASH" "$SAFE_MSG"
             done | tac
           } > release_notes.md
           cat release_notes.md
