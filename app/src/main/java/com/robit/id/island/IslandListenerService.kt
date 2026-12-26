@@ -17,6 +17,7 @@ class IslandListenerService : NotificationListenerService() {
     private var sessionListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
     private val callbacks = HashMap<MediaController, MediaController.Callback>()
     private var lastDownloadKey: String? = null
+    private var lastMapsKey: String? = null
 
     private fun watchMedia() {
         try {
@@ -76,7 +77,11 @@ class IslandListenerService : NotificationListenerService() {
             val list = activeNotifications
             IslandWatcher.scan(list, packageName)
             watchMedia()
-            list?.forEach { handleCall(it) }
+            list?.forEach {
+                handleCall(it)
+                HotspotTracker.onNotificationPosted(it)
+                handleMaps(it)
+            }
             PinnedController.refresh(this)
         } catch (e: Throwable) {
             CrashLog.append(this, "listener.connect", e)
@@ -86,6 +91,8 @@ class IslandListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val changed = IslandWatcher.posted(sbn, packageName)
         handleCall(sbn)
+        HotspotTracker.onNotificationPosted(sbn)
+        handleMaps(sbn)
         handleDownload(sbn)
         handleMirror(sbn)
         if (changed) PinnedController.refreshSoon(this, 0L)
@@ -94,10 +101,17 @@ class IslandListenerService : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         val changed = IslandWatcher.removed(sbn)
         CallTracker.end(this, sbn.key)
+        HotspotTracker.onNotificationRemoved(sbn)
         if (sbn.key == lastDownloadKey) {
             lastDownloadKey = null
             try {
                 getSystemService(NotificationManager::class.java)?.cancel(RobitNotifications.ID_DOWNLOAD)
+            } catch (_: Throwable) { }
+        }
+        if (sbn.key == lastMapsKey) {
+            lastMapsKey = null
+            try {
+                getSystemService(NotificationManager::class.java)?.cancel(RobitNotifications.ID_MAPS)
             } catch (_: Throwable) { }
         }
         if (changed) PinnedController.refreshSoon(this, 500L)
@@ -107,8 +121,48 @@ class IslandListenerService : NotificationListenerService() {
         unwatchMedia()
         IslandWatcher.clear()
         CallTracker.end(this)
+        HotspotTracker.clear()
         lastDownloadKey = null
+        lastMapsKey = null
         PinnedController.refreshSoon(this, 0L)
+    }
+
+    private fun handleMaps(sbn: StatusBarNotification) {
+        try {
+            if (sbn.packageName != "com.google.android.apps.maps") return
+            val p = ModulePrefs(this)
+            if (!p.mapsNavEnabled || p.islandMode == "tepi") return
+            val n = sbn.notification ?: return
+            if (!sbn.isOngoing && n.category != Notification.CATEGORY_NAVIGATION) return
+            val extras = n.extras ?: return
+            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+            val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+            val sub = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim().orEmpty()
+            val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim().orEmpty()
+            if (title.isBlank() && text.isBlank() && sub.isBlank()) return
+
+            val primary = title.ifBlank { bigText.lineSequence().firstOrNull()?.trim().orEmpty() }.ifBlank { "Navigasi" }
+            val secondary = sub.ifBlank { text }.ifBlank { bigText.lineSequence().drop(1).firstOrNull()?.trim().orEmpty() }.ifBlank { "Maps" }
+
+            lastMapsKey = sbn.key
+            RobitNotifications.ensureChannels(this)
+            IslandPoster.post(
+                this,
+                RobitNotifications.ID_MAPS,
+                RobitNotifications.simpleIsland(
+                    ctx = this,
+                    title = primary,
+                    subtitle = secondary,
+                    accentHex = "#2563EB",
+                    progress = null,
+                    contentIntent = n.contentIntent,
+                    iconKind = IslandIcons.Kind.NAV,
+                    smallIconRes = com.robit.id.R.drawable.ic_navigation,
+                )
+            )
+        } catch (e: Throwable) {
+            CrashLog.append(this, "listener.maps", e)
+        }
     }
 
     private fun handleDownload(sbn: StatusBarNotification) {

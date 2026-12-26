@@ -85,6 +85,10 @@
             android:name=".call.CallActionReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".timer.TimerActionReceiver"
+            android:exported="false" />
+
         <service
             android:name=".island.IslandListenerService"
             android:exported="true"

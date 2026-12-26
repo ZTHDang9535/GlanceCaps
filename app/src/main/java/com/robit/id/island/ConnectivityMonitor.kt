@@ -42,6 +42,8 @@ class ConnectivityMonitor(context: Context) {
     private var lastHotspot: Boolean? = null
     private var hotspotBaseBytes: Long = -1L
     private var lastHotspotDetail: String? = null
+    private var lastHotspotClients: Int? = null
+    private var pendingHotspotOff: Runnable? = null
     private var airplaneChangedAt = 0L
     private var lastSsid: String? = null
     private var capSsid: String? = null
@@ -77,13 +79,21 @@ class ConnectivityMonitor(context: Context) {
         override fun run() {
             try {
                 val p = ModulePrefs(ctx)
-                if (!running || lastHotspot != true) return
+                if (!running) return
                 val pm = ctx.getSystemService(android.os.PowerManager::class.java)
                 val screenOn = pm?.isInteractive != false
+                val hwOn = readHotspot()
+                val clients = readHotspotClients()
+                lastHotspotClients = clients
+                val keepAlive = p.keepHotspotIslandWhileConnected && (clients != null && clients > 0)
+                if (lastHotspot != true && !hwOn && !keepAlive) return
+
                 if (screenOn && p.connHotspot) {
-                    val clients = readHotspotClients()
                     val mbText = formatBytes(readHotspotUsedBytes())
-                    val detail = "$clients org • $mbText"
+                    val detail = when {
+                        clients != null -> "$clients org • $mbText"
+                        else -> "Aktif • $mbText"
+                    }
                     if (detail != lastHotspotDetail) {
                         lastHotspotDetail = detail
                         postPersistentHotspot(detail, p)
@@ -223,17 +233,35 @@ class ConnectivityMonitor(context: Context) {
                     11 -> false // WIFI_AP_STATE_DISABLED
                     else -> return
                 }
-                if (lastHotspot == on) return
-                lastHotspot = on
-                handler.removeCallbacks(hotspotTask)
                 if (on) {
+                    pendingHotspotOff?.let { handler.removeCallbacks(it) }
+                    pendingHotspotOff = null
+                    if (lastHotspot == true) return
+                    lastHotspot = true
+                    handler.removeCallbacks(hotspotTask)
                     hotspotBaseBytes = readMobileOrTotalBytes()
                     lastHotspotDetail = null
                     if (p.connHotspot) handler.post(hotspotTask)
                 } else {
-                    hotspotBaseBytes = -1L
-                    lastHotspotDetail = null
-                    if (p.connHotspot) post(ConnKind.HOTSPOT, false, null, p)
+                    if (lastHotspot == false) return
+                    if (pendingHotspotOff != null) return
+                    val offTask = Runnable {
+                        pendingHotspotOff = null
+                        val hwNow = readHotspot()
+                        val cNow = readHotspotClients()
+                        if (hwNow || (p.keepHotspotIslandWhileConnected && cNow != null && cNow > 0)) {
+                            if (p.connHotspot) handler.post(hotspotTask)
+                            return@Runnable
+                        }
+                        lastHotspot = false
+                        handler.removeCallbacks(hotspotTask)
+                        hotspotBaseBytes = -1L
+                        lastHotspotDetail = null
+                        lastHotspotClients = null
+                        if (p.connHotspot) post(ConnKind.HOTSPOT, false, null, p)
+                    }
+                    pendingHotspotOff = offTask
+                    handler.postDelayed(offTask, HOTSPOT_OFF_DEBOUNCE_MS)
                 }
             }
         }
@@ -445,33 +473,48 @@ class ConnectivityMonitor(context: Context) {
         (m.invoke(wm) as? Boolean) == true
     } catch (_: Throwable) { false }
 
-    private fun readHotspotClients(): Int {
-        // Best-effort non-root count from /proc/net/arp, falling back to `ip neigh`
+    private fun readHotspotClients(): Int? {
+        // Tier 1: System tethering/hotspot notification (most accurate on Android 11+ / HyperOS)
+        HotspotTracker.freshNotificationCount()?.let { return it }
+
+        // Tier 2: `ip neigh show` filtering tether interfaces
         try {
-            val f = java.io.File("/proc/net/arp")
-            if (f.canRead()) {
-                val count = f.readLines().drop(1).count { line ->
-                    val parts = line.trim().split(Regex("\\s+"))
-                    if (parts.size < 6) return@count false
-                    val flags = parts[2]
-                    val mac = parts[3]
-                    val iface = parts[5].lowercase()
-                    flags == "0x2" && mac != "00:00:00:00:00:00" &&
-                        (iface.startsWith("ap") || iface.startsWith("swlan") || iface.startsWith("softap") || iface.startsWith("wlan"))
+            val p = Runtime.getRuntime().exec(arrayOf("ip", "neigh", "show"))
+            val out = p.inputStream.bufferedReader().readLines()
+            p.waitFor()
+            if (out.isNotEmpty()) {
+                val count = out.count { line ->
+                    val l = line.lowercase()
+                    (l.contains("reachable") || l.contains("stale") || l.contains("delay")) &&
+                        (l.contains("dev ap") || l.contains("dev swlan") || l.contains("dev softap") ||
+                            l.contains("dev wlan1") || l.contains("dev wlan2"))
                 }
                 if (count > 0) return count
             }
         } catch (_: Throwable) { }
-        return try {
-            val p = Runtime.getRuntime().exec(arrayOf("ip", "neigh"))
-            val out = p.inputStream.bufferedReader().readLines()
-            p.waitFor()
-            out.count { line ->
-                val l = line.lowercase()
-                (l.contains("reachable") || l.contains("stale") || l.contains("delay") || l.contains("probe")) &&
-                    (l.contains("dev ap") || l.contains("dev swlan") || l.contains("dev softap") || l.contains("dev wlan"))
+
+        // Tier 3: `/proc/net/arp` fallback (non-0x0 flags, tether interfaces)
+        try {
+            val f = java.io.File("/proc/net/arp")
+            if (f.canRead()) {
+                val lines = f.readLines()
+                if (lines.size > 1) {
+                    val count = lines.drop(1).count { line ->
+                        val parts = line.trim().split(Regex("\\s+"))
+                        if (parts.size < 6) return@count false
+                        val flags = parts[2]
+                        val mac = parts[3]
+                        val iface = parts[5].lowercase()
+                        flags != "0x0" && mac != "00:00:00:00:00:00" &&
+                            (iface.startsWith("ap") || iface.startsWith("swlan") || iface.startsWith("softap") ||
+                                iface == "wlan1" || iface == "wlan2")
+                    }
+                    if (count > 0) return count
+                }
             }
-        } catch (_: Throwable) { 0 }
+        } catch (_: Throwable) { }
+
+        return null
     }
 
     private fun readMobileOrTotalBytes(): Long {
@@ -529,6 +572,7 @@ class ConnectivityMonitor(context: Context) {
     companion object {
         private const val ACTION_WIFI_AP_STATE_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED"
         private const val HOTSPOT_POLL_MS = 6000L
+        private const val HOTSPOT_OFF_DEBOUNCE_MS = 6000L
         private const val AIRPLANE_QUIET_MS = 6000L
 
         @Volatile

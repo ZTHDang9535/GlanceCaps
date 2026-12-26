@@ -37,29 +37,38 @@ object IslandText {
     fun count(n: Int): String = String.format(Locale.getDefault(), "%,d", n)
 
     fun charging(ctx: Context, s: BatterySnapshot, eta: Int?, p: ModulePrefs): Texts {
+        val validWatts = s.watts in 0.5f..250f
+        val isFast = s.charging && !s.full && validWatts && s.watts >= 15f
         val title = when {
             s.full -> "Fully charged"
             !s.charging -> "${s.level}%"
-            p.chgShowWatts -> fig(formatWatts(s.watts), 6)
+            p.chgShowWatts && validWatts -> fig(formatWatts(s.watts), 6)
+            isFast && p.chargingAdvancedEnabled -> "Fast Charging"
             else -> "Charging"
         }
         if (!s.charging) return Texts(title, "Not charging")
 
         val parts = ArrayList<String>()
         if (p.chgShowPercent) parts.add(fig("${s.level}%", 4))
+        if (p.chargingAdvancedEnabled && isFast && p.chgShowWatts) {
+            parts.add("Fast")
+        }
+        if (p.chargingAdvancedEnabled && s.tempC in 1f..80f) {
+            parts.add(formatTemp(s.tempC, p.tempUseF))
+        }
         val remaining = if (!s.full && p.chgShowRemaining) {
-            if (eta != null) etaText(eta) else fig("-- min", 6)
+            if (eta != null) etaText(eta) else null
         } else null
-        if (!s.full && p.chgShowClock) parts.add(if (eta != null) clock(ctx, eta) else "--:--")
+        if (!s.full && p.chgShowClock && eta != null) parts.add(clock(ctx, eta))
 
         val all = parts + listOfNotNull(remaining)
-        var content = parts.joinToString(" - ")
+        var content = parts.joinToString(" • ")
         var sub = remaining
         if (content.isEmpty()) {
-            content = sub ?: "Charging"
+            content = sub ?: if (isFast) "Fast Charging" else "Charging"
             sub = null
         }
-        return Texts(title, all.joinToString(" - "), title, content, sub)
+        return Texts(title, all.joinToString(" • "), title, content, sub)
     }
 
     fun temperature(s: BatterySnapshot, p: ModulePrefs): Texts {

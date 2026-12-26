@@ -21,6 +21,8 @@ import com.robit.id.weather.WeatherTracker
 import com.robit.id.steps.StepSensor
 import com.robit.id.steps.StepStore
 import com.robit.id.steps.Steps
+import com.robit.id.prayer.PrayerTimes
+import com.robit.id.timer.TimerController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -66,6 +68,8 @@ class RobitService : Service() {
     private var lastChargingSig = ""
     private var lastTempSig = ""
     private var lastStepsSig = ""
+    private var lastPrayerSig = ""
+    private var prayerShown = false
     private var smoothW = 0f
     private var lastSteps = -1
     private var lastStepChangeAt = 0L
@@ -107,7 +111,11 @@ class RobitService : Service() {
                         if (screenOn) {
                             val charging = BatteryReader.read(this@RobitService).charging
                             tick()
-                            nextDelay = if (charging) 3000L else 6000L
+                            nextDelay = when {
+                                TimerController.isRunning() -> 1000L
+                                charging -> 3000L
+                                else -> 6000L
+                            }
                         } else {
                             // Slow down background work significantly while screen is off
                             tick()
@@ -127,7 +135,8 @@ class RobitService : Service() {
         val p = ModulePrefs(this)
         if (!p.chargingEnabled && !p.tempEnabled && !p.stepsEnabled && !p.connEnabled &&
             !p.matchEnabled && !p.weatherEnabled && !p.pinnedEnabled &&
-            !p.privacyEnabled && !p.lockIslandEnabled
+            !p.privacyEnabled && !p.lockIslandEnabled && !p.prayerEnabled &&
+            !TimerController.isActive()
         ) {
             stopSelf()
             return
@@ -388,6 +397,41 @@ class RobitService : Service() {
             }
         }
 
+        guard("timer") {
+            if (TimerController.isActive()) {
+                TimerController.tick(this)
+            }
+        }
+
+        guard("prayer") {
+            val next = PrayerTimes.activeCountdown(p)
+            if (next != null && p.islandMode != "tepi" && !hold) {
+                val sig = "${next.name}|${next.minutesLeft}|${next.timeText}|${p.islandMode}"
+                if (!prayerShown || sig != lastPrayerSig) {
+                    IslandPoster.post(
+                        this,
+                        RobitNotifications.ID_PRAYER,
+                        RobitNotifications.simpleIsland(
+                            ctx = this,
+                            title = next.name,
+                            subtitle = "${next.minutesLeft} mnt • ${next.timeText}",
+                            accentHex = "#10B981",
+                            progress = null,
+                            contentIntent = null,
+                            iconKind = IslandIcons.Kind.MOSQUE,
+                            smallIconRes = com.robit.id.R.drawable.ic_mosque,
+                        )
+                    )
+                    lastPrayerSig = sig
+                    prayerShown = true
+                }
+            } else {
+                if (prayerShown) nm.cancel(RobitNotifications.ID_PRAYER)
+                prayerShown = false
+                lastPrayerSig = ""
+            }
+        }
+
         resuming = false
 
         guard("recover") { if (p.xmsfPending) ShizukuWorkaround.recover(this) }
@@ -420,6 +464,9 @@ class RobitService : Service() {
             nm.cancel(RobitNotifications.ID_LOCK)
             nm.cancel(RobitNotifications.ID_DOWNLOAD)
             nm.cancel(RobitNotifications.ID_MIRROR)
+            nm.cancel(RobitNotifications.ID_TIMER)
+            nm.cancel(RobitNotifications.ID_MAPS)
+            nm.cancel(RobitNotifications.ID_PRAYER)
             PinnedController.forget()
         } catch (e: Throwable) { }
         super.onDestroy()
@@ -439,7 +486,10 @@ class RobitService : Service() {
                 } else {
                     privacyMonitor?.stop()
                 }
-                if (p.chargingEnabled || p.tempEnabled || p.stepsEnabled || p.connEnabled || p.matchEnabled || p.weatherEnabled || p.pinnedEnabled || needPrivacy) {
+                if (p.chargingEnabled || p.tempEnabled || p.stepsEnabled || p.connEnabled ||
+                    p.matchEnabled || p.weatherEnabled || p.pinnedEnabled || needPrivacy ||
+                    p.prayerEnabled || TimerController.isActive()
+                ) {
                     ContextCompat.startForegroundService(ctx, intent)
                 } else {
                     ctx.stopService(intent)

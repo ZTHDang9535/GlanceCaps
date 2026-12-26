@@ -51,6 +51,9 @@ object RobitNotifications {
     const val ID_PRIVACY = 1012
     const val ID_LOCK = 1013
     const val ID_DOWNLOAD = 1014
+    const val ID_TIMER = 1015
+    const val ID_MAPS = 1016
+    const val ID_PRAYER = 1017
 
     private const val PIC_BOLT = "miui.focus.pic_bolt"
     private const val PIC_THERMO = "miui.focus.pic_thermo"
@@ -439,14 +442,14 @@ object RobitNotifications {
         ConnKind.WIFI -> if (on) IslandIcons.Kind.WIFI_ON else IslandIcons.Kind.WIFI_OFF
         ConnKind.BLUETOOTH -> if (on) IslandIcons.Kind.BT_ON else IslandIcons.Kind.BT_OFF
         ConnKind.AIRPLANE -> if (on) IslandIcons.Kind.AIR_ON else IslandIcons.Kind.AIR_OFF
-        ConnKind.HOTSPOT -> if (on) IslandIcons.Kind.WIFI_ON else IslandIcons.Kind.WIFI_OFF
+        ConnKind.HOTSPOT -> IslandIcons.Kind.HOTSPOT
     }
 
     private fun connRes(kind: ConnKind, on: Boolean): Int = when (kind) {
         ConnKind.WIFI -> if (on) R.drawable.ic_wifi_on else R.drawable.ic_wifi_off
         ConnKind.BLUETOOTH -> if (on) R.drawable.ic_bluetooth_on else R.drawable.ic_bluetooth_off
         ConnKind.AIRPLANE -> if (on) R.drawable.ic_airplane_on else R.drawable.ic_airplane_off
-        ConnKind.HOTSPOT -> if (on) R.drawable.ic_wifi_on else R.drawable.ic_wifi_off
+        ConnKind.HOTSPOT -> R.drawable.ic_hotspot
     }
 
     fun connBitmap(ctx: Context, kind: ConnKind, on: Boolean): Bitmap {
@@ -1172,6 +1175,9 @@ object RobitNotifications {
         accentHex: String = "#3482FF",
         progress: Int? = null,
         contentIntent: android.app.PendingIntent? = null,
+        iconKind: IslandIcons.Kind = IslandIcons.Kind.WIFI_ON,
+        smallIconRes: Int = R.drawable.ic_bolt,
+        actions: List<Triple<String, Int, PendingIntent>> = emptyList(),
     ): Notification {
         ensureChannels(ctx)
         val p = ModulePrefs(ctx)
@@ -1179,16 +1185,16 @@ object RobitNotifications {
         val target = contentIntent ?: openApp(ctx)
         if (!useHyper(p)) {
             return LiveUpdates.build(
-                ctx, target, R.drawable.ic_bolt,
+                ctx, target, smallIconRes,
                 title = title,
                 text = subtitle,
-                shortText = title,
+                shortText = subtitle.ifBlank { title },
                 progress = progress,
                 accent = accent,
                 subText = "ROBIT"
             )
         }
-        val bmp = IslandIcons.glyph(ctx, IslandIcons.Kind.WIFI_ON, IslandIcons.lighten(accent, 0.3f), accent)
+        val bmp = IslandIcons.glyph(ctx, iconKind, IslandIcons.lighten(accent, 0.3f), accent)
         val pics = Bundle().apply {
             putParcelable(PIC_CONN, Icon.createWithBitmap(bmp))
             putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
@@ -1216,12 +1222,15 @@ object RobitNotifications {
             progress = progObj,
             expand = false
         )
-        val n = baseBuilder(ctx, R.drawable.ic_bolt, title, subtitle)
+        val builder = baseBuilder(ctx, smallIconRes, title, subtitle)
             .setContentIntent(target)
             .setLargeIcon(Icon.createWithBitmap(bmp))
             .apply { if (progress != null) setProgress(100, progress.coerceIn(0, 100), false) }
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
-            .build()
+        for ((label, res, pi) in actions) {
+            builder.addAction(Notification.Action.Builder(Icon.createWithResource(ctx, res), label, pi).build())
+        }
+        val n = builder.build()
         n.extras.putString("miui.focus.param", localize(JSONObject().put("param_v2", v2).toString()))
         return n
     }
