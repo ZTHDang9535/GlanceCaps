@@ -518,6 +518,13 @@ object Id {
         "Jadwal Sholat (Offline)" to "Jadwal Sholat (Offline)",
         "Info charging lengkap" to "Info charging lengkap",
         "Pertahankan island Hotspot saat ada perangkat" to "Pertahankan island Hotspot saat ada perangkat",
+        "Spk On" to "Aktif",
+        "Indikator" to "Indikator",
+        "Kontrol Cepat" to "Kontrol Cepat",
+        "Lokasi" to "Lokasi",
+        "Pengingat" to "Pengingat",
+        "Jadwal Hari Ini" to "Jadwal Hari Ini",
+        "Tampilan" to "Tampilan",
     )
 
     private val weatherWords = listOf(

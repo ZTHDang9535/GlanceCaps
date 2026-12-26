@@ -432,6 +432,7 @@ fun ModulesScreen(
                             icon = R.drawable.ic_lock,
                             title = "Lock screen island",
                             subtitle = if (lockIslandOn) "Indikator kunci/buka layar aktif" else "Off",
+                            onClick = { Haptics.tick(view); onOpen(9) }
                         ) {
                             HSwitch(lockIslandOn) {
                                 lockIslandOn = it
@@ -444,6 +445,7 @@ fun ModulesScreen(
                             icon = R.drawable.ic_check_circle,
                             title = "Privacy indicators",
                             subtitle = if (privacyOn) "Titik hijau kamera & kuning mikrofon" else "Off",
+                            onClick = { Haptics.tick(view); onOpen(10) }
                         ) {
                             HSwitch(privacyOn) {
                                 privacyOn = it
@@ -459,6 +461,7 @@ fun ModulesScreen(
                             icon = R.drawable.ic_download,
                             title = "Downloads",
                             subtitle = if (downloadsOn) "Tampilkan progres unduhan di island" else "Off",
+                            onClick = { Haptics.tick(view); onOpen(12) }
                         ) {
                             HSwitch(downloadsOn) {
                                 downloadsOn = it
@@ -476,6 +479,7 @@ fun ModulesScreen(
                                 mirrorIconOnly -> "Mode ikon saja"
                                 else -> "Cerminkan pesan chat ke island"
                             },
+                            onClick = { Haptics.tick(view); onOpen(13) }
                         ) {
                             HSwitch(mirrorOn) {
                                 mirrorOn = it
@@ -483,23 +487,9 @@ fun ModulesScreen(
                                 onChanged()
                             }
                         }
-                        if (mirrorOn) {
-                            RowDivider()
-                            RowItem(
-                                icon = null,
-                                title = "Icon-only mode",
-                                subtitle = "Sembunyikan isi pesan di island",
-                            ) {
-                                HSwitch(mirrorIconOnly) {
-                                    mirrorIconOnly = it
-                                    prefs.mirrorIconOnly = it
-                                    onChanged()
-                                }
-                            }
-                        }
                     }
 
-                    DailyModulesSection(prefs = prefs, onChanged = onChanged)
+                    DailyModulesSection(prefs = prefs, onChanged = onChanged, onOpen = onOpen)
                 }
             }
         }

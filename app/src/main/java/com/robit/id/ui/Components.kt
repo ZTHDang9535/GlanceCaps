@@ -388,11 +388,15 @@ fun SegmentedControl(
                                 onSelect(i)
                             }
                         }
-                        .padding(vertical = 10.dp),
+                        .padding(horizontal = 4.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        option, fontSize = 14.sp,
+                        option,
+                        fontSize = if (options.size >= 4) 12.sp else 14.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                     )
                 }
