@@ -54,6 +54,7 @@ object RobitNotifications {
     const val ID_TIMER = 1015
     const val ID_MAPS = 1016
     const val ID_PRAYER = 1017
+    const val ID_HOTSPOT = 1018
 
     private const val PIC_BOLT = "miui.focus.pic_bolt"
     private const val PIC_THERMO = "miui.focus.pic_thermo"
@@ -496,17 +497,29 @@ object RobitNotifications {
             IslandMarquee.totalMs(connectivityJson(kind, on, detail, p))
         )
 
-    fun connectivity(ctx: Context, kind: ConnKind, on: Boolean, detail: String?, p: ModulePrefs): Notification {
+    fun connectivity(
+        ctx: Context,
+        kind: ConnKind,
+        on: Boolean,
+        detail: String?,
+        p: ModulePrefs,
+        persistent: Boolean = false,
+    ): Notification {
         ensureChannels(ctx)
-        if (!useHyper(p)) return connectivityLive(ctx, kind, on, detail, p)
+        if (!useHyper(p)) return connectivityLive(ctx, kind, on, detail, p, persistent)
         val bmp = connBitmap(ctx, kind, on)
         val pics = Bundle()
         pics.putParcelable(PIC_CONN, Icon.createWithBitmap(bmp))
         pics.putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
         val name = connName(kind, on, detail)
-        val n = baseBuilder(ctx, connRes(kind, on), connState(kind, on, name != null), name ?: connLabel(kind))
+        val builder = baseBuilder(ctx, connRes(kind, on), connState(kind, on, name != null), name ?: connLabel(kind))
             .setLargeIcon(Icon.createWithBitmap(bmp))
-            .setTimeoutAfter(connDurationMs(kind, on, detail, p))
+            .setOnlyAlertOnce(persistent)
+            .setOngoing(persistent)
+        if (!persistent) {
+            builder.setTimeoutAfter(connDurationMs(kind, on, detail, p))
+        }
+        val n = builder
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
             .build()
         n.extras.putString("miui.focus.param", connectivityJson(kind, on, detail, p))
@@ -836,7 +849,14 @@ object RobitNotifications {
         )
     }
 
-    private fun connectivityLive(ctx: Context, kind: ConnKind, on: Boolean, detail: String?, p: ModulePrefs): Notification {
+    private fun connectivityLive(
+        ctx: Context,
+        kind: ConnKind,
+        on: Boolean,
+        detail: String?,
+        p: ModulePrefs,
+        persistent: Boolean = false,
+    ): Notification {
         val name = connName(kind, on, detail)
         return LiveUpdates.build(
             ctx, openApp(ctx), connRes(kind, on),
@@ -844,7 +864,7 @@ object RobitNotifications {
             text = name ?: connLabel(kind),
             shortText = if (on) "On" else "Off", progress = null,
             accent = Color.parseColor(connAccent(kind, on)),
-            timeoutMs = p.connSeconds.coerceIn(2, 10) * 1000L,
+            timeoutMs = if (persistent) 0L else p.connSeconds.coerceIn(2, 10) * 1000L,
             subText = "Connectivity"
         )
     }

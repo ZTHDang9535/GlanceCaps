@@ -79,7 +79,7 @@ class IslandListenerService : NotificationListenerService() {
             watchMedia()
             list?.forEach {
                 handleCall(it)
-                HotspotTracker.onNotificationPosted(it)
+                if (HotspotTracker.onNotificationPosted(it)) ConnectivityMonitor.notifyHotspotChanged()
                 handleMaps(it)
             }
             PinnedController.refresh(this)
@@ -91,7 +91,7 @@ class IslandListenerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val changed = IslandWatcher.posted(sbn, packageName)
         handleCall(sbn)
-        HotspotTracker.onNotificationPosted(sbn)
+        if (HotspotTracker.onNotificationPosted(sbn)) ConnectivityMonitor.notifyHotspotChanged()
         handleMaps(sbn)
         handleDownload(sbn)
         handleMirror(sbn)
@@ -101,7 +101,7 @@ class IslandListenerService : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         val changed = IslandWatcher.removed(sbn)
         CallTracker.end(this, sbn.key)
-        HotspotTracker.onNotificationRemoved(sbn)
+        if (HotspotTracker.onNotificationRemoved(sbn)) ConnectivityMonitor.notifyHotspotChanged()
         if (sbn.key == lastDownloadKey) {
             lastDownloadKey = null
             try {
