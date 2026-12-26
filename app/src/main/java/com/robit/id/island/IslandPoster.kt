@@ -31,12 +31,13 @@ object IslandPoster {
     private var watching = false
     private var scheduled = false
 
-    fun post(ctx: Context, id: Int, n: Notification) {
+    fun post(ctx: Context, id: Int, n: Notification, allowMarquee: Boolean = true) {
         val app = ctx.applicationContext
-        val plan = if (bypassOn(app)) null else IslandMarquee.prepare(n)
+        val plan = if (!allowMarquee || bypassOn(app)) null else IslandMarquee.prepare(n)
+        if (!allowMarquee) IslandMarquee.stop(id)
         track(id, n)
         send(app, id, n)
-        IslandMarquee.begin(app, id, n, plan)
+        if (allowMarquee) IslandMarquee.begin(app, id, n, plan)
         startWatch(app)
     }
 

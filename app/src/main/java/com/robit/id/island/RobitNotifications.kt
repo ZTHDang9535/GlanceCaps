@@ -1274,6 +1274,7 @@ object RobitNotifications {
         silent: Boolean = false,
         hideOnLockScreen: Boolean = false,
         transientAutoDismiss: Boolean = false,
+        explicitTimeoutMs: Long? = null,
     ): Notification {
         ensureChannels(ctx)
         val p = ModulePrefs(ctx)
@@ -1323,16 +1324,20 @@ object RobitNotifications {
             quiet = secretOnLock || silent
         )
         val paramJson = localize(JSONObject().put("param_v2", v2).toString())
-        val timeoutMs = if (transientAutoDismiss) {
-            val scrollMs = IslandMarquee.totalMs(paramJson)
-            if (scrollMs > 0L) (scrollMs + 600L).coerceIn(3_000L, 18_000L) else 3_000L
-        } else 0L
+        val timeoutMs = when {
+            explicitTimeoutMs != null && explicitTimeoutMs > 0L -> explicitTimeoutMs
+            transientAutoDismiss -> {
+                val scrollMs = IslandMarquee.totalMs(paramJson)
+                if (scrollMs > 0L) (scrollMs + 600L).coerceIn(3_000L, 18_000L) else 3_000L
+            }
+            else -> 0L
+        }
         val builder = baseBuilder(ctx, smallIconRes, title, subtitle)
             .setContentIntent(target)
             .setLargeIcon(Icon.createWithBitmap(bmp))
             .setOnlyAlertOnce(true)
             .apply {
-                if (transientAutoDismiss) {
+                if (transientAutoDismiss || timeoutMs > 0L) {
                     setOngoing(false)
                     setAutoCancel(true)
                     setTimeoutAfter(timeoutMs)
@@ -1353,16 +1358,16 @@ object RobitNotifications {
         ctx: Context,
         title: String,
         artist: String,
-        lyricLine: String,
-        albumArt: Bitmap? = null,
+        lyricPhrase: String,
     ): Notification {
         ensureChannels(ctx)
         val p = ModulePrefs(ctx)
         val accentHex = "#EC4899"
         val accent = Color.parseColor(accentHex)
-        val bmp = albumArt ?: IslandIcons.glyph(ctx, IslandIcons.Kind.MUSIC, IslandIcons.lighten(accent, 0.3f), accent)
-        val shortTitle = title.trim().take(18).ifBlank { "Musik" }
-        val rightText = lyricLine.trim().ifBlank { artist.trim().ifBlank { shortTitle } }
+        // No cover art bitmap: keep a lightweight small music note icon so it never duplicates HyperOS media island
+        val iconBmp = IslandIcons.flat(ctx, R.drawable.ic_music_note, Color.parseColor("#F472B6"), 64)
+        val shortTitle = PhraseChunker.splitIntoPhrases(title, maxChars = 14).firstOrNull() ?: "Musik"
+        val rightText = lyricPhrase.trim().ifBlank { artist.trim().ifBlank { shortTitle } }
         val sub = artist.trim().ifBlank { shortTitle }
         if (!useHyper(p)) {
             return LiveUpdates.build(
@@ -1372,12 +1377,12 @@ object RobitNotifications {
                 shortText = rightText,
                 progress = null,
                 accent = accent,
-                largeIcon = bmp,
+                largeIcon = null,
                 subText = "Lyrics"
             )
         }
         val pics = Bundle().apply {
-            putParcelable(PIC_LYRICS, Icon.createWithBitmap(bmp))
+            putParcelable(PIC_LYRICS, Icon.createWithBitmap(iconBmp))
             putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
         }
         val left = JSONObject().put("type", 1)
@@ -1390,7 +1395,7 @@ object RobitNotifications {
             .put("imageTextInfoRight", right)
         val island = JSONObject()
             .put("islandProperty", 1)
-            .put("islandPriority", 3)
+            .put("islandPriority", 5)
             .put("islandOrder", true)
             .put("highlightColor", accentHex)
             .put("bigIslandArea", big)
@@ -1402,7 +1407,7 @@ object RobitNotifications {
             aodTitle = shortTitle,
             island = island,
             base = baseInfo(shortTitle, rightText, sub, accentHex),
-            cardIcon = PIC_LYRICS,
+            cardIcon = null,
             progress = null,
             expand = false,
             canFloat = false,
@@ -1410,7 +1415,6 @@ object RobitNotifications {
         )
         val n = baseBuilder(ctx, R.drawable.ic_music_note, shortTitle, rightText)
             .setContentIntent(openApp(ctx))
-            .setLargeIcon(Icon.createWithBitmap(bmp))
             .setOnlyAlertOnce(true)
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
             .build()

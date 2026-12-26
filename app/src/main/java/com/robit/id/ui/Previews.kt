@@ -982,19 +982,21 @@ fun PrayerPreview(prefs: ModulePrefs, rev: Int) {
 
 @Composable
 fun LyricsPreview(prefs: ModulePrefs, rev: Int) {
-    val ctx = LocalContext.current
     val accent = Color(0xFFEC4899)
-    val bmp = remember {
-        IslandIcons.glyph(ctx, IslandIcons.Kind.MUSIC, android.graphics.Color.parseColor("#F472B6"), android.graphics.Color.parseColor("#EC4899"))
-    }
-    var mode by remember { mutableStateOf(0) } // 0 = Lirik Aktif, 1 = Tanpa Lirik
-    val rightText = if (mode == 0) "Berjalan di antara cahaya malam..." else "Tulus"
-    PreviewModeChips(listOf("Lirik Aktif", "Fallback Artis"), mode) { mode = it }
+    val noteTint = Color(0xFFF472B6)
+    var mode by remember { mutableStateOf(0) } // 0 = Frasa Lirik, 1 = Fallback Artis
+    val rightText = if (mode == 0) "di antara cahaya" else "Tulus"
+    PreviewModeChips(listOf("Frasa Lirik", "Fallback Artis"), mode) { mode = it }
     PillShell(accent) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlyphIcon(bmp, 22.dp)
-            Spacer(Modifier.width(8.dp))
-            Text("Hati-Hati di Jalan", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            androidx.compose.material3.Icon(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_music_note),
+                contentDescription = null,
+                tint = noteTint,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text("Hati-Hati", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
         Spacer(Modifier.width(12.dp))
         Text(
@@ -1009,10 +1011,10 @@ fun LyricsPreview(prefs: ModulePrefs, rev: Int) {
     }
     ParkingCard(
         title = "Hati-Hati di Jalan",
-        content = if (mode == 0) rightText else "Tulus • Lirik tersinkronisasi tidak tersedia",
+        content = if (mode == 0) "Per frasa • tanpa cover art" else "Tulus • Lirik tidak tersedia",
         sub = "LRCLIB • Pure HyperIsland",
         accent = accent,
-        icon = bmp,
+        icon = null,
         progress = null
     )
 }

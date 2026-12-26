@@ -2,7 +2,6 @@ package com.robit.id.lyrics
 
 import android.app.NotificationManager
 import android.content.Context
-import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
@@ -13,21 +12,27 @@ import android.os.SystemClock
 import com.robit.id.CrashLog
 import com.robit.id.data.ModulePrefs
 import com.robit.id.island.IslandPoster
+import com.robit.id.island.PhraseChunker
 import com.robit.id.island.RobitNotifications
 import java.util.concurrent.Executors
 
 /**
  * Event-driven Lyrics Controller for Pure HyperIsland.
  *
- * Battery-saving guarantees:
+ * Battery-saving & smooth-display guarantees:
  * - Fetches synced LRC lyrics ONCE per track change on a background thread.
- * - Computes current playback position from `PlaybackState.position` + elapsed time delta.
- * - Schedules the next UI update EXACTLY when the next lyric line's timestamp arrives (no 100ms polling).
+ * - Splits long lyric lines along word boundaries via [PhraseChunker.splitIntoPhrases]
+ *   and schedules phrase changes evenly between `line.timeMs` and `nextLine.timeMs`
+ *   (NO character-by-character marquee notify() spam).
+ * - Never attaches album art bitmaps (small music note icon + short song title only).
  * - Stops all scheduled callbacks immediately when playback is PAUSED/STOPPED or screen is OFF.
  */
 object LyricsController {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
+
+    private const val PHRASE_MAX_CHARS = 20
+    private const val DEFAULT_LAST_LINE_SPAN_MS = 4_000L
 
     private var appCtx: Context? = null
     @Volatile private var screenOn: Boolean = true
@@ -35,16 +40,15 @@ object LyricsController {
     @Volatile private var currentTitle: String = ""
     @Volatile private var currentArtist: String = ""
     @Volatile private var currentDurationMs: Long = 0L
-    @Volatile private var currentArt: Bitmap? = null
     @Volatile private var currentLines: List<LrcLine> = emptyList()
     @Volatile private var isPlaying: Boolean = false
     @Volatile private var basePositionMs: Long = 0L
     @Volatile private var lastUpdateElapsedMs: Long = 0L
     @Volatile private var playbackSpeed: Float = 1f
-    private var lastPostedLine: String? = null
+    private var lastPostedPhrase: String? = null
     private var lastPostedTrack: String? = null
 
-    private val nextLineRunnable = Runnable {
+    private val nextUpdateRunnable = Runnable {
         val ctx = appCtx ?: return@Runnable
         renderAndSchedule(ctx)
     }
@@ -109,9 +113,8 @@ object LyricsController {
         currentTrackKey = ""
         currentTitle = ""
         currentArtist = ""
-        currentArt = null
         currentLines = emptyList()
-        lastPostedLine = null
+        lastPostedPhrase = null
         lastPostedTrack = null
         try {
             ctx.applicationContext.getSystemService(NotificationManager::class.java)
@@ -120,7 +123,7 @@ object LyricsController {
     }
 
     private fun cancelScheduled() {
-        mainHandler.removeCallbacks(nextLineRunnable)
+        mainHandler.removeCallbacks(nextUpdateRunnable)
     }
 
     private fun updateFromController(app: Context, controller: MediaController) {
@@ -150,18 +153,15 @@ object LyricsController {
         playbackSpeed = state?.playbackSpeed?.takeIf { it > 0f } ?: 1f
 
         val key = LyricsClient.cacheKey(artist, title)
-        val trackChanged = key != currentTrackKey
-        if (trackChanged) {
+        if (key != currentTrackKey) {
             currentTrackKey = key
             currentTitle = title.trim()
             currentArtist = artist.trim()
             currentDurationMs = durationMs
-            currentArt = extractArt(meta)
             currentLines = emptyList()
-            lastPostedLine = null
+            lastPostedPhrase = null
             lastPostedTrack = null
 
-            // Fetch synced lyrics ONCE in background thread
             val fetchArtist = currentArtist
             val fetchTitle = currentTitle
             val fetchDuration = currentDurationMs
@@ -185,7 +185,6 @@ object LyricsController {
 
         if (!playing) {
             cancelScheduled()
-            // Keep existing lyric island still or cancel when stopped
             if (state?.state == PlaybackState.STATE_STOPPED || state?.state == PlaybackState.STATE_NONE) {
                 clear(app)
             }
@@ -224,13 +223,40 @@ object LyricsController {
 
         val posMs = currentPositionMs()
         val lines = currentLines
-        val activeLine = LrcParser.currentLineAt(lines, posMs)?.text
-        val displayRight = activeLine?.takeIf { it.isNotBlank() }
-            ?: currentArtist.takeIf { it.isNotBlank() }
-            ?: currentTitle
+        val activeLine = LrcParser.currentLineAt(lines, posMs)
+        val nextLine = LrcParser.nextLineAfter(lines, posMs)
 
-        if (displayRight != lastPostedLine || currentTrackKey != lastPostedTrack) {
-            lastPostedLine = displayRight
+        val displayPhrase: String
+        val nextWakeAtSongMs: Long?
+
+        if (activeLine != null && activeLine.text.isNotBlank()) {
+            val phrases = PhraseChunker.splitIntoPhrases(activeLine.text, maxChars = PHRASE_MAX_CHARS)
+            if (phrases.size <= 1) {
+                displayPhrase = phrases.firstOrNull() ?: currentArtist.ifBlank { currentTitle }
+                nextWakeAtSongMs = nextLine?.timeMs
+            } else {
+                val spanEnd = nextLine?.timeMs ?: (activeLine.timeMs + DEFAULT_LAST_LINE_SPAN_MS)
+                val lineSpan = (spanEnd - activeLine.timeMs).coerceAtLeast(phrases.size * 800L)
+                val perPhraseMs = lineSpan / phrases.size
+                val elapsedInLine = (posMs - activeLine.timeMs).coerceAtLeast(0L)
+                val idx = (elapsedInLine / perPhraseMs).toInt().coerceIn(0, phrases.lastIndex)
+                displayPhrase = phrases[idx]
+                nextWakeAtSongMs = if (idx < phrases.lastIndex) {
+                    activeLine.timeMs + (idx + 1) * perPhraseMs
+                } else {
+                    nextLine?.timeMs
+                }
+            }
+        } else {
+            displayPhrase = PhraseChunker.splitIntoPhrases(
+                currentArtist.ifBlank { currentTitle },
+                maxChars = PHRASE_MAX_CHARS
+            ).firstOrNull() ?: currentTitle
+            nextWakeAtSongMs = nextLine?.timeMs
+        }
+
+        if (displayPhrase != lastPostedPhrase || currentTrackKey != lastPostedTrack) {
+            lastPostedPhrase = displayPhrase
             lastPostedTrack = currentTrackKey
             try {
                 RobitNotifications.ensureChannels(ctx)
@@ -241,33 +267,19 @@ object LyricsController {
                         ctx = ctx,
                         title = currentTitle,
                         artist = currentArtist,
-                        lyricLine = displayRight,
-                        albumArt = currentArt
-                    )
+                        lyricPhrase = displayPhrase
+                    ),
+                    allowMarquee = false
                 )
             } catch (e: Throwable) {
                 CrashLog.append(ctx, "lyrics.post", e)
             }
         }
 
-        // Schedule next update EXACTLY at the next lyric line timestamp (minimum 250ms guard)
-        val next = LrcParser.nextLineAfter(lines, posMs)
-        if (next != null) {
+        if (nextWakeAtSongMs != null) {
             val speed = playbackSpeed.coerceAtLeast(0.5f)
-            val delayMs = ((next.timeMs - posMs) / speed).toLong().coerceIn(250L, 60_000L)
-            mainHandler.postDelayed(nextLineRunnable, delayMs)
-        }
-    }
-
-    private fun extractArt(meta: MediaMetadata): Bitmap? {
-        val raw = meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-            ?: meta.getBitmap(MediaMetadata.METADATA_KEY_ART)
-            ?: meta.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-            ?: return null
-        return try {
-            Bitmap.createScaledBitmap(raw, 96, 96, true)
-        } catch (_: Throwable) {
-            raw
+            val delayMs = ((nextWakeAtSongMs - posMs) / speed).toLong().coerceIn(300L, 60_000L)
+            mainHandler.postDelayed(nextUpdateRunnable, delayMs)
         }
     }
 }
