@@ -66,10 +66,12 @@ android {
         create("lite") {
             dimension = "tier"
             isDefault = true
+            buildConfigField("boolean", "HYPER_ONLY", "true")
         }
         create("full") {
             dimension = "tier"
             ndk { abiFilters += listOf("arm64-v8a") }
+            buildConfigField("boolean", "HYPER_ONLY", "false")
         }
     }
 
@@ -106,7 +108,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":tepi"))
+    "fullImplementation"(project(":tepi"))
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")

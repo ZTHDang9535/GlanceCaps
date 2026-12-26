@@ -59,13 +59,9 @@ import com.robit.id.island.IslandSupport
 import com.robit.id.island.IslandText
 import com.robit.id.island.LiveUpdates
 import com.robit.id.island.RobitNotifications
+import com.robit.id.BuildConfig
+import com.robit.id.TepiBridge
 import com.robit.id.steps.StepReading
-import io.github.odlaver.tepi.Access as TepiAccess
-import io.github.odlaver.tepi.Check as TepiCheck
-import io.github.odlaver.tepi.Listener as TepiListener
-import io.github.odlaver.tepi.MainActivity as TepiMainActivity
-import io.github.odlaver.tepi.Prefs as TepiPrefs
-import io.github.odlaver.tepi.Tour as TepiTour
 import kotlinx.coroutines.delay
 
 @Composable
@@ -149,135 +145,6 @@ private fun IslandEngineFloatingBar(
 }
 
 @Composable
-private fun EmbeddedTepiPanel() {
-    val ctx = LocalContext.current
-    val view = LocalView.current
-    val cs = MaterialTheme.colorScheme
-    val tepiPrefs = remember { TepiPrefs(ctx) }
-
-    var tepiOn by remember { mutableStateOf(tepiPrefs.enabled) }
-    var overlayOk by remember { mutableStateOf(Settings.canDrawOverlays(ctx)) }
-    var accessOk by remember { mutableStateOf(TepiAccess.instance != null) }
-    var listenerOk by remember { mutableStateOf(TepiListener.hasAccess(ctx)) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            tepiOn = tepiPrefs.enabled
-            overlayOk = Settings.canDrawOverlays(ctx)
-            accessOk = TepiAccess.instance != null
-            listenerOk = TepiListener.hasAccess(ctx)
-            delay(1200L)
-        }
-    }
-
-    val openTepi: (Class<*>) -> Unit = { cls ->
-        Haptics.tick(view)
-        try {
-            ctx.startActivity(Intent(ctx, cls).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: Throwable) { }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        GroupLabel("Tepi Island")
-        Group {
-            RowItem(
-                icon = R.drawable.ic_pin,
-                title = "Aktifkan Tepi Island",
-                subtitle = if (tepiOn) "Engine Tepi asli sedang aktif" else "Ketuk untuk menghidupkan Tepi Island",
-            ) {
-                HSwitch(tepiOn) { checked ->
-                    tepiOn = checked
-                    tepiPrefs.enabled = checked
-                    TepiListener.instance?.applyEnabled()
-                    if (checked) TepiListener.revive(ctx)
-                }
-            }
-            RowDivider()
-            RowItem(
-                icon = R.drawable.ic_tune,
-                title = "Pengaturan Lengkap Tepi",
-                subtitle = "Tampilan kaca, lirik layar kunci, Rak, agenda, ibadah & lainnya",
-                onClick = { openTepi(TepiMainActivity::class.java) }
-            )
-            RowDivider()
-            RowItem(
-                icon = R.drawable.ic_help,
-                title = "Periksa Tepi",
-                subtitle = "Diagnostik izin & alasan jika island tersembunyi",
-                onClick = { openTepi(TepiCheck::class.java) }
-            )
-            RowDivider()
-            RowItem(
-                icon = R.drawable.ic_rocket,
-                title = "Tur 6 Halaman & Gestur",
-                subtitle = "Latihan gestur langsung pada Tepi Island",
-                onClick = { openTepi(TepiTour::class.java) }
-            )
-        }
-
-        GroupLabel("Status Izin Tepi")
-        Group {
-            RowItem(
-                icon = if (overlayOk) R.drawable.ic_check_circle else R.drawable.ic_error,
-                title = "Tampil di atas aplikasi lain",
-                subtitle = if (overlayOk) "Diizinkan" else "Belum diizinkan — ketuk untuk membuka",
-                onClick = {
-                    try {
-                        ctx.startActivity(
-                            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    } catch (_: Throwable) { }
-                }
-            )
-            RowDivider()
-            RowItem(
-                icon = if (listenerOk) R.drawable.ic_check_circle else R.drawable.ic_error,
-                title = "Akses Notifikasi (Tepi)",
-                subtitle = if (listenerOk) "Terhubung — musik, lirik, OTP & notifikasi aktif" else "Belum aktif — ketuk untuk mengizinkan",
-                onClick = {
-                    try {
-                        ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    } catch (_: Throwable) { }
-                }
-            )
-            RowDivider()
-            RowItem(
-                icon = if (accessOk) R.drawable.ic_check_circle else R.drawable.ic_error,
-                title = "Aksesibilitas (Tepi)",
-                subtitle = if (accessOk) "Terhubung — tampil di atas status bar & layar kunci" else "Opsional — direkomendasikan untuk lirik layar kunci",
-                onClick = { TepiAccess.openSettings(ctx) }
-            )
-        }
-
-        GroupLabel("Fitur di Dalam Tepi Island")
-        Group {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    "• 9 Tab lengkap: Beranda, Musik & Lirik, Rak, Kontrol, Timer, Agenda, Ibadah, Catatan, Agen\n" +
-                        "• Gaya pekat, Liquid Glass (Kaca Cair), & Frosted Glass (Kaca Buram)\n" +
-                        "• Lirik tersinkron LRCLIB & Lirik Layar Kunci asli\n" +
-                        "• Penyelaras kamera (per 0.5 dp), mode hemat, & proteksi aplikasi bank\n" +
-                        "• Semua pengaturan tersimpan terpisah agar tidak bentrok dengan Xiaomi/Android Island",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                    lineHeight = 19.sp
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "Sumber: Tepi untuk Android oleh R. Revaldo Vabiansyah (odlaver) — Lisensi MIT.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.primary
-                )
-            }
-        }
-    }
-}
-
-@Composable
 fun ModulesScreen(
     s: BatterySnapshot,
     steps: StepReading?,
@@ -295,7 +162,7 @@ fun ModulesScreen(
 
     var engineTab by remember {
         mutableIntStateOf(
-            when (prefs.islandMode) {
+            if (BuildConfig.HYPER_ONLY) 0 else when (prefs.islandMode) {
                 "tepi" -> 2
                 "live" -> 1
                 else -> 0
@@ -339,43 +206,44 @@ fun ModulesScreen(
         "Hotspot".takeIf { prefs.connHotspot }
     ).joinToString("  -  ").ifEmpty { "No events selected" }
 
-    ScreenFrame(title = "Modules", subtitle = "Enhanced HyperIsland & live info modules.", spacing = 14.dp) {
-        // Floating 3-button overlay bar: 1. Xiaomi HyperIsland, 2. Android Island, 3. Tepi Island
-        IslandEngineFloatingBar(selectedTab = engineTab) { idx ->
-            Haptics.tick(view)
-            engineTab = idx
-            when (idx) {
-                0 -> {
-                    prefs.islandMode = "hyper"
-                    prefs.tepiEnabled = false
-                    onChanged()
-                }
-                1 -> {
-                    prefs.islandMode = "live"
-                    prefs.tepiEnabled = false
-                    onChanged()
-                }
-                2 -> {
-                    prefs.islandMode = "tepi"
-                    prefs.tepiEnabled = false
-                    onChanged()
-                    try {
-                        ctx.startActivity(
-                            Intent(ctx, TepiMainActivity::class.java)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    } catch (_: Throwable) { }
+    ScreenFrame(
+        title = "Modules",
+        subtitle = if (BuildConfig.HYPER_ONLY) "Modul native Xiaomi HyperIsland." else "Enhanced HyperIsland & live info modules.",
+        spacing = 14.dp
+    ) {
+        if (!BuildConfig.HYPER_ONLY) {
+            // Floating 3-button overlay bar: 1. Xiaomi HyperIsland, 2. Android Island, 3. Tepi Island
+            IslandEngineFloatingBar(selectedTab = engineTab) { idx ->
+                Haptics.tick(view)
+                engineTab = idx
+                when (idx) {
+                    0 -> {
+                        prefs.islandMode = "hyper"
+                        prefs.tepiEnabled = false
+                        onChanged()
+                    }
+                    1 -> {
+                        prefs.islandMode = "live"
+                        prefs.tepiEnabled = false
+                        onChanged()
+                    }
+                    2 -> {
+                        prefs.islandMode = "tepi"
+                        prefs.tepiEnabled = false
+                        onChanged()
+                        TepiBridge.openMain(ctx)
+                    }
                 }
             }
         }
 
         AnimatedContent(
-            targetState = engineTab,
+            targetState = if (BuildConfig.HYPER_ONLY) 0 else engineTab,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             label = "engineTab"
         ) { tab ->
-            if (tab == 2) {
-                EmbeddedTepiPanel()
+            if (tab == 2 && TepiBridge.AVAILABLE) {
+                TepiBridge.EmbeddedPanel()
             } else {
                 val isHyperTab = tab == 0
                 val supported = if (isHyperTab) RobitNotifications.isXiaomiFamily() else LiveUpdates.supported()

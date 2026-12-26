@@ -182,13 +182,15 @@ fun AboutScreen() {
                         tileColor = Color(0xFF0E7490),
                         onClick = { Haptics.tick(view); openUrl(ctx, UPSTREAM_URL) }
                     )
-                    AboutLinkRow(
-                        title = "Tepi untuk Android",
-                        subtitle = "R. Revaldo Vabiansyah (odlaver) • Lisensi MIT",
-                        badge = "MIT",
-                        tileColor = Color(0xFF0284C7),
-                        onClick = { Haptics.tick(view); openUrl(ctx, TEPI_URL) }
-                    )
+                    if (com.robit.id.TepiBridge.AVAILABLE) {
+                        AboutLinkRow(
+                            title = "Tepi untuk Android",
+                            subtitle = "R. Revaldo Vabiansyah (odlaver) • Lisensi MIT",
+                            badge = "MIT",
+                            tileColor = Color(0xFF0284C7),
+                            onClick = { Haptics.tick(view); openUrl(ctx, TEPI_URL) }
+                        )
+                    }
                     AboutLinkRow(
                         title = "HyperIsland-ToolKit",
                         subtitle = "Referensi struktur pulau • D4vidDf (Apache 2.0)",

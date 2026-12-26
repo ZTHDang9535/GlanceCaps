@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">ROBIT</h1>
-<p align="center"><em>2-in-1 Dynamic Island untuk Android: <strong>HyperIsland</strong>, <strong>Android Live Update</strong>, dan <strong>Tepi Island</strong> dalam satu aplikasi.</em></p>
+<p align="center"><em>Dynamic Island untuk Android — tersedia edisi <strong>Lite (khusus HyperOS / HyperIsland)</strong> dan <strong>Full (HyperIsland, Android Live Update &amp; Tepi Island)</strong>.</em></p>
 
 <p align="center">
   <a href="https://github.com/nurzenzayn-bot/ROBIT/releases/latest">
@@ -19,21 +19,30 @@
   </a>
 </p>
 
+## Perbandingan Edisi
+
+| Edisi | Fokus | Engine Island |
+|---|---|---|
+| **`ROBIT Lite`** *(HyperOS Only)* | Sangat ringan, **khusus antarmuka Xiaomi HyperOS** | **Xiaomi HyperIsland native saja** (tanpa Tepi Island & tanpa Android Island / overlay) |
+| **`ROBIT Full`** *(All-in-One)* | Fitur lengkap semua perangkat (`arm64-v8a`) | **Xiaomi HyperIsland**, **Android Island (Live Update)**, & **Tepi Island asli v2.6.1** (+ ML Kit) |
+
+> Kedua edisi memakai `applicationId` yang sama (`com.robit.id`), sehingga saling menggantikan saat dipasang.
+
 ## Fitur Utama
 
-- **3 Mode Island** lewat bar mengambang di halaman **Modul**: **Xiaomi HyperIsland**, **Android Island (Live Update)**, dan **Tepi Island asli v2.6.1** (2-in-1 tertanam sebagai modul `:tepi`).
-- **Modul Lengkap:** Pengisian daya, suhu baterai, langkah harian, konektivitas (Wi-Fi, Bluetooth, Mode Pesawat, **Hotspot** jumlah pengguna & MB), cuaca, Matchday, panggilan, RAM, lirik musik, **Downloads**, **Mirror notifications**, **Privacy indicators**, **Lock screen island**, dan Pinned Island.
-- **Tepi Island Asli:** 9 tab lengkap (Beranda, Musik & Lirik, Rak, Kontrol, Timer, Agenda, Ibadah, Catatan, Agen), gaya kaca *Liquid / Frosted*, lirik layar kunci, dan tur 6 halaman.
+- **Modul HyperIsland:** Pengisian daya (Fast Charging, suhu, watt, ETA), suhu baterai, langkah harian, konektivitas (Wi-Fi, Bluetooth, Mode Pesawat, **Hotspot+** dengan jumlah klien & MB), cuaca, Matchday, panggilan, **Downloads**, **Mirror notifications**, **Privacy indicators**, **Lock screen island**, dan Pinned Island.
+- **Daily Island:** **Timer / Stopwatch / Pomodoro**, **Navigasi Google Maps** (berbasis notifikasi, tanpa GPS), dan **Jadwal Sholat Offline (Kemenag RI)**.
+- **Khusus Edisi Full — Tepi Island Asli (`:tepi`):** 9 tab lengkap (Beranda, Musik & Lirik, Rak, Kontrol, Timer, Agenda, Ibadah, Catatan, Agen), gaya kaca *Liquid / Frosted*, lirik layar kunci, dan tur 6 halaman.
 - **Gaya Antarmuka:** Pilihan **Material 3** atau **`Miuix Glass` (HyperOS 4 asli)** + dukungan bahasa **Indonesia (`id`) & English (`en`)**.
 - **Updater Otomatis Aman:** Unduh/pasang pembaruan langsung di dalam aplikasi (HTTPS wajib & verifikasi tanda tangan APK).
 
 ## Instalasi
 
 Unduh file **`.apk` langsung** dari [Releases Terbaru](https://github.com/nurzenzayn-bot/ROBIT/releases/latest):
-- **`ROBIT-v*-lite-release.apk`** — Ringan & universal.
-- **`ROBIT-v*-full-release.apk`** — Lengkap (`arm64-v8a` + terjemahan *on-device* ML Kit).
+- **`ROBIT-v*-lite-release.apk`** — **Khusus HyperOS (Xiaomi HyperIsland)**, paling ringan & tanpa izin overlay.
+- **`ROBIT-v*-full-release.apk`** — Lengkap (`arm64-v8a`: HyperIsland + Android Island + Tepi Island + terjemahan ML Kit).
 
-Aktifkan izin notifikasi/pulau (dan **Autostart** di Xiaomi) serta izin overlay/aksesibilitas jika menggunakan **Tepi Island**.
+Aktifkan izin notifikasi/pulau (dan **Autostart** di Xiaomi). Untuk edisi **Full**, izinkan overlay/aksesibilitas bila menggunakan **Tepi Island**.
 
 ## Versi Terbaru
 
