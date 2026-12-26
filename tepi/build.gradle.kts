@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 26
+        minSdk = 29
         buildConfigField("String", "VERSION_NAME", "\"2.6.1\"")
     }
 

@@ -13,8 +13,8 @@ android {
         }
     }
 
-    val autoVersionCode = providers.gradleProperty("robitVersionCode").orNull?.toIntOrNull() ?: 4
-    val autoVersionName = providers.gradleProperty("robitVersionName").orNull ?: "1.0.4"
+    val autoVersionCode = providers.gradleProperty("robitVersionCode").orNull?.toIntOrNull() ?: 17
+    val autoVersionName = providers.gradleProperty("robitVersionName").orNull ?: "1.1.0"
 
     defaultConfig {
         applicationId = "com.robit.id"
@@ -113,7 +113,5 @@ dependencies {
     implementation("top.yukonga.miuix.kmp:miuix-glass:0.9.5-rc06")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.health.connect:connect-client:1.1.0-alpha07")
-    // Full flavor adds on-device translation (arm64-v8a only, keeps Lite APK lightweight)
-    "fullImplementation"("com.google.mlkit:translate:17.0.3")
-    "fullImplementation"("com.google.mlkit:language-id:17.0.6")
+    // ML Kit on-device translation is declared exclusively in :tepi fullImplementation
 }
