@@ -92,9 +92,11 @@ class RobitService : Service() {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> {
                     screenOn = false
+                    com.robit.id.lyrics.LyricsController.onScreenOff(this@RobitService)
                 }
                 Intent.ACTION_SCREEN_ON -> {
                     screenOn = true
+                    com.robit.id.lyrics.LyricsController.onScreenOn(this@RobitService)
                     scope.launch {
                         try {
                             tick()
@@ -512,6 +514,8 @@ class RobitService : Service() {
             nm.cancel(RobitNotifications.ID_MAPS)
             nm.cancel(RobitNotifications.ID_PRAYER)
             nm.cancel(RobitNotifications.ID_HOTSPOT)
+            nm.cancel(RobitNotifications.ID_LYRICS)
+            com.robit.id.lyrics.LyricsController.clear(this)
             PinnedController.forget()
         } catch (e: Throwable) { }
         super.onDestroy()

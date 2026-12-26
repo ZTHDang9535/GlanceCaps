@@ -389,6 +389,11 @@ fun App() {
                     onBack = { page = 0 },
                     onChanged = { RobitService.sync(ctx) }
                 )
+                17 -> com.robit.id.ui.LyricsPage(
+                    prefs = prefs,
+                    onBack = { page = 0 },
+                    onChanged = { RobitService.sync(ctx) }
+                )
                 keySettings -> SettingsScreen(checks = checks, prefs = prefs, onIconChanged = { }, onModeChanged = { RobitService.sync(ctx) })
                 keyAbout -> AboutScreen()
                 else -> AboutScreen()

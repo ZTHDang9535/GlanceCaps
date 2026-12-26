@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -536,3 +537,72 @@ fun PrayerPage(
         OtherModules(16)
     }
 }
+
+@Composable
+fun LyricsPage(
+    prefs: ModulePrefs,
+    onBack: () -> Unit,
+    onChanged: () -> Unit,
+) {
+    val ctx = LocalContext.current
+    val view = LocalView.current
+    val wallpaper = rememberWallpaper()
+    var rev by remember { mutableIntStateOf(0) }
+    var enabled by remember { mutableStateOf(prefs.lyricsEnabled) }
+    var granted by remember { mutableStateOf(CallAccess.granted(ctx)) }
+    val bump = { rev++; onChanged() }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            granted = CallAccess.granted(ctx)
+            kotlinx.coroutines.delay(1500L)
+        }
+    }
+
+    ExtraPageScaffold("Lirik Lagu (HyperIsland)", onBack) {
+        PreviewStage(wallpaper) { LyricsPreview(prefs, rev) }
+
+        GroupLabel("Pengaturan")
+        Group {
+            RowItem(
+                icon = R.drawable.ic_music_note,
+                title = "Tampilkan lirik di Island",
+                subtitle = "Ambil lirik tersinkronisasi (LRC) otomatis via LRCLIB"
+            ) {
+                HSwitch(enabled) {
+                    enabled = it
+                    prefs.lyricsEnabled = it
+                    if (!it) com.robit.id.lyrics.LyricsController.clear(ctx)
+                    bump()
+                }
+            }
+            RowDivider()
+            RowItem(
+                icon = R.drawable.ic_lock,
+                title = "Akses Notifikasi",
+                subtitle = if (granted) "Aktif — dapat membaca lagu yang sedang diputar" else "Diperlukan untuk mendeteksi lagu aktif",
+                onClick = { Haptics.tick(view); CallAccess.openSettings(ctx) }
+            ) {
+                Text(if (granted) "Kelola" else "Izinkan", color = MaterialTheme.colorScheme.primary)
+            }
+        }
+
+        GroupLabel("Hemat Baterai")
+        Group {
+            RowItem(
+                icon = R.drawable.ic_bolt,
+                title = "Jadwal tepat per baris lirik",
+                subtitle = "Tidak memakai loop polling. Berhenti otomatis saat musik dijeda atau layar mati."
+            )
+            RowDivider()
+            RowItem(
+                icon = R.drawable.ic_language,
+                title = "Cache lokal HTTPS",
+                subtitle = "Lirik diambil 1x per lagu dari lrclib.net (HTTPS) lalu disimpan di cache."
+            )
+        }
+
+        OtherModules(17)
+    }
+}
+

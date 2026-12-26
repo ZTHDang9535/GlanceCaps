@@ -88,6 +88,10 @@
             android:name=".timer.TimerActionReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".island.PinnedActionReceiver"
+            android:exported="false" />
+
         <service
             android:name=".island.IslandListenerService"
             android:exported="true"

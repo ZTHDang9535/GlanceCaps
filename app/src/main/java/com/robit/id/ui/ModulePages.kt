@@ -856,6 +856,65 @@ fun PinnedPage(
             }
         }
 
+        if (hyper) {
+            GroupLabel("Teks Info Expanded")
+            Group {
+                val modes = listOf("custom" to "Kustom", "prayer" to "Sholat", "battery" to "Baterai", "music" to "Lagu")
+                val currentIdx = modes.indexOfFirst { it.first == prefs.pinnedInfoMode }.coerceAtLeast(0)
+                var infoIdx by remember { mutableIntStateOf(currentIdx) }
+                SegmentedControl(
+                    options = modes.map { it.second },
+                    selected = infoIdx,
+                    onSelect = { idx ->
+                        infoIdx = idx
+                        prefs.pinnedInfoMode = modes[idx].first
+                        bump()
+                    },
+                    title = "Informasi utama saat diperluas"
+                )
+            }
+
+            GroupLabel("Slot Tombol Aksi (Pure HyperIsland)")
+            Group {
+                val catalog = com.robit.id.island.PinnedUtilityActions.CATALOG
+                val slotLabels = listOf("Slot Tombol 1", "Slot Tombol 2", "Slot Tombol 3")
+                val slotValues = listOf(
+                    { prefs.pinnedAction1 } to { v: String -> prefs.pinnedAction1 = v },
+                    { prefs.pinnedAction2 } to { v: String -> prefs.pinnedAction2 = v },
+                    { prefs.pinnedAction3 } to { v: String -> prefs.pinnedAction3 = v },
+                )
+                slotLabels.forEachIndexed { slotIdx, slotTitle ->
+                    if (slotIdx > 0) RowDivider()
+                    var expanded by remember { mutableStateOf(false) }
+                    val (getter, setter) = slotValues[slotIdx]
+                    val current = com.robit.id.island.PinnedUtilityActions.find(getter())
+                    RowItem(
+                        icon = current.iconRes,
+                        title = slotTitle,
+                        subtitle = current.label,
+                        onClick = { Haptics.tick(view); expanded = true }
+                    ) {
+                        androidx.compose.material3.DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            catalog.forEach { act ->
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text(act.label) },
+                                    onClick = {
+                                        setter(act.id)
+                                        expanded = false
+                                        bump()
+                                    }
+                                )
+                            }
+                        }
+                        Text("Ubah", color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+
         OtherModules(7)
     }
 }

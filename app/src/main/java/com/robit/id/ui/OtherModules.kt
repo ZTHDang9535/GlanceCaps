@@ -29,6 +29,7 @@ private val moduleEntries = listOf(
     14 to "Timer & Pomodoro",
     15 to "Navigasi Google Maps",
     16 to "Jadwal Sholat (Offline)",
+    17 to "Lirik Lagu (HyperIsland)",
 )
 
 @Composable

@@ -55,6 +55,7 @@ object RobitNotifications {
     const val ID_MAPS = 1016
     const val ID_PRAYER = 1017
     const val ID_HOTSPOT = 1018
+    const val ID_LYRICS = 1019
 
     private const val PIC_BOLT = "miui.focus.pic_bolt"
     private const val PIC_THERMO = "miui.focus.pic_thermo"
@@ -68,6 +69,12 @@ object RobitNotifications {
     private const val PIC_SPEAKER = "miui.focus.pic_speaker"
     private const val ACTION_CALL_A = "miui.focus.action_call_a"
     private const val ACTION_CALL_B = "miui.focus.action_call_b"
+    private const val PIC_PIN_1 = "miui.focus.pic_pin_1"
+    private const val PIC_PIN_2 = "miui.focus.pic_pin_2"
+    private const val PIC_PIN_3 = "miui.focus.pic_pin_3"
+    private const val ACTION_PIN_1 = "miui.focus.action_pin_1"
+    private const val ACTION_PIN_2 = "miui.focus.action_pin_2"
+    private const val ACTION_PIN_3 = "miui.focus.action_pin_3"
     private const val PIC_FLAG = "miui.focus.pic_flag"
     private const val PIC_CONN = "miui.focus.pic_conn"
     private const val PIC_HOME = "miui.focus.pic_home"
@@ -81,6 +88,7 @@ object RobitNotifications {
     const val PIC_TIMER = "miui.focus.pic_timer"
     const val PIC_MAPS = "miui.focus.pic_maps"
     const val PIC_PRAYER = "miui.focus.pic_prayer"
+    const val PIC_LYRICS = "miui.focus.pic_lyrics"
     private const val WHITE = "#FFFFFF"
 
     private val blank: Bitmap by lazy { Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888) }
@@ -624,7 +632,7 @@ object RobitNotifications {
     private fun safeHex(value: String, fallback: String): String =
         if (Regex("^#[0-9A-Fa-f]{6}$").matches(value.trim())) value.trim() else fallback
 
-    fun pinnedJson(p: ModulePrefs): String {
+    fun pinnedJson(p: ModulePrefs, ctx: Context? = null): String {
         val showIcon = p.pinnedShowIcon
         val icon = if (showIcon) PIC_APP else PIC_BLANK
         val side = p.pinnedTextSide
@@ -663,6 +671,12 @@ object RobitNotifications {
         } else {
             IslandPadding.apply(big, p.pinnedPadAuto, p.pinnedPadLen.coerceIn(4, 40))
         }
+        val (infoTitle, infoContent) = if (ctx != null) {
+            PinnedUtilityActions.expandedInfo(ctx, p)
+        } else {
+            (first.ifBlank { "ROBIT" }) to (second.ifBlank { "Aksi cepat HyperIsland" })
+        }
+        val accent = safeHex(p.pinnedColor, "#3482FF")
         val island = JSONObject()
             .put("islandProperty", 1)
             .put("islandPriority", 0)
@@ -672,34 +686,71 @@ object RobitNotifications {
             .put("bigIslandArea", big)
             .put("smallIslandArea", smallIsland(icon, null))
         val v2 = paramV2(
-            business = "robit_pinned", ticker = "", tickerPic = icon, aodTitle = "",
+            business = "robit_pinned", ticker = infoTitle, tickerPic = icon, aodTitle = infoTitle,
             island = island,
-            base = null,
-            cardIcon = null,
+            base = baseInfo(infoTitle, infoContent, null, accent),
+            cardIcon = if (showIcon) PIC_APP else null,
             progress = null,
-            expand = false,
+            expand = true,
+            canFloat = false,
             quiet = true
         )
+        val slotKeys = listOf(ACTION_PIN_1 to PIC_PIN_1, ACTION_PIN_2 to PIC_PIN_2, ACTION_PIN_3 to PIC_PIN_3)
+        val actions = PinnedUtilityActions.selected(p)
+        val arr = JSONArray()
+        for (i in actions.indices) {
+            val (aKey, pKey) = slotKeys[i]
+            arr.put(
+                JSONObject()
+                    .put("action", aKey)
+                    .put("actionIcon", pKey)
+                    .put("actionIconDark", pKey)
+                    .put("actionTitle", "")
+            )
+        }
+        v2.put("actions", arr)
         v2.put("timeout", 43_200)
         return localize(JSONObject().put("param_v2", v2).toString())
     }
 
     fun pinnedSignature(ctx: Context, p: ModulePrefs): String =
-        pinnedJson(p) + "|" + p.islandMode + "|" + p.pinnedIconCustom + "|" + p.pinnedTextSide + "|" + p.pinnedPadAuto + "|" + p.pinnedPadLen + "|" + p.pinnedIconColor + "|" + IconStore.stamp(ctx) + "|" + PinnedIconStore.stamp(ctx)
+        pinnedJson(p, ctx) + "|" + p.islandMode + "|" + p.pinnedIconCustom + "|" +
+            p.pinnedTextSide + "|" + p.pinnedPadAuto + "|" + p.pinnedPadLen + "|" +
+            p.pinnedIconColor + "|" + p.pinnedAction1 + "|" + p.pinnedAction2 + "|" +
+            p.pinnedAction3 + "|" + p.pinnedInfoMode + "|" +
+            IconStore.stamp(ctx) + "|" + PinnedIconStore.stamp(ctx)
 
     fun pinned(ctx: Context, p: ModulePrefs): Notification {
         ensureChannels(ctx)
+        val (infoTitle, infoContent) = PinnedUtilityActions.expandedInfo(ctx, p)
+        val slotKeys = listOf(ACTION_PIN_1 to PIC_PIN_1, ACTION_PIN_2 to PIC_PIN_2, ACTION_PIN_3 to PIC_PIN_3)
+        val selectedActions = PinnedUtilityActions.selected(p)
         val pics = Bundle()
         pics.putParcelable(PIC_APP, Icon.createWithBitmap(pinnedBitmap(ctx, p)))
         pics.putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
-        val n = baseBuilder(ctx, R.drawable.ic_pin, "", "")
+        val builder = baseBuilder(ctx, R.drawable.ic_pin, infoTitle, infoContent)
             .setVisibility(Notification.VISIBILITY_SECRET)
             .setShowWhen(false)
             .setAutoCancel(false)
-            .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
-            .build()
-        n.contentIntent = null
-        n.extras.putString("miui.focus.param", pinnedJson(p))
+            .setOnlyAlertOnce(true)
+        val actionBundle = Bundle()
+        for (i in selectedActions.indices) {
+            val def = selectedActions[i]
+            val (aKey, pKey) = slotKeys[i]
+            val bg = try { Color.parseColor(def.bgHex) } catch (_: Throwable) { Color.parseColor("#3482FF") }
+            pics.putParcelable(pKey, Icon.createWithBitmap(IslandIcons.button(ctx, def.iconRes, bg)))
+            val pi = PinnedUtilityActions.pendingIntent(ctx, def.id, 310 + i)
+            val a = Notification.Action.Builder(Icon.createWithResource(ctx, def.iconRes), tr(def.label), pi).build()
+            actionBundle.putParcelable(aKey, a)
+            builder.addAction(a)
+        }
+        val extras = Bundle().apply {
+            putBundle("miui.focus.pics", pics)
+            putBundle("miui.focus.actions", actionBundle)
+        }
+        val n = builder.addExtras(extras).build()
+        n.contentIntent = openApp(ctx)
+        n.extras.putString("miui.focus.param", pinnedJson(p, ctx))
         return n
     }
 
@@ -1222,6 +1273,7 @@ object RobitNotifications {
         business: String = "robit_sub",
         silent: Boolean = false,
         hideOnLockScreen: Boolean = false,
+        transientAutoDismiss: Boolean = false,
     ): Notification {
         ensureChannels(ctx)
         val p = ModulePrefs(ctx)
@@ -1270,11 +1322,21 @@ object RobitNotifications {
             expand = false,
             quiet = secretOnLock || silent
         )
+        val paramJson = localize(JSONObject().put("param_v2", v2).toString())
+        val timeoutMs = if (transientAutoDismiss) {
+            val scrollMs = IslandMarquee.totalMs(paramJson)
+            if (scrollMs > 0L) (scrollMs + 600L).coerceIn(3_000L, 18_000L) else 3_000L
+        } else 0L
         val builder = baseBuilder(ctx, smallIconRes, title, subtitle)
             .setContentIntent(target)
             .setLargeIcon(Icon.createWithBitmap(bmp))
             .setOnlyAlertOnce(true)
             .apply {
+                if (transientAutoDismiss) {
+                    setOngoing(false)
+                    setAutoCancel(true)
+                    setTimeoutAfter(timeoutMs)
+                }
                 if (secretOnLock) setVisibility(Notification.VISIBILITY_SECRET)
                 if (progress != null) setProgress(100, progress.coerceIn(0, 100), false)
             }
@@ -1283,6 +1345,75 @@ object RobitNotifications {
             builder.addAction(Notification.Action.Builder(Icon.createWithResource(ctx, res), label, pi).build())
         }
         val n = builder.build()
+        n.extras.putString("miui.focus.param", paramJson)
+        return n
+    }
+
+    fun lyrics(
+        ctx: Context,
+        title: String,
+        artist: String,
+        lyricLine: String,
+        albumArt: Bitmap? = null,
+    ): Notification {
+        ensureChannels(ctx)
+        val p = ModulePrefs(ctx)
+        val accentHex = "#EC4899"
+        val accent = Color.parseColor(accentHex)
+        val bmp = albumArt ?: IslandIcons.glyph(ctx, IslandIcons.Kind.MUSIC, IslandIcons.lighten(accent, 0.3f), accent)
+        val shortTitle = title.trim().take(18).ifBlank { "Musik" }
+        val rightText = lyricLine.trim().ifBlank { artist.trim().ifBlank { shortTitle } }
+        val sub = artist.trim().ifBlank { shortTitle }
+        if (!useHyper(p)) {
+            return LiveUpdates.build(
+                ctx, openApp(ctx), R.drawable.ic_music_note,
+                title = shortTitle,
+                text = rightText,
+                shortText = rightText,
+                progress = null,
+                accent = accent,
+                largeIcon = bmp,
+                subText = "Lyrics"
+            )
+        }
+        val pics = Bundle().apply {
+            putParcelable(PIC_LYRICS, Icon.createWithBitmap(bmp))
+            putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
+        }
+        val left = JSONObject().put("type", 1)
+            .put("picInfo", pic(PIC_LYRICS))
+            .put("textInfo", JSONObject().put("title", shortTitle))
+        val right = JSONObject().put("type", 2)
+            .put("textInfo", JSONObject().put("title", rightText))
+        val big = JSONObject()
+            .put("imageTextInfoLeft", left)
+            .put("imageTextInfoRight", right)
+        val island = JSONObject()
+            .put("islandProperty", 1)
+            .put("islandPriority", 3)
+            .put("islandOrder", true)
+            .put("highlightColor", accentHex)
+            .put("bigIslandArea", big)
+            .put("smallIslandArea", smallIsland(PIC_LYRICS, null))
+        val v2 = paramV2(
+            business = "robit_lyrics",
+            ticker = rightText,
+            tickerPic = PIC_LYRICS,
+            aodTitle = shortTitle,
+            island = island,
+            base = baseInfo(shortTitle, rightText, sub, accentHex),
+            cardIcon = PIC_LYRICS,
+            progress = null,
+            expand = false,
+            canFloat = false,
+            quiet = true
+        )
+        val n = baseBuilder(ctx, R.drawable.ic_music_note, shortTitle, rightText)
+            .setContentIntent(openApp(ctx))
+            .setLargeIcon(Icon.createWithBitmap(bmp))
+            .setOnlyAlertOnce(true)
+            .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
+            .build()
         n.extras.putString("miui.focus.param", localize(JSONObject().put("param_v2", v2).toString()))
         return n
     }

@@ -487,6 +487,25 @@ fun ModulesScreen(
                                 onChanged()
                             }
                         }
+                        RowDivider()
+                        RowItem(
+                            icon = R.drawable.ic_music_note,
+                            title = "Lirik Lagu (HyperIsland)",
+                            subtitle = when {
+                                !prefs.lyricsEnabled -> "Off"
+                                !CallAccess.granted(ctx) -> "Needs notification access"
+                                else -> "Lirik tersinkronisasi via LRCLIB"
+                            },
+                            onClick = { Haptics.tick(view); onOpen(17) }
+                        ) {
+                            var lyricsOn by remember { mutableStateOf(prefs.lyricsEnabled) }
+                            HSwitch(lyricsOn) {
+                                lyricsOn = it
+                                prefs.lyricsEnabled = it
+                                if (!it) com.robit.id.lyrics.LyricsController.clear(ctx)
+                                onChanged()
+                            }
+                        }
                     }
 
                     DailyModulesSection(prefs = prefs, onChanged = onChanged, onOpen = onOpen)

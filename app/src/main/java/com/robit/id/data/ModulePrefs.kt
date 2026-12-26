@@ -183,6 +183,11 @@ class ModulePrefs(ctx: Context) {
     var pinnedPadLen: Int by int("pinnedPadLen", 14)
     var pinnedIconColor: String by str("pinnedIconColor", "")
     var pinnedIconCustom: Boolean by bool("pinnedIconCustom", false)
+    var pinnedAction1: String by str("pinnedAction1", "pomodoro_25m")
+    var pinnedAction2: String by str("pinnedAction2", "torch")
+    var pinnedAction3: String by str("pinnedAction3", "ringer")
+    var pinnedInfoMode: String by str("pinnedInfoMode", "custom") // "custom" | "prayer" | "battery" | "music"
+    var lyricsEnabled: Boolean by bool("lyricsEnabled", false)
 
     var updateCheck: Boolean by bool("updateCheck", true)
     var updateIsland: Boolean by bool("updateIsland", true)

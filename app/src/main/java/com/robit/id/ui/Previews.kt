@@ -538,6 +538,46 @@ fun PinnedPreview(prefs: ModulePrefs, rev: Int) {
             }
         }
     }
+    if (RobitNotifications.useHyper(prefs)) {
+        val info = remember(rev, prefs.pinnedInfoMode, prefs.pinnedText, prefs.pinnedText2) {
+            com.robit.id.island.PinnedUtilityActions.expandedInfo(ctx, prefs)
+        }
+        val actions = remember(rev, prefs.pinnedAction1, prefs.pinnedAction2, prefs.pinnedAction3) {
+            com.robit.id.island.PinnedUtilityActions.selected(prefs)
+        }
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = Color(0xFF141519)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(info.first, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(info.second, color = Color(0xFFA8AAB2), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    actions.forEach { act ->
+                        val bg = hexColor(act.bgHex, Color(0xFF3482FF))
+                        Box(
+                            modifier = Modifier.size(34.dp).clip(CircleShape).background(bg),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            androidx.compose.material3.Icon(
+                                painter = androidx.compose.ui.res.painterResource(act.iconRes),
+                                contentDescription = act.label,
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -934,6 +974,43 @@ fun PrayerPreview(prefs: ModulePrefs, rev: Int) {
             sched.prayers.joinToString("  •  ") { "${it.name} ${it.timeText}" }
         },
         sub = null,
+        accent = accent,
+        icon = bmp,
+        progress = null
+    )
+}
+
+@Composable
+fun LyricsPreview(prefs: ModulePrefs, rev: Int) {
+    val ctx = LocalContext.current
+    val accent = Color(0xFFEC4899)
+    val bmp = remember {
+        IslandIcons.glyph(ctx, IslandIcons.Kind.MUSIC, android.graphics.Color.parseColor("#F472B6"), android.graphics.Color.parseColor("#EC4899"))
+    }
+    var mode by remember { mutableStateOf(0) } // 0 = Lirik Aktif, 1 = Tanpa Lirik
+    val rightText = if (mode == 0) "Berjalan di antara cahaya malam..." else "Tulus"
+    PreviewModeChips(listOf("Lirik Aktif", "Fallback Artis"), mode) { mode = it }
+    PillShell(accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(bmp, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Text("Hati-Hati di Jalan", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(
+            rightText,
+            color = Color(0xFFF9A8D4),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 150.dp)
+        )
+    }
+    ParkingCard(
+        title = "Hati-Hati di Jalan",
+        content = if (mode == 0) rightText else "Tulus • Lirik tersinkronisasi tidak tersedia",
+        sub = "LRCLIB • Pure HyperIsland",
         accent = accent,
         icon = bmp,
         progress = null
