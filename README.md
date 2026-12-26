@@ -24,7 +24,7 @@
 - **3 Mode Island** lewat bar mengambang di halaman **Modul**: **Xiaomi HyperIsland**, **Android Island (Live Update)**, dan **Tepi Island asli v2.6.1** (2-in-1 tertanam sebagai modul `:tepi`).
 - **Modul Lengkap:** Pengisian daya, suhu baterai, langkah harian, konektivitas (Wi-Fi, Bluetooth, Mode Pesawat, **Hotspot** jumlah pengguna & MB), cuaca, Matchday, panggilan, RAM, lirik musik, **Downloads**, **Mirror notifications**, **Privacy indicators**, **Lock screen island**, dan Pinned Island.
 - **Tepi Island Asli:** 9 tab lengkap (Beranda, Musik & Lirik, Rak, Kontrol, Timer, Agenda, Ibadah, Catatan, Agen), gaya kaca *Liquid / Frosted*, lirik layar kunci, dan tur 6 halaman.
-- **Gaya Antarmuka:** Pilihan **Material 3**, **Miuix / HyperOS 3.3**, atau **`Miuix Glass` (HyperOS 4 asli)** + dukungan penuh **Bahasa Indonesia**.
+- **Gaya Antarmuka:** Pilihan **Material 3** atau **`Miuix Glass` (HyperOS 4 asli)** + dukungan bahasa **Indonesia (`id`) & English (`en`)**.
 - **Updater Otomatis Aman:** Unduh/pasang pembaruan langsung di dalam aplikasi (HTTPS wajib & verifikasi tanda tangan APK).
 
 ## Instalasi

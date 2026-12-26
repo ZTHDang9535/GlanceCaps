@@ -24,6 +24,10 @@ android {
         versionName = autoVersionName
     }
 
+    androidResources {
+        localeFilters += listOf("id", "en")
+    }
+
     val keystorePropsFile = rootProject.file("keystore.properties")
     val keystoreProps = Properties().apply {
         if (keystorePropsFile.exists()) {
@@ -74,7 +78,12 @@ android {
             // Gunakan debug keystore bawaan Android
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("robit")
             }

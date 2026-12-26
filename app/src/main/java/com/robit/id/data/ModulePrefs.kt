@@ -98,7 +98,7 @@ class ModulePrefs(ctx: Context) {
     var stepTaxi: Boolean by bool("stepTaxi", true)
     var stepSource: String by str("stepSource", "auto")
     var themeMode: String by str("themeMode", "system")
-    var uiStyle: String by str("uiStyle", "m3") // "m3" | "miuix"
+    var uiStyle: String by str("uiStyle", "m3") // "m3" | "glass"
     var weatherMode: String by str("weatherMode", "always")
     var weatherHour: Int by int("weatherHour", 7)
     var weatherMinute: Int by int("weatherMinute", 0)
