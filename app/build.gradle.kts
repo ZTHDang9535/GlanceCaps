@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -22,13 +24,36 @@ android {
         versionName = autoVersionName
     }
 
+    val keystorePropsFile = rootProject.file("keystore.properties")
+    val keystoreProps = Properties().apply {
+        if (keystorePropsFile.exists()) {
+            keystorePropsFile.inputStream().use { load(it) }
+        }
+    }
+
+    val ksPath = System.getenv("ROBIT_KEYSTORE_PATH")
+        ?: keystoreProps.getProperty("storeFile")
+    val ksPassword = System.getenv("ROBIT_KEYSTORE_PASSWORD")
+        ?: keystoreProps.getProperty("storePassword")
+    val ksAlias = System.getenv("ROBIT_KEY_ALIAS")
+        ?: keystoreProps.getProperty("keyAlias")
+    val ksKeyPassword = System.getenv("ROBIT_KEY_PASSWORD")
+        ?: keystoreProps.getProperty("keyPassword")
+    val hasReleaseSigning = !ksPath.isNullOrBlank() &&
+        !ksPassword.isNullOrBlank() &&
+        !ksAlias.isNullOrBlank() &&
+        !ksKeyPassword.isNullOrBlank() &&
+        file(ksPath).exists()
+
     signingConfigs {
-        create("robit") {
-            storeFile = file("robit.p12")
-            storeType = "pkcs12"
-            storePassword = "robitapp"
-            keyAlias = "robit"
-            keyPassword = "robitapp"
+        if (hasReleaseSigning) {
+            create("robit") {
+                storeFile = file(ksPath!!)
+                storeType = "pkcs12"
+                storePassword = ksPassword
+                keyAlias = ksAlias
+                keyPassword = ksKeyPassword
+            }
         }
     }
 
@@ -46,11 +71,13 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("robit")
+            // Gunakan debug keystore bawaan Android
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("robit")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("robit")
+            }
         }
     }
     compileOptions {
