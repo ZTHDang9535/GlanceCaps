@@ -783,10 +783,13 @@ object RobitNotifications {
         return maker.contains("xiaomi") || maker.contains("redmi") || maker.contains("poco")
     }
 
-    fun useHyper(p: ModulePrefs): Boolean = when (p.islandMode) {
-        "hyper" -> isXiaomiFamily()
-        "live" -> false
-        else -> isXiaomiFamily()
+    fun useHyper(p: ModulePrefs): Boolean {
+        if (com.robit.id.BuildConfig.HYPER_ONLY) return true
+        return when (p.islandMode) {
+            "hyper" -> isXiaomiFamily()
+            "live" -> false
+            else -> isXiaomiFamily()
+        }
     }
 
     private fun clean(s: String): String = s.replace("\u2007", "").trim()

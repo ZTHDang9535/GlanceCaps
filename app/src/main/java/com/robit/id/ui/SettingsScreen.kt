@@ -675,6 +675,7 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
         else -> "Follow system"
     } + if (isGlass()) " • HyperOS 4 Glass" else " • M3"
     val islandLabel = when {
+        com.robit.id.BuildConfig.HYPER_ONLY -> "Xiaomi HyperIsland"
         prefs.islandMode == "tepi" -> "Tepi Island"
         !xiaomi && !LiveUpdates.supported() -> "Notification"
         prefs.islandMode == "hyper" -> "Super Island"
@@ -686,14 +687,7 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
     val q = query.trim().lowercase()
     fun matches(vararg terms: String): Boolean = q.isEmpty() || terms.any { it.lowercase().contains(q) }
 
-    val tepiPrefs = remember { io.github.odlaver.tepi.Prefs(ctx) }
-    val tepiSummary = if (tepiPrefs.enabled) "Aktif" else "Nonaktif"
     val diagSummary = if (statusOk) "Semua normal" else "Periksa izin & status"
-    val openTepi: (Class<*>) -> Unit = { cls ->
-        try {
-            ctx.startActivity(android.content.Intent(ctx, cls).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: Throwable) { }
-    }
 
     AnimatedContent(
         targetState = sub,
@@ -729,11 +723,11 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                                 if (statusOk) "All good" else "Needs attention"
                             ) { sub = "status" }
                         }
-                        if (matches("periksa", "diagnostik", "tepi", "robit", "restricted", "baterai")) {
+                        if (com.robit.id.TepiBridge.AVAILABLE && matches("periksa", "diagnostik", "tepi", "robit", "restricted", "baterai")) {
                             CategoryRow(
                                 R.drawable.ic_help, Color(0xFF0EA5E9), "Periksa Tepi & ROBIT",
                                 diagSummary
-                            ) { openTepi(io.github.odlaver.tepi.Check::class.java) }
+                            ) { com.robit.id.TepiBridge.openCheck(ctx) }
                         }
                     }
                 }
@@ -743,7 +737,7 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                         if (matches("appearance", "tampilan", "tema", "dark", "light", "bahasa")) {
                             CategoryRow(R.drawable.ic_tune, Color(0xFF3482FF), "Appearance", themeLabel) { sub = "appearance" }
                         }
-                        if (matches("island", "hyper", "live", "mode", "tepi")) {
+                        if (!com.robit.id.BuildConfig.HYPER_ONLY && matches("island", "hyper", "live", "mode", "tepi")) {
                             CategoryRow(R.drawable.ic_bolt, Color(0xFFFF9500), "Island style", islandLabel) { sub = "island" }
                         }
                         if (matches("customize", "ikon", "kustom")) {
@@ -760,11 +754,11 @@ fun SettingsScreen(checks: Checks, prefs: ModulePrefs, onIconChanged: () -> Unit
                 if (matches("setup", "panduan", "tur", "tour", "gestur", "latihan", "crash", "log", "developer", "dev")) {
                     GroupLabel("Panduan & Lainnya")
                     Group {
-                        if (matches("tur", "tour", "gestur", "latihan", "onboarding")) {
+                        if (com.robit.id.TepiBridge.AVAILABLE && matches("tur", "tour", "gestur", "latihan", "onboarding")) {
                             CategoryRow(
                                 R.drawable.ic_rocket, Color(0xFF6366F1), "Tur 6 Halaman & Gestur",
                                 "Mulai"
-                            ) { openTepi(io.github.odlaver.tepi.Tour::class.java) }
+                            ) { com.robit.id.TepiBridge.openTour(ctx) }
                         }
                         if (matches("setup", "panduan", "guide")) {
                             CategoryRow(R.drawable.ic_grid_view, Color(0xFF5856D6), "Setup guide", "Konfigurasi awal") {

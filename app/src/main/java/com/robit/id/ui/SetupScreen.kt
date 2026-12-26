@@ -297,7 +297,11 @@ private fun titleOf(step: Step, version: String): String = when (step) {
 }
 
 private fun subtitleOf(step: Step, xiaomi: Boolean): String = when (step) {
-    Step.WELCOME -> "2-in-1 HyperIsland, Android Island & Tepi Island asli dalam satu aplikasi."
+    Step.WELCOME -> if (com.robit.id.BuildConfig.HYPER_ONLY) {
+        "Edisi ringan khusus antarmuka Xiaomi HyperIsland."
+    } else {
+        "2-in-1 HyperIsland, Android Island & Tepi Island asli dalam satu aplikasi."
+    }
     Step.LANGUAGE -> ""
     Step.APPEARANCE -> "Pilih tema terang/gelap dan gaya Material 3 atau Miuix Glass (HyperOS 4)."
     Step.TERMS -> ""
@@ -307,10 +311,18 @@ private fun subtitleOf(step: Step, xiaomi: Boolean): String = when (step) {
     Step.MATCH -> "Follow a match from the V.League to the World Cup right from the island."
     Step.WEATHER -> "Choose when it shows, and get warned about storms, floods and earthquakes near you."
     Step.NOTIF -> "Islands are notifications, so ROBIT needs this permission."
-    Step.ISLAND -> "Pilih Xiaomi HyperIsland, Android Island (Live Update), atau Tepi Island asli (v2.6.1)."
+    Step.ISLAND -> if (com.robit.id.BuildConfig.HYPER_ONLY) {
+        "ROBIT Lite terintegrasi penuh dengan Xiaomi HyperIsland native."
+    } else {
+        "Pilih Xiaomi HyperIsland, Android Island (Live Update), atau Tepi Island asli (v2.6.1)."
+    }
     Step.RUN -> if (xiaomi) "Allow autostart so HyperOS doesn't stop ROBIT in the background."
     else "Allow unrestricted background use so Android doesn't stop ROBIT."
-    Step.PERMS -> "Langkah perlu izin aktivitas. Wi-Fi/Bluetooth perlu lokasi. Tepi Island perlu overlay & aksesibilitas."
+    Step.PERMS -> if (com.robit.id.BuildConfig.HYPER_ONLY) {
+        "Langkah perlu izin aktivitas. Wi-Fi/Bluetooth perlu izin lokasi."
+    } else {
+        "Langkah perlu izin aktivitas. Wi-Fi/Bluetooth perlu lokasi. Tepi Island perlu overlay & aksesibilitas."
+    }
     Step.DONE -> "Termasuk Downloads, Mirror notifikasi, Privacy indicators, dan Lock screen island di tab Modul."
     Step.NEW_LANG -> "ROBIT follows your phone's language, or you can pick one below."
     Step.NEW_CHINA -> "A Shizuku workaround can bring Super Island to HyperOS China ROMs. Find it in Settings, Island style."
@@ -1349,10 +1361,14 @@ private fun IslandHero(prefs: ModulePrefs, xiaomi: Boolean) {
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        SetupOption("Auto", "The best option for your phone", mode == "auto") { pick("auto") }
-        SetupOption("Xiaomi Super Island", "Xiaomi HyperOS only", mode == "hyper") { pick("hyper") }
-        SetupOption("Live Update", "Android 16 and newer", mode == "live") { pick("live") }
-        SetupOption("Tepi Island", "Custom Tepi-style overlay capsule", mode == "tepi") { pick("tepi") }
+        if (!com.robit.id.BuildConfig.HYPER_ONLY) {
+            SetupOption("Auto", "The best option for your phone", mode == "auto") { pick("auto") }
+        }
+        SetupOption("Xiaomi Super Island", "Xiaomi HyperOS only", com.robit.id.BuildConfig.HYPER_ONLY || mode == "hyper") { pick("hyper") }
+        if (!com.robit.id.BuildConfig.HYPER_ONLY) {
+            SetupOption("Live Update", "Android 16 and newer", mode == "live") { pick("live") }
+            SetupOption("Tepi Island", "Custom Tepi-style overlay capsule", mode == "tepi") { pick("tepi") }
+        }
         SetupAction(
             title = if (mode == "tepi") "Overlay permission" else if (xiaomi) "Island permission" else "Live Update permission",
             status = "Check it in the notification settings",
