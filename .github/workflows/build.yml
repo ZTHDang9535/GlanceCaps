@@ -76,14 +76,21 @@ jobs:
       - name: Prepare Gradle
         run: |
           chmod +x gradlew
-          for base in https://services.gradle.org/distributions https://mirrors.cloud.tencent.com/gradle https://repo.huaweicloud.com/gradle; do
-            sed -i "s#^distributionUrl=.*#distributionUrl=${base}/gradle-9.9.4-bin.zip#" gradle/wrapper/gradle-wrapper.properties
-            for i in 1 2; do
-              ./gradlew --version --no-daemon && exit 0
-              sleep 10
-            done
+          for i in 1 2 3; do
+            ./gradlew --version --no-daemon && exit 0
+            sleep 10
           done
           exit 1
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ROBIT_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "ROBIT_KEYSTORE_BASE64 belum diset di GitHub Secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/robit.p12"
 
       - name: Accept Android SDK licenses & install SDK 37
         run: |
@@ -91,6 +98,11 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null || true
 
       - name: Build signed Lite & Full Release APKs
+        env:
+          ROBIT_KEYSTORE_PATH: ${{ runner.temp }}/robit.p12
+          ROBIT_KEYSTORE_PASSWORD: ${{ secrets.ROBIT_KEYSTORE_PASSWORD }}
+          ROBIT_KEY_ALIAS: ${{ secrets.ROBIT_KEY_ALIAS }}
+          ROBIT_KEY_PASSWORD: ${{ secrets.ROBIT_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           VERSION="${{ steps.ver.outputs.version }}"
@@ -113,6 +125,10 @@ jobs:
             fi
           done
           exit 1
+
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/robit.p12"
 
       - name: Publish GitHub Release with direct APK downloads
         uses: softprops/action-gh-release@v2

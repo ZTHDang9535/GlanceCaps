@@ -201,9 +201,13 @@ object UpdateChecker {
         }
         val existing = apkFile(app, info.version)
         if (existing.exists() && existing.length() > 100_000L) {
-            _downloadState.value = UpdateDownloadState.Ready(info.version, existing)
-            installApk(app, existing)
-            return
+            if (verifyApkSignature(app, existing)) {
+                _downloadState.value = UpdateDownloadState.Ready(info.version, existing)
+                installApk(app, existing)
+                return
+            } else {
+                existing.delete()
+            }
         }
         if (downloading) return
         downloading = true
@@ -211,7 +215,7 @@ object UpdateChecker {
         showDownloadNotification(app, info.version, 0)
 
         dlExecutor.execute {
-            val part = File(updatesDir(app), "robit-update-${info.version}.apk.part")
+            val part = File(updatesDir(app), "robit-update-${safeVersion(info.version)}.apk.part")
             val dest = apkFile(app, info.version)
             var conn: HttpURLConnection? = null
             try {
@@ -254,6 +258,10 @@ object UpdateChecker {
                 if (!part.renameTo(dest)) {
                     part.copyTo(dest, overwrite = true)
                     part.delete()
+                }
+                if (!verifyApkSignature(app, dest)) {
+                    dest.delete()
+                    throw IllegalStateException("Tanda tangan APK tidak cocok atau file rusak.")
                 }
                 _downloadState.value = UpdateDownloadState.Ready(info.version, dest)
                 showReadyNotification(app, info.version, dest)
@@ -308,7 +316,11 @@ object UpdateChecker {
     private fun openFollowingRedirects(startUrl: String, version: String): HttpURLConnection {
         var current = startUrl
         repeat(6) {
-            val c = URL(current).openConnection() as HttpURLConnection
+            val parsed = URL(current)
+            if (!parsed.protocol.equals("https", ignoreCase = true)) {
+                throw IllegalStateException("URL unduhan wajib menggunakan HTTPS.")
+            }
+            val c = parsed.openConnection() as HttpURLConnection
             c.instanceFollowRedirects = false
             c.connectTimeout = 15_000
             c.readTimeout = 30_000
@@ -318,18 +330,39 @@ object UpdateChecker {
                 val loc = c.getHeaderField("Location")
                 c.disconnect()
                 if (loc.isNullOrBlank()) throw IllegalStateException("Redirect tanpa lokasi tujuan.")
-                current = URL(URL(current), loc).toString()
+                current = URL(parsed, loc).toString()
             } else {
                 return c
             }
         }
-        throw IllegalStateException("Terlalu banyak redirect saat mengunduh APK.")
+        throw IllegalStateException("Terlalu banyak redirect.")
+    }
+
+    private fun verifyApkSignature(ctx: Context, apk: File): Boolean {
+        return try {
+            val pm = ctx.packageManager
+            val flags = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+            val archiveInfo = pm.getPackageArchiveInfo(apk.absolutePath, flags) ?: return false
+            if (archiveInfo.packageName != ctx.packageName) return false
+
+            val currentInfo = pm.getPackageInfo(ctx.packageName, flags)
+            val archiveSigners = archiveInfo.signingInfo?.apkContentsSigners
+                ?.map { it.toCharsString() }?.toSet()
+            val currentSigners = currentInfo.signingInfo?.apkContentsSigners
+                ?.map { it.toCharsString() }?.toSet()
+            !archiveSigners.isNullOrEmpty() && archiveSigners == currentSigners
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun updatesDir(ctx: Context): File = File(ctx.cacheDir, "updates").apply { mkdirs() }
 
+    private fun safeVersion(version: String): String =
+        version.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+
     private fun apkFile(ctx: Context, version: String): File =
-        File(updatesDir(ctx), "robit-update-${version.replace(Regex("[^a-zA-Z0-9._-]"), "_")}.apk")
+        File(updatesDir(ctx), "robit-update-${safeVersion(version)}.apk")
 
     private fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT >= 26) {

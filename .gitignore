@@ -1,7 +1,19 @@
 *.iml
 .gradle/
+.kotlin/
 build/
 local.properties
 .idea/
 .vscode/
 captures/
+
+# Keystore & kredensial signing
+*.p12
+*.jks
+*.keystore
+keystore.properties
+
+# Hasil build lokal
+*.apk
+dist/
+release_notes.md
