@@ -6,12 +6,13 @@ import android.service.notification.StatusBarNotification
 
 /**
  * Tracks hotspot/tethering client counts parsed from system notifications
- * (Tethering / MIUI / HyperOS Settings) so ConnectivityMonitor can show
+ * (Tethering / SystemUI / MIUI / HyperOS Settings) so ConnectivityMonitor can show
  * accurate counts without root or fragile polling.
  */
 object HotspotTracker {
     private val SYSTEM_PKGS = setOf(
         "android",
+        "com.android.systemui",
         "com.android.settings",
         "com.android.networkstack.tethering",
         "com.google.android.networkstack.tethering",
@@ -21,12 +22,13 @@ object HotspotTracker {
     private val ZERO_PATTERNS = listOf(
         Regex("\\btidak\\s+ada\\s+perangkat\\b", RegexOption.IGNORE_CASE),
         Regex("\\bno\\s+devices?\\b", RegexOption.IGNORE_CASE),
-        Regex("\\b0\\s+(?:perangkat|devices?|clients?|user|orang)\\b", RegexOption.IGNORE_CASE),
+        Regex("\\b0\\s*(?:perangkat|devices?|clients?|pengguna|users?|org|orang)\\b", RegexOption.IGNORE_CASE),
     )
 
     private val COUNT_PATTERNS = listOf(
-        Regex("(\\d+)\\s*(?:perangkat|devices?|clients?|pengguna|users?)\\s*(?:terhubung|connected|aktif)?", RegexOption.IGNORE_CASE),
-        Regex("(?:terhubung|connected)[:\\s]+(\\d+)", RegexOption.IGNORE_CASE),
+        Regex("(\\d+)\\s*(?:perangkat|devices?|clients?|pengguna|users?|org|orang)\\s*(?:terhubung|tersambung|terkoneksi|connected|aktif)?", RegexOption.IGNORE_CASE),
+        Regex("(?:terhubung|tersambung|connected)[:\\s]+(\\d+)", RegexOption.IGNORE_CASE),
+        Regex("(\\d+)\\s*(?:terhubung|tersambung|connected)", RegexOption.IGNORE_CASE),
     )
 
     private val HOTSPOT_KEYWORDS = listOf(
@@ -48,22 +50,35 @@ object HotspotTracker {
 
     fun onNotificationPosted(sbn: StatusBarNotification): Boolean {
         val pkg = sbn.packageName.lowercase()
-        val isSystem = pkg in SYSTEM_PKGS || pkg.contains("tether") || pkg.contains("settings")
+        val isSystem = pkg in SYSTEM_PKGS ||
+            pkg.contains("tether") ||
+            pkg.contains("settings") ||
+            pkg.contains("xiaomi") ||
+            pkg.contains("miui")
         if (!isSystem) return false
         val n = sbn.notification ?: return false
         val extras = n.extras ?: return false
+
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
         val sub = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString().orEmpty()
-        val combined = "$title $text $sub"
+        val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
+        val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+            ?.joinToString(" ") { it?.toString().orEmpty() }
+            .orEmpty()
+
+        val combined = listOf(title, text, sub, bigText, lines)
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
         val lower = combined.lowercase()
         if (HOTSPOT_KEYWORDS.none { lower.contains(it) }) return false
 
         val parsed = parseCount(combined)
+        val changed = lastKey != sbn.key || notifCount != parsed
         lastKey = sbn.key
         notifCount = parsed
         notifUpdatedAt = SystemClock.elapsedRealtime()
-        return true
+        return changed || parsed != null
     }
 
     fun onNotificationRemoved(sbn: StatusBarNotification): Boolean {
@@ -88,11 +103,12 @@ object HotspotTracker {
         return null
     }
 
-    /** Returns count parsed from system notification if fresh (within 2 minutes), otherwise null. */
-    fun freshNotificationCount(maxAgeMs: Long = 120_000L): Int? {
-        val at = notifUpdatedAt
-        if (at <= 0L) return null
-        if (SystemClock.elapsedRealtime() - at > maxAgeMs) return null
+    /**
+     * Returns count parsed from system notification while the hotspot notification
+     * remains active (`lastKey != null`). Does not expire after 2 minutes.
+     */
+    fun freshNotificationCount(): Int? {
+        if (lastKey == null) return null
         return notifCount
     }
 

@@ -467,6 +467,7 @@ class RobitService : Service() {
             nm.cancel(RobitNotifications.ID_TIMER)
             nm.cancel(RobitNotifications.ID_MAPS)
             nm.cancel(RobitNotifications.ID_PRAYER)
+            nm.cancel(RobitNotifications.ID_HOTSPOT)
             PinnedController.forget()
         } catch (e: Throwable) { }
         super.onDestroy()

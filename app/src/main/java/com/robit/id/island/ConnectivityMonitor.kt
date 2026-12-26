@@ -86,7 +86,11 @@ class ConnectivityMonitor(context: Context) {
                 val clients = readHotspotClients()
                 lastHotspotClients = clients
                 val keepAlive = p.keepHotspotIslandWhileConnected && (clients != null && clients > 0)
-                if (lastHotspot != true && !hwOn && !keepAlive) return
+                if (lastHotspot != true && !hwOn && !keepAlive) {
+                    try { ctx.getSystemService(NotificationManager::class.java).cancel(RobitNotifications.ID_HOTSPOT) } catch (_: Throwable) { }
+                    lastHotspotDetail = null
+                    return
+                }
 
                 if (screenOn && p.connHotspot) {
                     val mbText = formatBytes(readHotspotUsedBytes())
@@ -104,6 +108,12 @@ class ConnectivityMonitor(context: Context) {
                 CrashLog.append(ctx, "connectivity.hotspot.poll", e)
             }
         }
+    }
+
+    fun refreshHotspotNow() {
+        if (!running) return
+        handler.removeCallbacks(hotspotTask)
+        handler.post(hotspotTask)
     }
 
     fun start() {
@@ -129,7 +139,9 @@ class ConnectivityMonitor(context: Context) {
             ContextCompat.registerReceiver(ctx, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
             registerNetwork()
             running = true
-            if (lastHotspot == true) {
+            activeInstance = this
+            val cNow = HotspotTracker.freshNotificationCount()
+            if (lastHotspot == true || (cNow != null && cNow > 0)) {
                 hotspotBaseBytes = readMobileOrTotalBytes()
                 handler.post(hotspotTask)
             }
@@ -146,6 +158,7 @@ class ConnectivityMonitor(context: Context) {
     fun stop() {
         if (!running) return
         running = false
+        if (activeInstance === this) activeInstance = null
         try { ctx.unregisterReceiver(receiver) } catch (e: Throwable) { }
         try {
             networkCallback?.let { ctx.getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) }
@@ -153,10 +166,16 @@ class ConnectivityMonitor(context: Context) {
         networkCallback = null
         handler.removeCallbacksAndMessages(null)
         pendingBt.clear()
+        pendingHotspotOff = null
         cancelTask = null
         lastHotspotDetail = null
+        lastHotspotClients = null
         hotspotBaseBytes = -1L
-        try { ctx.getSystemService(NotificationManager::class.java).cancel(RobitNotifications.ID_CONN) } catch (e: Throwable) { }
+        try {
+            val nm = ctx.getSystemService(NotificationManager::class.java)
+            nm.cancel(RobitNotifications.ID_CONN)
+            nm.cancel(RobitNotifications.ID_HOTSPOT)
+        } catch (e: Throwable) { }
     }
 
     private fun suppressed(): Boolean =
@@ -258,6 +277,7 @@ class ConnectivityMonitor(context: Context) {
                         hotspotBaseBytes = -1L
                         lastHotspotDetail = null
                         lastHotspotClients = null
+                        try { ctx.getSystemService(NotificationManager::class.java).cancel(RobitNotifications.ID_HOTSPOT) } catch (_: Throwable) { }
                         if (p.connHotspot) post(ConnKind.HOTSPOT, false, null, p)
                     }
                     pendingHotspotOff = offTask
@@ -474,26 +494,35 @@ class ConnectivityMonitor(context: Context) {
     } catch (_: Throwable) { false }
 
     private fun readHotspotClients(): Int? {
-        // Tier 1: System tethering/hotspot notification (most accurate on Android 11+ / HyperOS)
+        // Tier 1: System tethering/hotspot notification (does not expire while notification is active)
         HotspotTracker.freshNotificationCount()?.let { return it }
 
-        // Tier 2: `ip neigh show` filtering tether interfaces
-        try {
-            val p = Runtime.getRuntime().exec(arrayOf("ip", "neigh", "show"))
-            val out = p.inputStream.bufferedReader().readLines()
-            p.waitFor()
-            if (out.isNotEmpty()) {
-                val count = out.count { line ->
-                    val l = line.lowercase()
-                    (l.contains("reachable") || l.contains("stale") || l.contains("delay")) &&
-                        (l.contains("dev ap") || l.contains("dev swlan") || l.contains("dev softap") ||
-                            l.contains("dev wlan1") || l.contains("dev wlan2"))
+        // Tier 2: Shizuku `ip neigh show` (works on Android 11+ / HyperOS when Shizuku is granted)
+        if (ShizukuWorkaround.state() == ShizukuWorkaround.READY) {
+            try {
+                val method = rikka.shizuku.Shizuku::class.java.getDeclaredMethod(
+                    "newProcess",
+                    Array<String>::class.java,
+                    Array<String>::class.java,
+                    String::class.java
+                )
+                method.isAccessible = true
+                val proc = method.invoke(null, arrayOf("sh", "-c", "ip neigh show"), null, null) as Process
+                val out = proc.inputStream.bufferedReader().readLines()
+                proc.waitFor()
+                if (out.isNotEmpty()) {
+                    val count = out.count { line ->
+                        val l = line.lowercase()
+                        (l.contains("reachable") || l.contains("stale") || l.contains("delay")) &&
+                            (l.contains("dev ap") || l.contains("dev swlan") || l.contains("dev softap") ||
+                                l.contains("dev wlan1") || l.contains("dev wlan2"))
+                    }
+                    return count
                 }
-                if (count > 0) return count
-            }
-        } catch (_: Throwable) { }
+            } catch (_: Throwable) { }
+        }
 
-        // Tier 3: `/proc/net/arp` fallback (non-0x0 flags, tether interfaces)
+        // Tier 3: `/proc/net/arp` fallback (only when readable)
         try {
             val f = java.io.File("/proc/net/arp")
             if (f.canRead()) {
@@ -542,11 +571,12 @@ class ConnectivityMonitor(context: Context) {
 
     private fun postPersistentHotspot(detail: String, p: ModulePrefs) {
         if (p.islandMode != "tepi") {
-            IslandPoster.post(ctx, RobitNotifications.ID_CONN, RobitNotifications.connectivity(ctx, ConnKind.HOTSPOT, true, detail, p))
+            IslandPoster.post(
+                ctx,
+                RobitNotifications.ID_HOTSPOT,
+                RobitNotifications.connectivity(ctx, ConnKind.HOTSPOT, true, detail, p, persistent = true)
+            )
         }
-        cancelTask?.let { handler.removeCallbacks(it) }
-        cancelTask = null
-        activeUntil = SystemClock.elapsedRealtime() + HOTSPOT_POLL_MS + 2000L
     }
 
     private fun hasLocationPermission() =
@@ -577,6 +607,13 @@ class ConnectivityMonitor(context: Context) {
 
         @Volatile
         private var activeUntil = 0L
+
+        @Volatile
+        private var activeInstance: ConnectivityMonitor? = null
+
+        fun notifyHotspotChanged() {
+            activeInstance?.refreshHotspotNow()
+        }
 
         fun showing(): Boolean = SystemClock.elapsedRealtime() < activeUntil
 
