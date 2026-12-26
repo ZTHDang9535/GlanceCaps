@@ -60,6 +60,11 @@ object LiveUpdates {
         closeIntent: PendingIntent? = null,
     ): Notification {
         RobitNotifications.ensureChannels(ctx)
+        val vis = if (com.robit.id.data.ModulePrefs(ctx).hideIslandOnLockScreen) {
+            Notification.VISIBILITY_SECRET
+        } else {
+            Notification.VISIBILITY_PUBLIC
+        }
         val b = Notification.Builder(ctx, RobitNotifications.CH_LIVEUPDATE)
             .setSmallIcon(smallIcon)
             .setContentTitle(title.ifBlank { " " })
@@ -70,7 +75,7 @@ object LiveUpdates {
             .setColor(accent)
             .setColorized(false)
             .setShowWhen(false)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setVisibility(vis)
             .setCategory(Notification.CATEGORY_STATUS)
         if (!supported()) b.setStyle(Notification.BigTextStyle().bigText(text))
         if (largeIcon != null) b.setLargeIcon(largeIcon)

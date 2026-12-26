@@ -273,6 +273,7 @@ object RobitNotifications {
         val n = baseBuilder(ctx, R.drawable.ic_bolt, t.title, t.subtitle)
             .setProgress(100, s.level.coerceIn(0, 100), false)
             .setLargeIcon(Icon.createWithBitmap(bolt))
+            .apply { if (p.hideIslandOnLockScreen) setVisibility(Notification.VISIBILITY_SECRET) }
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
             .build()
         n.extras.putString("miui.focus.param", chargingJson(ctx, s, eta, p, merged, expand))
@@ -323,6 +324,7 @@ object RobitNotifications {
 
         val n = baseBuilder(ctx, R.drawable.ic_thermostat, t.title, t.content)
             .setLargeIcon(Icon.createWithBitmap(thermo))
+            .apply { if (p.hideIslandOnLockScreen) setVisibility(Notification.VISIBILITY_SECRET) }
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
             .build()
         n.extras.putString("miui.focus.param", temperatureJson(s, p, expand))
@@ -411,6 +413,7 @@ object RobitNotifications {
 
         val n = baseBuilder(ctx, R.drawable.ic_directions_walk, t.cardTitle, t.content)
             .setLargeIcon(Icon.createWithBitmap(walk))
+            .apply { if (p.hideIslandOnLockScreen) setVisibility(Notification.VISIBILITY_SECRET) }
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
             .build()
         n.extras.putString("miui.focus.param", stepsJson(steps, p, expand))
@@ -795,6 +798,7 @@ object RobitNotifications {
         pics.putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
         val builder = baseBuilder(ctx, R.drawable.ic_call, info.name, status)
             .setLargeIcon(Icon.createWithBitmap(avatarBmp ?: greenBmp))
+            .apply { if (p.hideIslandOnLockScreen) setVisibility(Notification.VISIBILITY_SECRET) }
         val actionBundle = Bundle()
         for (b in buttons) {
             val a = Notification.Action.Builder(Icon.createWithResource(ctx, b.res), tr(b.title), b.intent).build()
@@ -991,6 +995,7 @@ object RobitNotifications {
         extras.putBundle("miui.focus.actions", actionBundle)
         val n = baseBuilder(ctx, R.drawable.ic_soccer, matchTitle(m), matchStatusLine(ctx, m))
             .setLargeIcon(Icon.createWithBitmap(pair ?: MatchLogos.pair(home, away)))
+            .apply { if (p.hideIslandOnLockScreen) setVisibility(Notification.VISIBILITY_SECRET) }
             .addAction(close)
             .addExtras(extras)
             .build()
@@ -1087,6 +1092,7 @@ object RobitNotifications {
         pics.putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
         val n = baseBuilder(ctx, weatherRes(w), weatherHeadline(w, p), weatherRange(w, p))
             .setLargeIcon(Icon.createWithBitmap(bmp))
+            .apply { if (p.hideIslandOnLockScreen) setVisibility(Notification.VISIBILITY_SECRET) }
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
             .build()
         n.extras.putString("miui.focus.param", weatherJson(ctx, w, p, expand))
