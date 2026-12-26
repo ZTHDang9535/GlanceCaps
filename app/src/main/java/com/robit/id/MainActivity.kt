@@ -343,6 +343,41 @@ fun App() {
                     onBack = { page = 0 },
                     onChanged = { RobitService.sync(ctx) }
                 )
+                9 -> com.robit.id.ui.LockIslandPage(
+                    prefs = prefs,
+                    onBack = { page = 0 },
+                    onChanged = { RobitService.sync(ctx) }
+                )
+                10 -> com.robit.id.ui.PrivacyPage(
+                    prefs = prefs,
+                    onBack = { page = 0 },
+                    onChanged = { RobitService.sync(ctx) }
+                )
+                12 -> com.robit.id.ui.DownloadsPage(
+                    prefs = prefs,
+                    onBack = { page = 0 },
+                    onChanged = { RobitService.sync(ctx) }
+                )
+                13 -> com.robit.id.ui.MirrorPage(
+                    prefs = prefs,
+                    onBack = { page = 0 },
+                    onChanged = { RobitService.sync(ctx) }
+                )
+                14 -> com.robit.id.ui.TimerPage(
+                    prefs = prefs,
+                    onBack = { page = 0 },
+                    onChanged = { RobitService.sync(ctx) }
+                )
+                15 -> com.robit.id.ui.MapsNavPage(
+                    prefs = prefs,
+                    onBack = { page = 0 },
+                    onChanged = { RobitService.sync(ctx) }
+                )
+                16 -> com.robit.id.ui.PrayerPage(
+                    prefs = prefs,
+                    onBack = { page = 0 },
+                    onChanged = { RobitService.sync(ctx) }
+                )
                 11 -> SettingsScreen(checks = checks, prefs = prefs, onIconChanged = { }, onModeChanged = { RobitService.sync(ctx) })
                 else -> AboutScreen()
             }

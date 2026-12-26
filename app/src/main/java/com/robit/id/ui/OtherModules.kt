@@ -21,7 +21,14 @@ private val moduleEntries = listOf(
     5 to "Matchday",
     6 to "Weather",
     7 to "Pinned Island",
-    8 to "Calls"
+    8 to "Calls",
+    9 to "Lock screen island",
+    10 to "Privacy indicators",
+    12 to "Downloads",
+    13 to "Mirror notifications",
+    14 to "Timer & Pomodoro",
+    15 to "Navigasi Google Maps",
+    16 to "Jadwal Sholat (Offline)",
 )
 
 @Composable

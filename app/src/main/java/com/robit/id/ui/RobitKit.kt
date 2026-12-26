@@ -116,7 +116,7 @@ fun ScreenFrame(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
-            .padding(bottom = 16.dp),
+            .padding(bottom = if (isGlass()) 112.dp else 28.dp),
         verticalArrangement = Arrangement.spacedBy(spacing)
     ) {
         if (onBack != null) {

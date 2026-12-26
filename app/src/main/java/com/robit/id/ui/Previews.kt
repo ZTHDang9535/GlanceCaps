@@ -712,3 +712,231 @@ fun WeatherPreview(w: Weather, prefs: ModulePrefs, rev: Int) {
         progress = null
     )
 }
+
+@Composable
+private fun PreviewModeChips(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+    ) {
+        options.forEachIndexed { idx, label ->
+            FilterChip(
+                selected = selected == idx,
+                onClick = { onSelect(idx) },
+                label = { Text(label, maxLines = 1) }
+            )
+        }
+    }
+}
+
+@Composable
+fun LockIslandPreview() {
+    var mode by remember { mutableStateOf(0) } // 0 = Locked, 1 = Unlocked
+    val locked = mode == 0
+    val accent = if (locked) Color(0xFF6366F1) else Color(0xFF22C55E)
+    val ctx = LocalContext.current
+    val bmp = remember(locked) {
+        IslandIcons.flat(ctx, R.drawable.ic_lock, if (locked) android.graphics.Color.parseColor("#6366F1") else android.graphics.Color.parseColor("#22C55E"))
+    }
+    PreviewModeChips(listOf("Terkunci", "Terbuka"), mode) { mode = it }
+    PillShell(accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(bmp, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(if (locked) "Layar terkunci" else "Layar terbuka", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        Text(if (locked) "Aman" else "Aktif", color = accent, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+    }
+    ParkingCard(
+        title = if (locked) "Layar terkunci" else "Layar terbuka",
+        content = if (locked) "Indikator kunci layar aktif di island" else "Perangkat baru saja dibuka",
+        sub = null,
+        accent = accent,
+        icon = bmp,
+        progress = null
+    )
+}
+
+@Composable
+fun PrivacyPreview() {
+    var mode by remember { mutableStateOf(0) } // 0 = Kamera, 1 = Mikrofon, 2 = Lokasi
+    val ctx = LocalContext.current
+    val (label, detail, hexStr) = when (mode) {
+        0 -> Triple("Kamera aktif", "Sedang digunakan oleh aplikasi", "#22C55E")
+        1 -> Triple("Mikrofon aktif", "Sedang merekam audio", "#F59E0B")
+        else -> Triple("Lokasi aktif", "Mengakses lokasi perangkat", "#3B82F6")
+    }
+    val accent = Color(hex(hexStr))
+    val bmp = remember(mode) {
+        IslandIcons.flat(ctx, R.drawable.ic_check_circle, android.graphics.Color.parseColor(hexStr))
+    }
+    PreviewModeChips(listOf("Kamera", "Mikrofon", "Lokasi"), mode) { mode = it }
+    PillShell(accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(accent))
+            Spacer(Modifier.width(8.dp))
+            Text(label, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        Text("Privasi", color = accent, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+    }
+    ParkingCard(
+        title = label,
+        content = detail,
+        sub = "ROBIT",
+        accent = accent,
+        icon = bmp,
+        progress = null
+    )
+}
+
+@Composable
+fun DownloadsPreview() {
+    var mode by remember { mutableStateOf(0) } // 0 = Mengunduh, 1 = Selesai
+    val downloading = mode == 0
+    val accent = if (downloading) Color(0xFF38BDF8) else Color(0xFF22C55E)
+    val ctx = LocalContext.current
+    val bmp = remember(downloading) {
+        IslandIcons.flat(ctx, R.drawable.ic_download, if (downloading) android.graphics.Color.parseColor("#38BDF8") else android.graphics.Color.parseColor("#22C55E"))
+    }
+    PreviewModeChips(listOf("Mengunduh", "Selesai"), mode) { mode = it }
+    PillShell(accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(bmp, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(if (downloading) "ROBIT-update.apk" else "Unduhan selesai", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        Text(if (downloading) "64%" else "100%", color = accent, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+    }
+    ParkingCard(
+        title = if (downloading) "ROBIT-update.apk" else "Unduhan selesai",
+        content = if (downloading) "64% • 12.4 MB/s" else "Tersimpan di perangkat",
+        sub = if (downloading) "Mengunduh" else "Selesai",
+        accent = accent,
+        icon = bmp,
+        progress = if (downloading) 0.64f else 1f
+    )
+}
+
+@Composable
+fun MirrorPreview(prefs: ModulePrefs, rev: Int) {
+    var mode by remember { mutableStateOf(if (prefs.mirrorIconOnly) 1 else 0) }
+    val iconOnly = mode == 1
+    val accent = Color(0xFF22C55E)
+    val ctx = LocalContext.current
+    val bmp = remember { IslandIcons.flat(ctx, R.drawable.ic_bolt, android.graphics.Color.parseColor("#22C55E")) }
+    PreviewModeChips(listOf("Normal", "Icon-only"), mode) { mode = it }
+    PillShell(accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(bmp, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(if (iconOnly) "WhatsApp" else "Budi", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        Text(if (iconOnly) "Pesan baru" else "Otw ya!", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
+    }
+    ParkingCard(
+        title = if (iconOnly) "WhatsApp" else "Budi",
+        content = if (iconOnly) "Pesan baru" else "Otw ya, 5 menit lagi sampai!",
+        sub = if (iconOnly) "Privat" else "WhatsApp",
+        accent = accent,
+        icon = bmp,
+        progress = null
+    )
+}
+
+@Composable
+fun TimerPreview() {
+    var mode by remember { mutableStateOf(0) } // 0 = Timer, 1 = Stopwatch, 2 = Pomodoro
+    val ctx = LocalContext.current
+    val title: String
+    val time: String
+    val hexStr: String
+    val prog: Float?
+    when (mode) {
+        0 -> { title = "Timer"; time = "14:32"; hexStr = "#F59E0B"; prog = 0.42f }
+        1 -> { title = "Stopwatch"; time = "03:48"; hexStr = "#3B82F6"; prog = null }
+        else -> { title = "Pomodoro • Fokus"; time = "24:59"; hexStr = "#EF4444"; prog = 0.08f }
+    }
+    val accent = Color(hex(hexStr))
+    val bmp = remember(mode) {
+        IslandIcons.glyph(ctx, IslandIcons.Kind.TIMER, android.graphics.Color.parseColor(hexStr), android.graphics.Color.parseColor(hexStr))
+    }
+    PreviewModeChips(listOf("Timer", "Stopwatch", "Pomodoro"), mode) { mode = it }
+    PillShell(accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(bmp, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        Text(time, color = accent, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
+    ParkingCard(
+        title = title,
+        content = "Jeda  •  Reset  •  Tutup",
+        sub = time,
+        accent = accent,
+        icon = bmp,
+        progress = prog
+    )
+}
+
+@Composable
+fun MapsNavPreview() {
+    val ctx = LocalContext.current
+    val accent = Color(0xFF2563EB)
+    val bmp = remember {
+        IslandIcons.glyph(ctx, IslandIcons.Kind.NAV, android.graphics.Color.parseColor("#60A5FA"), android.graphics.Color.parseColor("#2563EB"))
+    }
+    PillShell(accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(bmp, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Text("Belok kanan", color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        Text("12 mnt • 4,2 km", color = Color(0xFF93C5FD), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+    }
+    ParkingCard(
+        title = "Belok kanan ke Jl. Merdeka",
+        content = "12 mnt • 4,2 km • ETA 14:25",
+        sub = "Maps",
+        accent = accent,
+        icon = bmp,
+        progress = 0.55f
+    )
+}
+
+@Composable
+fun PrayerPreview(prefs: ModulePrefs, rev: Int) {
+    var mode by remember { mutableStateOf(0) } // 0 = Hitung Mundur, 1 = Jadwal Hari Ini
+    val ctx = LocalContext.current
+    val accent = Color(0xFF10B981)
+    val bmp = remember {
+        IslandIcons.glyph(ctx, IslandIcons.Kind.MOSQUE, android.graphics.Color.parseColor("#34D399"), android.graphics.Color.parseColor("#10B981"))
+    }
+    val sched = remember(prefs.prayerCity, rev) { com.robit.id.prayer.PrayerTimes.todaySchedule(prefs) }
+    val next = remember(prefs.prayerCity, rev) { com.robit.id.prayer.PrayerTimes.nextPrayer(prefs) }
+    val nextName = next?.name ?: "Maghrib"
+    val nextTime = next?.timeText ?: "17:58"
+    val nextMin = next?.minutesLeft ?: 14
+    PreviewModeChips(listOf("Hitung Mundur", "Jadwal"), mode) { mode = it }
+    PillShell(accent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(bmp, 22.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(nextName, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        }
+        Text(if (mode == 0) "$nextMin mnt • $nextTime" else nextTime, color = Color(0xFF6EE7B7), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+    }
+    ParkingCard(
+        title = if (mode == 0) "$nextName dalam $nextMin mnt" else "Jadwal Sholat • ${prefs.prayerCity}",
+        content = if (mode == 0) {
+            "Waktu adzan $nextTime • ${prefs.prayerCity}"
+        } else {
+            sched.prayers.joinToString("  •  ") { "${it.name} ${it.timeText}" }
+        },
+        sub = null,
+        accent = accent,
+        icon = bmp,
+        progress = null
+    )
+}
+

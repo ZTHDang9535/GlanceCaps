@@ -490,7 +490,7 @@ fun CallsPage(
         GroupLabel("Buttons")
         Group {
             SegmentedControl(
-                options = listOf("Answer", "End", "Speaker", "Speaker on"),
+                options = listOf("Answer", "End", "Speaker", "Spk On"),
                 selected = btn,
                 onSelect = { btn = it },
                 title = "Button colour"
