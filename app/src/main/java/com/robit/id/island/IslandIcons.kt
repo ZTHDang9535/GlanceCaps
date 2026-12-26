@@ -19,7 +19,7 @@ import kotlin.math.sign
 import kotlin.math.sin
 
 object IslandIcons {
-    enum class Kind { BOLT, THERMO, WALK, FLAG, WX_SUN, WX_NIGHT, WX_PARTLY, WX_CLOUD, WX_RAIN, WX_POUR, WX_SNOW, WX_STORM, WX_FOG, WIFI_ON, WIFI_OFF, BT_ON, BT_OFF, AIR_ON, AIR_OFF, HOTSPOT, TIMER, NAV, MOSQUE }
+    enum class Kind { BOLT, THERMO, WALK, FLAG, WX_SUN, WX_NIGHT, WX_PARTLY, WX_CLOUD, WX_RAIN, WX_POUR, WX_SNOW, WX_STORM, WX_FOG, WIFI_ON, WIFI_OFF, BT_ON, BT_OFF, AIR_ON, AIR_OFF, HOTSPOT, TIMER, NAV, MOSQUE, LOCK, LOCK_OPEN, CAMERA, MIC, DOWNLOAD }
 
     private val cache = HashMap<String, Bitmap>()
 
@@ -102,6 +102,11 @@ object IslandIcons {
                 Kind.TIMER -> R.drawable.ic_timer
                 Kind.NAV -> R.drawable.ic_navigation
                 Kind.MOSQUE -> R.drawable.ic_mosque
+                Kind.LOCK -> R.drawable.ic_lock
+                Kind.LOCK_OPEN -> R.drawable.ic_lock_open
+                Kind.CAMERA -> R.drawable.ic_camera
+                Kind.MIC -> R.drawable.ic_mic
+                Kind.DOWNLOAD -> R.drawable.ic_download
             }
             val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val c = Canvas(bmp)

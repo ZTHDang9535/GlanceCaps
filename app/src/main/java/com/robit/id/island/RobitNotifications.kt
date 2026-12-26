@@ -73,6 +73,14 @@ object RobitNotifications {
     private const val PIC_HOME = "miui.focus.pic_home"
     private const val PIC_AWAY = "miui.focus.pic_away"
     private const val PIC_PAIR = "miui.focus.pic_pair"
+    const val PIC_HOTSPOT = "miui.focus.pic_hotspot"
+    const val PIC_LOCK = "miui.focus.pic_lock"
+    const val PIC_PRIVACY = "miui.focus.pic_privacy"
+    const val PIC_DOWNLOAD = "miui.focus.pic_download"
+    const val PIC_MIRROR = "miui.focus.pic_mirror"
+    const val PIC_TIMER = "miui.focus.pic_timer"
+    const val PIC_MAPS = "miui.focus.pic_maps"
+    const val PIC_PRAYER = "miui.focus.pic_prayer"
     private const val WHITE = "#FFFFFF"
 
     private val blank: Bitmap by lazy { Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888) }
@@ -458,12 +466,16 @@ object RobitNotifications {
         return IslandIcons.glyph(ctx, connKindIcon(kind, on), IslandIcons.lighten(base, 0.3f), base)
     }
 
+    private fun connPicKey(kind: ConnKind): String =
+        if (kind == ConnKind.HOTSPOT) PIC_HOTSPOT else PIC_CONN
+
     fun connectivityJson(kind: ConnKind, on: Boolean, detail: String?, p: ModulePrefs): String {
         val name = connName(kind, on, detail)
         val state = connState(kind, on, name != null)
         val accent = connAccent(kind, on)
+        val picKey = connPicKey(kind)
         val left = JSONObject().put("type", 1)
-            .put("picInfo", pic(PIC_CONN))
+            .put("picInfo", pic(picKey))
             .put("textInfo", JSONObject().put("title", state))
         val big = JSONObject().put("imageTextInfoLeft", left)
         if (name != null) {
@@ -479,14 +491,16 @@ object RobitNotifications {
             .put("islandOrder", true)
             .put("highlightColor", accent)
             .put("bigIslandArea", big)
-            .put("smallIslandArea", smallIsland(PIC_CONN, null))
+            .put("smallIslandArea", smallIsland(picKey, null))
         val v2 = paramV2(
-            business = "robit_connectivity", ticker = state, tickerPic = PIC_CONN, aodTitle = state,
+            business = if (kind == ConnKind.HOTSPOT) "robit_hotspot" else "robit_connectivity",
+            ticker = state, tickerPic = picKey, aodTitle = state,
             island = island,
             base = baseInfo(state, name ?: connLabel(kind), null, accent),
-            cardIcon = PIC_CONN,
+            cardIcon = picKey,
             progress = null,
-            expand = false
+            expand = false,
+            quiet = p.hideIslandOnLockScreen
         )
         return localize(JSONObject().put("param_v2", v2).toString())
     }
@@ -508,14 +522,18 @@ object RobitNotifications {
         ensureChannels(ctx)
         if (!useHyper(p)) return connectivityLive(ctx, kind, on, detail, p, persistent)
         val bmp = connBitmap(ctx, kind, on)
+        val picKey = connPicKey(kind)
         val pics = Bundle()
-        pics.putParcelable(PIC_CONN, Icon.createWithBitmap(bmp))
+        pics.putParcelable(picKey, Icon.createWithBitmap(bmp))
         pics.putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
         val name = connName(kind, on, detail)
         val builder = baseBuilder(ctx, connRes(kind, on), connState(kind, on, name != null), name ?: connLabel(kind))
             .setLargeIcon(Icon.createWithBitmap(bmp))
             .setOnlyAlertOnce(persistent)
             .setOngoing(persistent)
+        if (p.hideIslandOnLockScreen) {
+            builder.setVisibility(Notification.VISIBILITY_SECRET)
+        }
         if (!persistent) {
             builder.setTimeoutAfter(connDurationMs(kind, on, detail, p))
         }
@@ -1198,14 +1216,19 @@ object RobitNotifications {
         accentHex: String = "#3482FF",
         progress: Int? = null,
         contentIntent: android.app.PendingIntent? = null,
-        iconKind: IslandIcons.Kind = IslandIcons.Kind.WIFI_ON,
+        iconKind: IslandIcons.Kind = IslandIcons.Kind.BOLT,
         smallIconRes: Int = R.drawable.ic_bolt,
         actions: List<Triple<String, Int, PendingIntent>> = emptyList(),
+        picKey: String = "miui.focus.pic_robit_sub",
+        customBitmap: Bitmap? = null,
+        business: String = "robit_sub",
+        silent: Boolean = false,
     ): Notification {
         ensureChannels(ctx)
         val p = ModulePrefs(ctx)
         val accent = try { Color.parseColor(accentHex) } catch (_: Throwable) { Color.parseColor("#3482FF") }
         val target = contentIntent ?: openApp(ctx)
+        val bmp = customBitmap ?: IslandIcons.glyph(ctx, iconKind, IslandIcons.lighten(accent, 0.3f), accent)
         if (!useHyper(p)) {
             return LiveUpdates.build(
                 ctx, target, smallIconRes,
@@ -1214,16 +1237,16 @@ object RobitNotifications {
                 shortText = subtitle.ifBlank { title },
                 progress = progress,
                 accent = accent,
+                largeIcon = customBitmap,
                 subText = "ROBIT"
             )
         }
-        val bmp = IslandIcons.glyph(ctx, iconKind, IslandIcons.lighten(accent, 0.3f), accent)
         val pics = Bundle().apply {
-            putParcelable(PIC_CONN, Icon.createWithBitmap(bmp))
+            putParcelable(picKey, Icon.createWithBitmap(bmp))
             putParcelable(PIC_BLANK, Icon.createWithBitmap(blank))
         }
         val left = JSONObject().put("type", 1)
-            .put("picInfo", pic(PIC_CONN))
+            .put("picInfo", pic(picKey))
             .put("textInfo", JSONObject().put("title", title))
         val big = JSONObject().put("imageTextInfoLeft", left)
             .put("imageTextInfoRight", JSONObject().put("type", 2).put("textInfo", JSONObject().put("title", subtitle)))
@@ -1233,22 +1256,27 @@ object RobitNotifications {
             .put("islandOrder", true)
             .put("highlightColor", accentHex)
             .put("bigIslandArea", big)
-            .put("smallIslandArea", smallIsland(PIC_CONN, null))
+            .put("smallIslandArea", smallIsland(picKey, null))
         val progObj = progress?.let {
             JSONObject().put("progress", it.coerceIn(0, 100)).put("color", accentHex)
         }
         val v2 = paramV2(
-            business = "robit_sub", ticker = title, tickerPic = PIC_CONN, aodTitle = title,
+            business = business, ticker = title, tickerPic = picKey, aodTitle = title,
             island = island,
             base = baseInfo(title, subtitle, null, accentHex),
-            cardIcon = PIC_CONN,
+            cardIcon = picKey,
             progress = progObj,
-            expand = false
+            expand = false,
+            quiet = p.hideIslandOnLockScreen || silent
         )
         val builder = baseBuilder(ctx, smallIconRes, title, subtitle)
             .setContentIntent(target)
             .setLargeIcon(Icon.createWithBitmap(bmp))
-            .apply { if (progress != null) setProgress(100, progress.coerceIn(0, 100), false) }
+            .setOnlyAlertOnce(true)
+            .apply {
+                if (p.hideIslandOnLockScreen) setVisibility(Notification.VISIBILITY_SECRET)
+                if (progress != null) setProgress(100, progress.coerceIn(0, 100), false)
+            }
             .addExtras(Bundle().apply { putBundle("miui.focus.pics", pics) })
         for ((label, res, pi) in actions) {
             builder.addAction(Notification.Action.Builder(Icon.createWithResource(ctx, res), label, pi).build())

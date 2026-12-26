@@ -211,6 +211,7 @@ class ModulePrefs(ctx: Context) {
 
     // Daily Island features
     var keepHotspotIslandWhileConnected: Boolean by bool("keepHotspotIslandWhileConnected", true)
+    var hideIslandOnLockScreen: Boolean by bool("hideIslandOnLockScreen", true)
     var chargingAdvancedEnabled: Boolean by bool("chargingAdvancedEnabled", true)
     var chargingAutoShowSec: Int by int("chargingAutoShowSec", 6)
     var timerEnabled: Boolean by bool("timerEnabled", true)

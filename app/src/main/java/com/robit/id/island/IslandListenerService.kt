@@ -158,6 +158,8 @@ class IslandListenerService : NotificationListenerService() {
                     contentIntent = n.contentIntent,
                     iconKind = IslandIcons.Kind.NAV,
                     smallIconRes = com.robit.id.R.drawable.ic_navigation,
+                    picKey = RobitNotifications.PIC_MAPS,
+                    business = "robit_maps"
                 )
             )
         } catch (e: Throwable) {
@@ -189,12 +191,16 @@ class IslandListenerService : NotificationListenerService() {
                 this,
                 RobitNotifications.ID_DOWNLOAD,
                 RobitNotifications.simpleIsland(
-                    this,
-                    title.ifBlank { "Unduhan" },
-                    subtitle,
-                    "#38BDF8",
-                    if (pct >= 0) pct else null,
-                    n.contentIntent
+                    ctx = this,
+                    title = title.ifBlank { "Unduhan" },
+                    subtitle = subtitle,
+                    accentHex = "#38BDF8",
+                    progress = if (pct >= 0) pct else null,
+                    contentIntent = n.contentIntent,
+                    iconKind = IslandIcons.Kind.DOWNLOAD,
+                    smallIconRes = com.robit.id.R.drawable.ic_download,
+                    picKey = RobitNotifications.PIC_DOWNLOAD,
+                    business = "robit_download"
                 )
             )
         } catch (e: Throwable) {
@@ -208,7 +214,13 @@ class IslandListenerService : NotificationListenerService() {
             val p = ModulePrefs(this)
             if (!p.mirrorEnabled || p.islandMode == "tepi") return
             val n = sbn.notification ?: return
-            if (sbn.isOngoing || (n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+            // Filter out ongoing, foreground service, group summary, and system/service noise
+            if (sbn.isOngoing) return
+            if ((n.flags and Notification.FLAG_ONGOING_EVENT) != 0) return
+            if ((n.flags and Notification.FLAG_FOREGROUND_SERVICE) != 0) return
+            if ((n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+            if (n.category == Notification.CATEGORY_SERVICE || n.category == Notification.CATEGORY_SYSTEM) return
+
             val isChat = n.category == Notification.CATEGORY_MESSAGE ||
                 sbn.packageName in CHAT_PACKAGES
             if (!isChat) return
@@ -216,20 +228,52 @@ class IslandListenerService : NotificationListenerService() {
             val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
             val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
             if (title.isBlank() && text.isBlank()) return
+
+            // Ignore low-noise background checks (e.g. WhatsApp "Memeriksa pesan baru" / "Checking for new messages")
+            val combinedLower = "$title $text".lowercase()
+            if (MIRROR_IGNORE_PHRASES.any { combinedLower.contains(it) }) return
+
             val appName = try {
                 packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
             } catch (_: Throwable) { sbn.packageName }
+
+            val appIconBmp = loadAppIconBitmap(sbn.packageName)
             val bodyTitle = if (p.mirrorIconOnly) appName else title.ifBlank { appName }
             val bodySub = if (p.mirrorIconOnly) "Pesan baru" else text.ifBlank { appName }
             RobitNotifications.ensureChannels(this)
             IslandPoster.post(
                 this,
                 RobitNotifications.ID_MIRROR,
-                RobitNotifications.simpleIsland(this, bodyTitle, bodySub, "#22C55E", null, n.contentIntent)
+                RobitNotifications.simpleIsland(
+                    ctx = this,
+                    title = bodyTitle,
+                    subtitle = bodySub,
+                    accentHex = "#22C55E",
+                    progress = null,
+                    contentIntent = n.contentIntent,
+                    iconKind = IslandIcons.Kind.BOLT,
+                    smallIconRes = com.robit.id.R.drawable.ic_bolt,
+                    picKey = RobitNotifications.PIC_MIRROR,
+                    customBitmap = appIconBmp,
+                    business = "robit_mirror",
+                    silent = true
+                )
             )
         } catch (e: Throwable) {
             CrashLog.append(this, "listener.mirror", e)
         }
+    }
+
+    private fun loadAppIconBitmap(pkg: String): android.graphics.Bitmap? = try {
+        val d = packageManager.getApplicationIcon(pkg)
+        val size = 96
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        d.setBounds(0, 0, size, size)
+        d.draw(c)
+        bmp
+    } catch (_: Throwable) {
+        null
     }
 
     private fun handleCall(sbn: StatusBarNotification) {
@@ -254,6 +298,15 @@ class IslandListenerService : NotificationListenerService() {
             "com.discord",
             "jp.naver.line.android",
             "com.google.android.apps.messaging",
+        )
+
+        private val MIRROR_IGNORE_PHRASES = listOf(
+            "memeriksa pesan baru",
+            "checking for new messages",
+            "mencadangkan pesan",
+            "backing up messages",
+            "cadangan sedang berlangsung",
+            "backup in progress",
         )
     }
 }

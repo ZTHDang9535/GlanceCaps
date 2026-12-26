@@ -54,20 +54,28 @@ class PrivacyMonitor(context: Context) {
                     Intent.ACTION_SCREEN_OFF -> {
                         RobitNotifications.ensureChannels(ctx)
                         val n = RobitNotifications.simpleIsland(
-                            ctx,
-                            "Terkunci",
-                            "Layar kunci aktif",
-                            "#94A3B8"
+                            ctx = ctx,
+                            title = "Terkunci",
+                            subtitle = "Layar kunci aktif",
+                            accentHex = "#94A3B8",
+                            iconKind = IslandIcons.Kind.LOCK,
+                            smallIconRes = com.robit.id.R.drawable.ic_lock,
+                            picKey = RobitNotifications.PIC_LOCK,
+                            business = "robit_lock"
                         )
                         IslandPoster.post(ctx, RobitNotifications.ID_LOCK, n)
                     }
                     Intent.ACTION_USER_PRESENT -> {
                         RobitNotifications.ensureChannels(ctx)
                         val n = RobitNotifications.simpleIsland(
-                            ctx,
-                            "Terbuka",
-                            "Perangkat siap digunakan",
-                            "#22C55E"
+                            ctx = ctx,
+                            title = "Terbuka",
+                            subtitle = "Perangkat siap digunakan",
+                            accentHex = "#22C55E",
+                            iconKind = IslandIcons.Kind.LOCK_OPEN,
+                            smallIconRes = com.robit.id.R.drawable.ic_lock_open,
+                            picKey = RobitNotifications.PIC_LOCK,
+                            business = "robit_lock"
                         )
                         IslandPoster.post(ctx, RobitNotifications.ID_LOCK, n)
                         handler.postDelayed({
@@ -126,16 +134,44 @@ class PrivacyMonitor(context: Context) {
             try { nm.cancel(RobitNotifications.ID_PRIVACY) } catch (_: Throwable) { }
             return
         }
-        val (title, color) = when {
-            camActive && micActive -> "Kamera & Mikrofon aktif" to "#22C55E"
-            camActive -> "Kamera aktif" to "#22C55E"
-            else -> "Mikrofon aktif" to "#F59E0B"
+        val title: String
+        val color: String
+        val iconKind: IslandIcons.Kind
+        val iconRes: Int
+        when {
+            camActive && micActive -> {
+                title = "Kamera & Mikrofon aktif"
+                color = "#22C55E"
+                iconKind = IslandIcons.Kind.CAMERA
+                iconRes = com.robit.id.R.drawable.ic_camera
+            }
+            camActive -> {
+                title = "Kamera aktif"
+                color = "#22C55E"
+                iconKind = IslandIcons.Kind.CAMERA
+                iconRes = com.robit.id.R.drawable.ic_camera
+            }
+            else -> {
+                title = "Mikrofon aktif"
+                color = "#F59E0B"
+                iconKind = IslandIcons.Kind.MIC
+                iconRes = com.robit.id.R.drawable.ic_mic
+            }
         }
         RobitNotifications.ensureChannels(ctx)
         IslandPoster.post(
             ctx,
             RobitNotifications.ID_PRIVACY,
-            RobitNotifications.simpleIsland(ctx, title, "Indikator privasi", color)
+            RobitNotifications.simpleIsland(
+                ctx = ctx,
+                title = title,
+                subtitle = "Indikator privasi",
+                accentHex = color,
+                iconKind = iconKind,
+                smallIconRes = iconRes,
+                picKey = RobitNotifications.PIC_PRIVACY,
+                business = "robit_privacy"
+            )
         )
     }
 }

@@ -420,6 +420,8 @@ class RobitService : Service() {
                             contentIntent = null,
                             iconKind = IslandIcons.Kind.MOSQUE,
                             smallIconRes = com.robit.id.R.drawable.ic_mosque,
+                            picKey = RobitNotifications.PIC_PRAYER,
+                            business = "robit_prayer"
                         )
                     )
                     lastPrayerSig = sig
