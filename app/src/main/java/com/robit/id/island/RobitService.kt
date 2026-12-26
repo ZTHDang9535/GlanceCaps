@@ -84,6 +84,30 @@ class RobitService : Service() {
         }
     }
 
+    @Volatile private var screenOn = true
+    private var screenReceiverRegistered = false
+
+    private val screenReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    screenOn = false
+                }
+                Intent.ACTION_SCREEN_ON -> {
+                    screenOn = true
+                    scope.launch {
+                        try {
+                            tick()
+                            ConnectivityMonitor.notifyHotspotChanged()
+                        } catch (e: Throwable) {
+                            CrashLog.append(this@RobitService, "service.screenOn", e)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
         try {
@@ -101,14 +125,29 @@ class RobitService : Service() {
             return START_NOT_STICKY
         }
 
+        if (!screenReceiverRegistered) {
+            try {
+                val pm = getSystemService(android.os.PowerManager::class.java)
+                screenOn = pm?.isInteractive != false
+                val filter = android.content.IntentFilter().apply {
+                    addAction(Intent.ACTION_SCREEN_OFF)
+                    addAction(Intent.ACTION_SCREEN_ON)
+                }
+                ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
+                screenReceiverRegistered = true
+            } catch (e: Throwable) {
+                CrashLog.append(this, "service.screenReceiver", e)
+            }
+        }
+
         if (job == null) {
             job = scope.launch {
                 val pm = getSystemService(android.os.PowerManager::class.java)
                 while (isActive) {
                     var nextDelay = 6000L
                     try {
-                        val screenOn = pm?.isInteractive != false
-                        if (screenOn) {
+                        val interactive = screenOn && (pm?.isInteractive != false)
+                        if (interactive) {
                             val charging = BatteryReader.read(this@RobitService).charging
                             tick()
                             nextDelay = when {
@@ -117,8 +156,7 @@ class RobitService : Service() {
                                 else -> 6000L
                             }
                         } else {
-                            // Slow down background work significantly while screen is off
-                            tick()
+                            // Screen is off: do NOT call tick() or notify(); let existing islands sit still
                             nextDelay = 15_000L
                         }
                     } catch (e: Throwable) {
@@ -449,6 +487,10 @@ class RobitService : Service() {
     override fun onDestroy() {
         job?.cancel()
         scope.cancel()
+        if (screenReceiverRegistered) {
+            try { unregisterReceiver(screenReceiver) } catch (_: Throwable) { }
+            screenReceiverRegistered = false
+        }
         try { stepSensor.stop() } catch (e: Throwable) { }
         try { connMonitor.stop() } catch (e: Throwable) { }
         try { privacyMonitor?.stop() } catch (e: Throwable) { }

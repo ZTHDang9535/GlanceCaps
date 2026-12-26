@@ -256,7 +256,8 @@ class IslandListenerService : NotificationListenerService() {
                     picKey = RobitNotifications.PIC_MIRROR,
                     customBitmap = appIconBmp,
                     business = "robit_mirror",
-                    silent = true
+                    silent = true,
+                    hideOnLockScreen = true
                 )
             )
         } catch (e: Throwable) {

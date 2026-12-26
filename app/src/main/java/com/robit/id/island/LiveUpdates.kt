@@ -40,9 +40,10 @@ object LiveUpdates {
         largeIcon: android.graphics.Bitmap? = null,
         subText: String? = null,
         closeIntent: PendingIntent? = null,
+        hideOnLockScreen: Boolean = false,
     ): Notification = buildRaw(
         ctx, open, smallIcon, tr(title), tr(text), shortText?.let { tr(it) }, progress, accent,
-        timeoutMs, largeIcon, subText?.let { tr(it) }, closeIntent
+        timeoutMs, largeIcon, subText?.let { tr(it) }, closeIntent, hideOnLockScreen
     )
 
     private fun buildRaw(
@@ -58,13 +59,10 @@ object LiveUpdates {
         largeIcon: android.graphics.Bitmap? = null,
         subText: String? = null,
         closeIntent: PendingIntent? = null,
+        hideOnLockScreen: Boolean = false,
     ): Notification {
         RobitNotifications.ensureChannels(ctx)
-        val vis = if (com.robit.id.data.ModulePrefs(ctx).hideIslandOnLockScreen) {
-            Notification.VISIBILITY_SECRET
-        } else {
-            Notification.VISIBILITY_PUBLIC
-        }
+        val vis = if (hideOnLockScreen) Notification.VISIBILITY_SECRET else Notification.VISIBILITY_PUBLIC
         val b = Notification.Builder(ctx, RobitNotifications.CH_LIVEUPDATE)
             .setSmallIcon(smallIcon)
             .setContentTitle(title.ifBlank { " " })

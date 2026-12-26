@@ -61,7 +61,8 @@ class PrivacyMonitor(context: Context) {
                             iconKind = IslandIcons.Kind.LOCK,
                             smallIconRes = com.robit.id.R.drawable.ic_lock,
                             picKey = RobitNotifications.PIC_LOCK,
-                            business = "robit_lock"
+                            business = "robit_lock",
+                            hideOnLockScreen = true
                         )
                         IslandPoster.post(ctx, RobitNotifications.ID_LOCK, n)
                     }
@@ -75,7 +76,8 @@ class PrivacyMonitor(context: Context) {
                             iconKind = IslandIcons.Kind.LOCK_OPEN,
                             smallIconRes = com.robit.id.R.drawable.ic_lock_open,
                             picKey = RobitNotifications.PIC_LOCK,
-                            business = "robit_lock"
+                            business = "robit_lock",
+                            hideOnLockScreen = true
                         )
                         IslandPoster.post(ctx, RobitNotifications.ID_LOCK, n)
                         handler.postDelayed({
@@ -170,7 +172,8 @@ class PrivacyMonitor(context: Context) {
                 iconKind = iconKind,
                 smallIconRes = iconRes,
                 picKey = RobitNotifications.PIC_PRIVACY,
-                business = "robit_privacy"
+                business = "robit_privacy",
+                hideOnLockScreen = true
             )
         )
     }
