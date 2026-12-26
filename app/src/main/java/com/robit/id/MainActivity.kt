@@ -264,12 +264,23 @@ fun App() {
     }
     val glass = isGlass()
     val backdrop = if (glass) rememberLayerBackdrop() else null
+    val keySettings = 11
+    val keyAbout = 102
+    val screenKey = when (tab) {
+        1 -> keySettings
+        2 -> keyAbout
+        else -> page
+    }
+    val selectedTab = when (screenKey) {
+        keySettings -> 1
+        keyAbout -> 2
+        else -> 0 // Modul & semua halaman detail modul (1..8, 9, 10, 12..16)
+    }
     CompositionLocalProvider(LocalMiuixBackdrop provides backdrop) {
     Box(Modifier.fillMaxSize()) {
     Scaffold(
-        bottomBar = { if (!glass) AppTabBar(selected = tab, onSelect = onTab) }
+        bottomBar = { if (!glass) AppTabBar(selected = selectedTab, onSelect = onTab) }
     ) { pad ->
-        val screenKey = if (tab == 0) page else 10 + tab
         val screenModifier = Modifier
             .padding(pad)
             .let {
@@ -378,17 +389,18 @@ fun App() {
                     onBack = { page = 0 },
                     onChanged = { RobitService.sync(ctx) }
                 )
-                11 -> SettingsScreen(checks = checks, prefs = prefs, onIconChanged = { }, onModeChanged = { RobitService.sync(ctx) })
+                keySettings -> SettingsScreen(checks = checks, prefs = prefs, onIconChanged = { }, onModeChanged = { RobitService.sync(ctx) })
+                keyAbout -> AboutScreen()
                 else -> AboutScreen()
             }
         }
-        CompositionLocalProvider(LocalOpenModule provides { target -> page = target }) {
+        CompositionLocalProvider(LocalOpenModule provides { target -> tab = 0; page = target }) {
             Crossfade(targetState = screenKey, modifier = screenModifier, label = "screen") { key -> renderScreen(key) }
         }
     }
     if (glass) {
         Box(modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)) {
-            AppTabBar(selected = tab, onSelect = onTab)
+            AppTabBar(selected = selectedTab, onSelect = onTab)
         }
     }
     val setupMode = SetupState.mode
