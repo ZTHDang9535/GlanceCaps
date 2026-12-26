@@ -347,6 +347,16 @@ fun ConnectivityPage(
                 { prefs.connHotspot = it },
                 bump
             )
+            if (prefs.connHotspot) {
+                RowDivider()
+                ToggleRow(
+                    "Pertahankan island Hotspot saat ada perangkat",
+                    "Tetap tampil di island selama klien terhubung",
+                    { prefs.keepHotspotIslandWhileConnected },
+                    { prefs.keepHotspotIslandWhileConnected = it },
+                    bump
+                )
+            }
         }
 
         GroupLabel("Names")

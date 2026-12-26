@@ -209,6 +209,20 @@ class ModulePrefs(ctx: Context) {
     var mirrorEnabled: Boolean by bool("mirrorEnabled", false)
     var mirrorIconOnly: Boolean by bool("mirrorIconOnly", false)
 
+    // Daily Island features
+    var keepHotspotIslandWhileConnected: Boolean by bool("keepHotspotIslandWhileConnected", true)
+    var chargingAdvancedEnabled: Boolean by bool("chargingAdvancedEnabled", true)
+    var chargingAutoShowSec: Int by int("chargingAutoShowSec", 6)
+    var timerEnabled: Boolean by bool("timerEnabled", true)
+    var timerPomodoroFocusMin: Int by int("timerPomodoroFocusMin", 25)
+    var timerPomodoroBreakMin: Int by int("timerPomodoroBreakMin", 5)
+    var mapsNavEnabled: Boolean by bool("mapsNavEnabled", false)
+    var prayerEnabled: Boolean by bool("prayerEnabled", false)
+    var prayerCity: String by str("prayerCity", "Jakarta")
+    var prayerLat: Float by float("prayerLat", -6.2088f)
+    var prayerLon: Float by float("prayerLon", 106.8456f)
+    var prayerRemindMin: Int by int("prayerRemindMin", 15)
+
     // Tepi-style custom overlay capsule preferences
     var tepiEnabled: Boolean by bool("tepiEnabled", false)
     var tepiOffsetX: Float by float("tepiOffsetX", 0f)

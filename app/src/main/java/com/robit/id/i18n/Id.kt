@@ -511,6 +511,13 @@ object Id {
         "3 hours" to "3 jam",
         "4 hours" to "4 jam",
         "6 hours" to "6 jam",
+        "Daily Island" to "Island Harian",
+        "Fast Charging" to "Pengisian Cepat",
+        "Timer & Pomodoro" to "Timer & Pomodoro",
+        "Navigasi Google Maps" to "Navigasi Google Maps",
+        "Jadwal Sholat (Offline)" to "Jadwal Sholat (Offline)",
+        "Info charging lengkap" to "Info charging lengkap",
+        "Pertahankan island Hotspot saat ada perangkat" to "Pertahankan island Hotspot saat ada perangkat",
     )
 
     private val weatherWords = listOf(

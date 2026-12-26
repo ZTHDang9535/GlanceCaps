@@ -630,6 +630,8 @@ fun ModulesScreen(
                             }
                         }
                     }
+
+                    DailyModulesSection(prefs = prefs, onChanged = onChanged)
                 }
             }
         }
